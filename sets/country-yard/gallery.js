@@ -57,7 +57,7 @@ function select(e){
     item.contact.position.copy(item.api.root.position);item.contact.rotation.copy(item.api.root.rotation);item.contact.visible=item.api.root.visible;
     item.api.idleEnabled=idle;item.api.update(0);rows.get(item).setAttribute('aria-pressed',String(item===e));}
   yard.visible=!e;ground.position.y=e?-.0006:-.135;scene.background=new THREE.Color(e?'#eeeee7':'#e2e2d4');ground.material.color.set(e?'#e3e3d7':'#d4d4c1');
-  $('label').textContent=e?e.name:'열네 가지 소품이 놓인 마당';$('gag').textContent=e?'개그!':'모두 개그!';
+  $('label').textContent=e?e.name:`소품 ${all.length}종이 놓인 마당`;$('gag').textContent=e?'개그!':'모두 개그!';
   $('explode').hidden=!e;$('explode').setAttribute('aria-pressed','false');$('explode').textContent='부품 펼치기';
   $('stats').textContent=e?e.api.triangles.toLocaleString()+' / '+e.budget.toLocaleString()+' △':all.reduce((n,x)=>n+x.api.triangles,0).toLocaleString()+' △';
   const details=$('detail');details.replaceChildren();

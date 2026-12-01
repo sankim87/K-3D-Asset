@@ -1,3 +1,8 @@
+import {createHojokban} from './props/hojokban/hojokban.js';
+import {createNajeonBox} from './props/najeon-box/najeon-box.js';
+import {createYugiSetting} from './props/yugi-setting/yugi-setting.js';
+import {createGomusin} from './props/gomusin/gomusin.js';
+import {createDosirak} from './props/dosirak/dosirak.js';
 import {createMompe} from './props/mompe/mompe.js';
 import {createWalkerCart} from './props/walker-cart/walker-cart.js';
 import {createKimchi} from './props/kimchi/kimchi.js';
@@ -46,5 +51,10 @@ export const catalog=[
   ['rice-dispenser','계량 쌀통',createRiceDispenserProp,3000,'가로 0.40 m · 높이 0.62 m','레버를 누르면 쌀이 쏟아져 서랍이 넘치고 뚜껑이 퐁 열립니다.','모서리를 깎은 크림색 2단 몸통·금속 띠와 리벳, 하늘색 레버·꽃무늬 띠, 쌀 창 수위, 옆면 계량 다이얼, 서랍 속 쌀더미와 200알 낱알 물리를 구현했습니다.',[.80,0,.70],'rice-dispenser.jpg'],
   ['yeontan-stove','연탄 화덕',createYeontanStove,8000,'화덕 높이 0.38 m · 주전자 포함 0.62 m','주전자가 끓어 뚜껑이 튀고, 연탄재가 데굴데굴 굴러갑니다.','함석 원통 화덕·22구멍 연탄 더미·깨진 연탄재·연탄집게·양은 주전자와 불씨 발광, 그을음과 찌그러짐을 구현했습니다.',[-1.20,0,-.75]],
   ['handcart','리어카',createHandcart,9000,'길이 2.1 m · 너비 1.0 m','짐을 하나 더 얹자 손잡이가 하늘로 솟고 짐칸 뒤가 쿵 내려앉습니다.','나무 판재 짐칸·회청색 철제 프레임·12스포크 고무바퀴·쌀자루 두 포대와 빈 마대, 손잡이 페인트 벗겨짐과 바퀴 흙때를 구현했습니다.',[2.25,0,1.15]],
-  ['popper','뻥튀기 기계',createPopper,10000,'가로 1.6 m · 높이 0.95 m','압력계가 끝까지 오르면 뻥! 소리와 함께 뚜껑이 열리고 튀밥이 쏟아집니다.','그을린 무쇠 압력통·크랭크·노란 테 압력계·가스 화구와 주황 가스통·철망 통·튀밥 자루, 튀밥 90알 물리와 반동 밀림을 구현했습니다.',[2.38,0,-1.65]]
+  ['popper','뻥튀기 기계',createPopper,10000,'가로 1.6 m · 높이 0.95 m','압력계가 끝까지 오르면 뻥! 소리와 함께 뚜껑이 열리고 튀밥이 쏟아집니다.','그을린 무쇠 압력통·크랭크·노란 테 압력계·가스 화구와 주황 가스통·철망 통·튀밥 자루, 튀밥 90알 물리와 반동 밀림을 구현했습니다.',[2.38,0,-1.65]],
+  ['hojokban','열두 모 호족반',createHojokban,4000,'상판 너비 약 46 cm','한쪽 발이 들썩이고 반대쪽으로 한 번 더 흔들린 뒤 자리를 잡아요.','붉은 갈색 열두 모 상판 아래에 S자로 휜 네 다리와 족대를 짰어요.',[-1.24, 0, 1.65]],
+  ['najeon-box','매화 자개함',createNajeonBox,4000,'너비 약 25 cm','앞 장석이 달린 뚜껑이 열리면서 자줏빛 안감이 나타나요.','검은 칠 위의 가지와 다섯 잎 꽃을 코드로 그리고 꽃잎마다 자개의 빛깔을 달리했어요.',[-1.77, 0, 1.77]],
+  ['yugi-setting','놋주발과 수저',createYugiSetting,5000,'주발 지름 약 13 cm','손잡이 달린 뚜껑이 들려 주발 안쪽을 보여 주고 살짝 달그락거려요.','뚜껑 있는 주발과 열린 국대접을 나란히 놓고 긴 숟가락과 젓가락을 한 벌로 맞췄어요.',[-0.95, 0, 2.05]],
+  ['gomusin','댓돌 검정 고무신',createGomusin,6500,'한 짝 길이 약 25 cm','빈 고무신 두 짝이 한 발씩 엇갈려 폴짝 뛰어요.','코와 뒤축을 올리고, 발등의 가로줄과 깊게 파인 신 안쪽을 한 쌍으로 빚었어요.',[-2.7, 0, 0.65]],
+  ['dosirak','난롯가 양은 도시락',createDosirak,8000,'몸통 너비 약 19 cm','덮개가 옆으로 들리고 흰밥 위 달걀프라이가 한 번 들썩여요.','모서리를 둥글린 노란 금속 통, 말아 접은 테두리, 눌러 찍은 뚜껑과 김치 칸을 만들었어요.',[-0.18, 0, 1.95]]
 ].map(([id,name,create,budget,size,gag,difference,position,ref=id+'.png'])=>({id,name,create,budget,size,gag,difference,position,ref}));

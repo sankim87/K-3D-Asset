@@ -19,12 +19,12 @@ K-3D-Asset/
 ├── index.html                        # GitHub Pages 루트 포털 (세트·에셋 탐색 및 Import 복사)
 ├── .github/workflows/pages.yml       # main 푸시 시 GitHub Pages 자동 배포 워크플로
 └── sets/
-    ├── country-yard/                 # [Set 01] 시골 마당 세트 (11종)
+    ├── country-yard/                 # [Set 01] 시골 마당 세트 (19종)
     │   ├── index.html                # 마당 전체 & 소품별 인터랙티브 3D 쇼케이스
     │   ├── compare.html              # 레퍼런스·수정 전후 비교 리포트
-    │   ├── catalog.js                # 11종 카탈로그·배치 좌표·예산 정의
+    │   ├── catalog.js                # 19종 카탈로그·배치 좌표·예산 정의
     │   ├── studio.js                 # 스튜디오 조명·접지 그림자·카메라 프리셋
-    │   ├── references/               # 생성 레퍼런스 원화 (PNG 10종 + 쌀통 JPG + kimchi-inside.png)
+    │   ├── references/               # 생성 레퍼런스 원화 (PNG 18종 + 쌀통 JPG + kimchi-inside.png)
     │   ├── renders/                  # 360°(-model/-side/-back)·개그(-action) 렌더 및 비교 시트
     │   ├── vendor/                   # 오프라인(file://) 및 독립 실행용 Three.js / 번들
     │   └── props/
@@ -53,7 +53,7 @@ K-3D-Asset/
 
 ---
 
-## Set 01 · 시골 마당 (Country Yard · 14종)
+## Set 01 · 시골 마당 (Country Yard · 19종)
 
 | 레퍼런스 | 3D 모델 | 소품명 (`id`) | 특징 및 상호작용 (`playGag`) | 삼각형 | 문서 · 미리보기 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
@@ -71,6 +71,11 @@ K-3D-Asset/
 | <img src="sets/country-yard/references/yeontan-stove.png" width="84"> | <img src="sets/country-yard/renders/yeontan-stove-model.webp" width="84"> | **연탄 화덕**<br>`yeontan-stove` | 함석 원통 화덕·22구멍 연탄 더미·양은 주전자·불씨 발광·연탄집게. 끓으면 뚜껑이 튀고 연탄재가 구름. | 4,496 △ | [개별 문서](sets/country-yard/props/yeontan-stove/README.md) · [모듈](sets/country-yard/props/yeontan-stove/yeontan-stove.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/yeontan-stove/yeontan-stove.preview.html) |
 | <img src="sets/country-yard/references/handcart.png" width="84"> | <img src="sets/country-yard/renders/handcart-model.webp" width="84"> | **리어카**<br>`handcart` | 나무 판재 짐칸·회청색 철제 프레임·12스포크 고무바퀴·백미 자루. 추가 자루가 떨어지면 손잡이가 솟음. | 5,448 △ | [개별 문서](sets/country-yard/props/handcart/README.md) · [모듈](sets/country-yard/props/handcart/handcart.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/handcart/handcart.preview.html) |
 | <img src="sets/country-yard/references/popper.png" width="84"> | <img src="sets/country-yard/renders/popper-model.webp" width="84"> | **뻥튀기 기계**<br>`popper` | 그을린 무쇠 압력통·크랭크·노란 압력계·주황 LPG 가스통·철망 통. "뻥!" 하며 뚜껑이 열리고 튀밥 90알 폭발. | 8,388 △ | [개별 문서](sets/country-yard/props/popper/README.md) · [모듈](sets/country-yard/props/popper/popper.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/popper/popper.preview.html) |
+| <img src="sets/country-yard/references/hojokban.png" width="84"> | <img src="sets/country-yard/renders/hojokban-model.webp" width="84"> | **열두 모 호족반**<br>`hojokban` | 한쪽 발이 들썩이고 반대쪽으로 한 번 더 흔들린 뒤 자리를 잡아요. | 1,248 △ | [개별 문서](sets/country-yard/props/hojokban/README.md) · [모듈](sets/country-yard/props/hojokban/hojokban.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/hojokban/hojokban.preview.html) |
+| <img src="sets/country-yard/references/najeon-box.png" width="84"> | <img src="sets/country-yard/renders/najeon-box-model.webp" width="84"> | **매화 자개함**<br>`najeon-box` | 앞 장석이 달린 뚜껑이 열리면서 자줏빛 안감이 나타나요. | 882 △ | [개별 문서](sets/country-yard/props/najeon-box/README.md) · [모듈](sets/country-yard/props/najeon-box/najeon-box.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/najeon-box/najeon-box.preview.html) |
+| <img src="sets/country-yard/references/yugi-setting.png" width="84"> | <img src="sets/country-yard/renders/yugi-setting-model.webp" width="84"> | **놋주발과 수저**<br>`yugi-setting` | 손잡이 달린 뚜껑이 들려 주발 안쪽을 보여 주고 살짝 달그락거려요. | 3,080 △ | [개별 문서](sets/country-yard/props/yugi-setting/README.md) · [모듈](sets/country-yard/props/yugi-setting/yugi-setting.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/yugi-setting/yugi-setting.preview.html) |
+| <img src="sets/country-yard/references/gomusin.png" width="84"> | <img src="sets/country-yard/renders/gomusin-model.webp" width="84"> | **댓돌 검정 고무신**<br>`gomusin` | 빈 고무신 두 짝이 한 발씩 엇갈려 폴짝 뛰어요. | 4,400 △ | [개별 문서](sets/country-yard/props/gomusin/README.md) · [모듈](sets/country-yard/props/gomusin/gomusin.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/gomusin/gomusin.preview.html) |
+| <img src="sets/country-yard/references/dosirak.png" width="84"> | <img src="sets/country-yard/renders/dosirak-model.webp" width="84"> | **난롯가 양은 도시락**<br>`dosirak` | 덮개가 옆으로 들리고 흰밥 위 달걀프라이가 한 번 들썩여요. | 3,488 △ | [개별 문서](sets/country-yard/props/dosirak/README.md) · [모듈](sets/country-yard/props/dosirak/dosirak.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/dosirak/dosirak.preview.html) |
 
 더 자세한 세트 기술 사양과 비교 시트는 [시골 마당 세트 문서](sets/country-yard/README.md)를 참고하세요.
 
@@ -79,7 +84,7 @@ K-3D-Asset/
 ## Set 02 · 시골 동네·읍내 시장 (Village & Market · 8종)
 
 1980~90년대 한국 시골 마을 어귀와 읍내 오일장 골목을 연출하기 위한 **Three.js 절차적 건축·장소 에셋 8종**입니다.  
-Set 01(시골 마당 소품 14종)을 건물 마당과 장터 앞에 바로 올려 합동 씬으로 연출할 수 있으며, `y = 0` 자동 접지(`checkGround`), Sobel 탄젠트 스페이스 노멀맵·러프니스 PBR 텍스처(`surfaces.js`), 노을/야간 점등(`setSunset`), 개그/연출 애니메이션(`playGag()`)을 모두 지원합니다.
+Set 01(시골 마당 소품 19종)을 건물 마당과 장터 앞에 바로 올려 합동 씬으로 연출할 수 있으며, `y = 0` 자동 접지(`checkGround`), Sobel 탄젠트 스페이스 노멀맵·러프니스 PBR 텍스처(`surfaces.js`), 노을/야간 점등(`setSunset`), 개그/연출 애니메이션(`playGag()`)을 모두 지원합니다.
 
 | ID | 이름 | 구역 | 삼각형 수 | 기본 모델 | 연출 동작 (`playGag`) |
 | --- | --- | --- | :---: | :---: | :---: |
