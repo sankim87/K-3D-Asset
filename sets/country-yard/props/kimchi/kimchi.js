@@ -167,9 +167,9 @@ export function createKimchi(options={}) {
     }
     else bulb(bits,.0065,.0045,.0055,chiliMat,t*.31+.020,y*1.02,z*1.02,6,4);
   }
-  const juice=paint('#9e1f0c',{roughness:.48,transparent:true,opacity:.85});
+  const juice=paint('#8a3b1f',{roughness:.72,transparent:true,opacity:.45,depthWrite:false});
   for(const [x,z,r] of [[.025,.040,.036],[.072,-.043,.044],[-.010,-.012,.032]]){
-    const puddle=cyl(root,r,r,.002,juice,x,.001,z,18);
+    const puddle=cyl(stage,r,r,.002,juice,x,.001,z,18);
     const rim=puddle.geometry.attributes.position;
     for(let i=0;i<rim.count;i++){
       const x=rim.getX(i),z=rim.getZ(i),a=Math.atan2(z,x);
@@ -188,7 +188,7 @@ export function createKimchi(options={}) {
     return 1.60*spring(q,3,5)*(1-ease(q));
   }
   function poseLeaves(u){
-    stage.rotation.y=swing(u);
+    core.rotation.y=swing(u);
     const open=easeOutCubic(seg(u,.16,.54))*(1-ease(seg(u,.54,.90)));
     for(const {leaf,a,spread} of movingLeaves){
       const up=Math.cos(a), sideways=Math.sin(a);
@@ -201,7 +201,7 @@ export function createKimchi(options={}) {
   // These groups live in the prop's floor space. Each trajectory is baked at
   // release, including both the yaw of the core and the opening of its leaf.
   const flecks=Array.from({length:14},(_,i)=>{
-    const g=group(root,'flake'+i,0,.003,0), material=chiliMat.clone();
+    const g=group(stage,'flake'+i,0,.003,0), material=chiliMat.clone();
     material.transparent=true;material.depthWrite=false;
     bulb(g,.0085,.0045,.007,material,0,0,0,7,4);
     g.visible=false;
@@ -230,7 +230,7 @@ export function createKimchi(options={}) {
     const {point,leaf}=emitters[i%emitters.length];
     function sample(u){
       poseLeaves(u);root.updateMatrixWorld(true);
-      return point.clone().applyMatrix4(leaf.matrixWorld);
+      return stage.worldToLocal(point.clone().applyMatrix4(leaf.matrixWorld));
     }
     const dt=.0001;
     drop.origin=sample(drop.onset);

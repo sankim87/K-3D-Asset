@@ -138,6 +138,7 @@ export function createStandFan(options={}) {
 
   const keyY=keys[2].position.y;
   tilt.rotation.x=-.14;
+  let startHead=0,startBlade=0,startTime=0,bladeOffset=0;
   return finish(2,(t,u,active)=>{
     const power=easeOutCubic(seg(u,.18,.30))*(1-ease(seg(u,.76,.95)));
     keys[2].position.y=keyY-.009*ease(seg(u,.10,.18))*(1-ease(seg(u,.74,.85)));
@@ -145,10 +146,13 @@ export function createStandFan(options={}) {
     const squash=.08*(hop(seg(u,.48,.52))+hop(seg(u,.62,.66)));
     base.position.set(0,.05*first+.025*second,-.02*power);
     base.scale.set(1+squash/2,1-squash,1+squash/2);
-    head.rotation.y=active?0:.611*wave(t,.117);
+    head.rotation.y=.611*wave(t,.117)+(active?startHead-.611*wave(startTime,.117):0);
     tilt.rotation.x=-.14+.19*first+.10*second;
     const turns=ease(seg(u,.18,.88));
-    blades.rotation.z=active?(u>=.88?0:-TAU*7*turns):-TAU*4*t;
+    blades.rotation.z=active?startBlade-TAU*(4*(t-startTime)+7*turns):bladeOffset-TAU*4*t;
     bladeMat.opacity=.72-.37*power;blur.opacity=.25+.20*power;
+  },t=>{
+    startHead=head.rotation.y;startBlade=blades.rotation.z;startTime=t;
+    bladeOffset=startBlade+TAU*4*t-TAU*7;
   });
 }
