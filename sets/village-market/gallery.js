@@ -222,7 +222,13 @@ const PROP_LAYOUT = {
   'village-speaker': { pos: [-2.4, 0, -0.4], rotY: 0.25 },
   'yeontan-stove': { pos: [-3.3, 0, -2.4], rotY: 0.3 },
   'handcart': { pos: [3.6, 0, -2.6], rotY: -0.5 },
-  'popper': { pos: [3.9, 0, 3.9], rotY: 0.4 }
+  'popper': { pos: [3.9, 0, 3.9], rotY: 0.4 },
+  'hojokban': { pos: [-5.25, 0.43, -2.15], rotY: 0.14 },
+  'najeon-box': { pos: [-6.4, 0.43, -2.25], rotY: 0.14 },
+  // Place the bowls on the recessed eating surface inside the hojokban rim.
+  'yugi-setting': { pos: [-5.25, 0.43 + 0.273 * 0.86, -2.15], rotY: 0.14 },
+  'gomusin': { pos: [-5.2, 0, -1.7], rotY: 0.14 },
+  'dosirak': { pos: [3.35, 0, 2.35], rotY: 0.14 }
 };
 
 function makeBuildingIconSvg(accent) {

@@ -1,15 +1,17 @@
 # Set 01 · 시골 마당 (Country Yard)
 
-시골 마당 배경과 생활 소품 **14종**을 순수 Three.js 절차적 지오메트리 및 PBR 재질로 구현한 세트입니다.
+시골 마당 배경과 생활 소품 **19종**을 순수 Three.js 절차적 지오메트리 및 PBR 재질로 구현한 세트입니다.
 
 - **라이브 마당 쇼케이스**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/
 - **레퍼런스 전후 비교표**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/compare.html
+
+같은 시점에서 비율 조정 전후를 렌더하고, 레퍼런스와 두 렌더의 윤곽 너비를 맞췄어요. [생활 소품 5종 비교 이미지](renders/retro-five-refinement.jpg)
 
 ![시골 마당 비교 시트](renders/comparison-sheet.jpg)
 
 ## 세트 요약 지표
 
-- **소품 수**: 14종 (총 `124,790 △`)
+- **소품 수**: 19종 (총 `139,464 △`)
 - **평균 윤곽 겹침률 (IoU)**: `77.0%` (초기 10종 레퍼런스 이미지 기준)
 - **물리 정합성**: 전 소품 정지·개그 프레임 지면 침하 없음 (`minY >= -0.002m`), 콘솔 에러 `0건`
 - **질감 및 셰이딩**: `surfaces.js`의 512px 절차적 PBR 맵(Albedo, Relief/Bump, Sobel Normal, Roughness, Metalness) 및 `MeshPhysicalMaterial` Clearcoat 적용
@@ -18,11 +20,11 @@
 
 - [index.html](index.html) / [gallery.js](gallery.js) / [gallery.css](gallery.css) — 마당 전체 및 개별 소품 인터랙티브 3D 뷰어 (`개그!`, `부품 펼치기`, `대기 동작`, 부품 클릭 라벨)
 - [compare.html](compare.html) — 생성 레퍼런스, 수정 전, 고도화 후 3단 비교표 및 개별 JS 다운로드 내장 리포트
-- [catalog.js](catalog.js) — 11종 메타데이터, 삼각형 예산, 마당 배치 좌표 (쌀통은 API 어댑터로 감싸서 등록)
+- [catalog.js](catalog.js) — 19종 메타데이터, 삼각형 예산, 마당 배치 좌표 (쌀통은 API 어댑터로 감싸서 등록)
 - [studio.js](studio.js) — ACES Filmic 조명 환경, 접지 그림자(`makeContactShadow`), 소품별 카메라 각도
 - [props/workshop.js](props/workshop.js) — 공통 3D 빌더(`bevelBox`, `lathe`, `shell`, `wire`, `rod`, `bulb`, `clothPattern`, `setup`)
 - [props/surfaces.js](props/surfaces.js) — 재질별 512px PBR 생성기(`finishMaterial`, `seasonedLeaf`)
-- `references/` — 레퍼런스 원화 11종(쌀통은 JPG) 및 김치 단면 레퍼런스(`kimchi-inside.png`)
+- `references/` — 레퍼런스 원화 19종(쌀통은 JPG) 및 김치 단면 레퍼런스(`kimchi-inside.png`)
 - `renders/` — 각 소품별 `-model.webp`, `-side.webp`, `-back.webp`, `-action.webp`, `-before.webp` 및 `comparison-sheet.jpg`
 
 ## 소품 목록 (개별 사용 바로가기)
@@ -43,6 +45,11 @@
 | `yeontan-stove` | 연탄 화덕 | 화덕 높이 0.38 m · 주전자 포함 0.62 m | 4,496 / 8,000 | [README](props/yeontan-stove/README.md) | [yeontan-stove.js](props/yeontan-stove/yeontan-stove.js) | [yeontan-stove.png](references/yeontan-stove.png) |
 | `handcart` | 리어카 | 길이 2.1 m · 너비 1.0 m | 5,740 / 9,000 | [README](props/handcart/README.md) | [handcart.js](props/handcart/handcart.js) | [handcart.png](references/handcart.png) |
 | `popper` | 뻥튀기 기계 | 가로 1.6 m · 높이 0.95 m | 8,388 / 10,000 | [README](props/popper/README.md) | [popper.js](props/popper/popper.js) | [popper.png](references/popper.png) |
+| `hojokban` | [열두 모 호족반](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/hojokban/hojokban.preview.html) | 상판 너비 약 46 cm | 1,592 / 4,000 | [README](props/hojokban/README.md) | [hojokban.js](props/hojokban/hojokban.js) | [hojokban.png](references/hojokban.png) |
+| `najeon-box` | [매화 자개함](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/najeon-box/najeon-box.preview.html) | 너비 약 25 cm | 1,210 / 4,000 | [README](props/najeon-box/README.md) | [najeon-box.js](props/najeon-box/najeon-box.js) | [najeon-box.png](references/najeon-box.png) |
+| `yugi-setting` | [놋주발과 수저](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/yugi-setting/yugi-setting.preview.html) | 주발 지름 약 13 cm | 2,496 / 5,000 | [README](props/yugi-setting/README.md) | [yugi-setting.js](props/yugi-setting/yugi-setting.js) | [yugi-setting.png](references/yugi-setting.png) |
+| `gomusin` | [댓돌 검정 고무신](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/gomusin/gomusin.preview.html) | 한 짝 길이 약 25 cm | 4,288 / 6,500 | [README](props/gomusin/README.md) | [gomusin.js](props/gomusin/gomusin.js) | [gomusin.png](references/gomusin.png) |
+| `dosirak` | [난롯가 양은 도시락](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/dosirak/dosirak.preview.html) | 몸통 너비 약 19 cm | 5,088 / 8,000 | [README](props/dosirak/README.md) | [dosirak.js](props/dosirak/dosirak.js) | [dosirak.png](references/dosirak.png) |
 
 ## 공통 런타임 API
 
