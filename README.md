@@ -53,7 +53,7 @@ K-3D-Asset/
 
 ---
 
-## Set 01 · 시골 마당 (Country Yard · 11종)
+## Set 01 · 시골 마당 (Country Yard · 14종)
 
 | 레퍼런스 | 3D 모델 | 소품명 (`id`) | 특징 및 상호작용 (`playGag`) | 삼각형 | 문서 · 미리보기 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
@@ -68,6 +68,9 @@ K-3D-Asset/
 | <img src="sets/country-yard/references/rice-cooker.png" width="84"> | <img src="sets/country-yard/renders/rice-cooker-model.webp" width="84"> | **꽃무늬 보온밥솥**<br>`rice-cooker` | 주황 꽃무늬 띠, 볼록 돔 뚜껑, 나무 그립 손잡이, 눈금 내솥과 흰쌀밥. 압력 김 분출 및 뚜껑 개방. | 6,304 △ | [개별 문서](sets/country-yard/props/rice-cooker/README.md) · [모듈](sets/country-yard/props/rice-cooker/rice-cooker.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/rice-cooker/rice-cooker.preview.html) |
 | <img src="sets/country-yard/references/stand-fan.png" width="84"> | <img src="sets/country-yard/renders/stand-fan-model.webp" width="84"> | **스탠드 선풍기**<br>`stand-fan` | 민트 돔 받침과 4건반 버튼, 넥 소켓–U자 요크 동축 기둥, 반투명 3엽 날개. 터보 버튼·받침 2단 점프. | 14,020 △ | [개별 문서](sets/country-yard/props/stand-fan/README.md) · [모듈](sets/country-yard/props/stand-fan/stand-fan.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/stand-fan/stand-fan.preview.html) |
 | <img src="sets/country-yard/references/rice-dispenser.jpg" width="84"> | <img src="sets/country-yard/renders/rice-dispenser-model.webp" width="84"> | **계량 쌀통**<br>`rice-dispenser` | 모서리를 깎은 크림색 2단 몸통, 금속 띠·리벳, 하늘색 레버·꽃무늬 띠, 쌀 창 수위, 계량 다이얼, 200알 쌀알 물리. 레버를 누르면 쌀이 쏟아지고 뚜껑이 퐁 열림. | 2,946 △ | [개별 문서](sets/country-yard/props/rice-dispenser/README.md) · [모듈](sets/country-yard/props/rice-dispenser/rice-dispenser.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/rice-dispenser/rice-dispenser.preview.html) |
+| <img src="sets/country-yard/references/yeontan-stove.png" width="84"> | <img src="sets/country-yard/renders/yeontan-stove-model.webp" width="84"> | **연탄 화덕**<br>`yeontan-stove` | 함석 원통 화덕·22구멍 연탄 더미·양은 주전자·불씨 발광·연탄집게. 끓으면 뚜껑이 튀고 연탄재가 구름. | 4,496 △ | [개별 문서](sets/country-yard/props/yeontan-stove/README.md) · [모듈](sets/country-yard/props/yeontan-stove/yeontan-stove.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/yeontan-stove/yeontan-stove.preview.html) |
+| <img src="sets/country-yard/references/handcart.png" width="84"> | <img src="sets/country-yard/renders/handcart-model.webp" width="84"> | **리어카**<br>`handcart` | 나무 판재 짐칸·회청색 철제 프레임·12스포크 고무바퀴·백미 자루. 추가 자루가 떨어지면 손잡이가 솟음. | 5,448 △ | [개별 문서](sets/country-yard/props/handcart/README.md) · [모듈](sets/country-yard/props/handcart/handcart.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/handcart/handcart.preview.html) |
+| <img src="sets/country-yard/references/popper.png" width="84"> | <img src="sets/country-yard/renders/popper-model.webp" width="84"> | **뻥튀기 기계**<br>`popper` | 그을린 무쇠 압력통·크랭크·노란 압력계·주황 LPG 가스통·철망 통. "뻥!" 하며 뚜껑이 열리고 튀밥 90알 폭발. | 8,388 △ | [개별 문서](sets/country-yard/props/popper/README.md) · [모듈](sets/country-yard/props/popper/popper.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/popper/popper.preview.html) |
 
 더 자세한 세트 기술 사양과 비교 시트는 [시골 마당 세트 문서](sets/country-yard/README.md)를 참고하세요.
 
@@ -76,7 +79,7 @@ K-3D-Asset/
 ## Set 02 · 시골 동네·읍내 시장 (Village & Market · 8종)
 
 1980~90년대 한국 시골 마을 어귀와 읍내 오일장 골목을 연출하기 위한 **Three.js 절차적 건축·장소 에셋 8종**입니다.  
-Set 01(시골 마당 소품 11종)을 건물 마당과 장터 앞에 바로 올려 합동 씬으로 연출할 수 있으며, `y = 0` 자동 접지(`checkGround`), Sobel 탄젠트 스페이스 노멀맵·러프니스 PBR 텍스처(`surfaces.js`), 노을/야간 점등(`setSunset`), 개그/연출 애니메이션(`playGag()`)을 모두 지원합니다.
+Set 01(시골 마당 소품 14종)을 건물 마당과 장터 앞에 바로 올려 합동 씬으로 연출할 수 있으며, `y = 0` 자동 접지(`checkGround`), Sobel 탄젠트 스페이스 노멀맵·러프니스 PBR 텍스처(`surfaces.js`), 노을/야간 점등(`setSunset`), 개그/연출 애니메이션(`playGag()`)을 모두 지원합니다.
 
 | ID | 이름 | 구역 | 삼각형 수 | 기본 모델 | 연출 동작 (`playGag`) |
 | --- | --- | --- | :---: | :---: | :---: |

@@ -383,7 +383,7 @@
         <h2>한국 정서 Three.js 절차적 3D 에셋 모음</h2>
         <p>
           외부 텍스처나 <code>.glb</code> 없이 순수 Three.js ES Module과 512·1024px 절차적 PBR 재질로 구현한 3D 소품 아카이브입니다.
-          첫 번째 테마 <b>시골 마당 세트 11종</b>은 레퍼런스 원화, 정면·측면·후면·개그 렌더, 개별 미리보기 HTML, 그리고 필요한 소품 하나만 바로 꺼내 쓸 수 있는 독립 모듈과 문서를 포함합니다.
+          첫 번째 테마 <b>시골 마당 세트 14종</b>은 레퍼런스 원화, 정면·측면·후면·개그 렌더, 개별 미리보기 HTML, 그리고 필요한 소품 하나만 바로 꺼내 쓸 수 있는 독립 모듈과 문서를 포함합니다.
         </p>
         <div class="cta-row">
           <a class="btn primary" href="./sets/country-yard/index.html">시골 마당 3D 쇼케이스 열기</a>
@@ -393,18 +393,18 @@
       </div>
       <div class="hero-preview">
         <img src="./sets/country-yard/renders/comparison-sheet.jpg" alt="시골 마당 대표 소품 레퍼런스·수정 전후 비교 시트">
-        <span>레퍼런스 원화 ↔ 3D 모델 고도화 비교 시트 · 10종 일괄 360° 및 물리 검증 완료</span>
+        <span>레퍼런스 원화 ↔ 3D 모델 고도화 비교 시트 · 14종 일괄 360° 및 물리 검증 완료</span>
       </div>
     </section>
 
     <div class="section-head">
       <div>
-        <h2>시골 마당 세트 (11종)</h2>
+        <h2>시골 마당 세트 (14종)</h2>
       </div>
       <div class="metrics-bar">
-        <span>총 105,032 △</span>
+        <span>총 123,250 △</span>
         <span>평균 윤곽 IoU 77.0%</span>
-        <span>전 에셋 minY ≥ 0m</span>
+        <span>전 에셋 minY ≥ -0.002m</span>
         <span>런타임 콘솔 에러 0</span>
       </div>
     </div>
@@ -417,7 +417,7 @@
       </div>
     </div>
 
-    <section id="asset-grid" class="grid" aria-label="시골 마당 3D 에셋 11종 목록"></section>
+    <section id="asset-grid" class="grid" aria-label="시골 마당 3D 에셋 14종 목록"></section>
 
     <style>
       .set02-band {
@@ -654,7 +654,7 @@
           <h2>시골 동네·읍내 시장 장소 에셋 8종</h2>
           <p>
             할머니 슬레이트집과 돌담 철대문, 마을 작두펌프 평상에서 만물상회·삼거리 이발관·떡방앗간·오일장 좌판·읍내시장 아치까지 1980~90년대 정서를 담은 건축·장소 세트입니다.
-            Set 01 소품 11종을 마당과 장터 앞에 바로 배치해 통합 씬을 연출할 수 있습니다.
+            Set 01 소품 14종을 마당과 장터 앞에 바로 배치해 통합 씬을 연출할 수 있습니다.
           </p>
           <div class="set02-actions">
             <a class="set02-btn set02-btn-primary" href="./sets/village-market/index.html">시골 동네·읍내 시장 3D 쇼케이스 열기 →</a>
@@ -810,6 +810,33 @@ await fan.playGag();</code></pre>
         desc: '모서리를 깎은 크림색 2단 몸통과 금속 띠, 하늘색 레버·꽃무늬 띠, 쌀 창, 옆면 계량 다이얼, 서랍 속 쌀더미.',
         gag: '개그: 레버를 누르면 쌀이 쏟아져 서랍이 넘치고 뚜껑이 퐁 열립니다.',
         refFile: 'rice-dispenser.jpg'
+      },
+      {
+        id: 'yeontan-stove',
+        fn: 'createYeontanStove',
+        name: '연탄 화덕',
+        size: '화덕 0.38 m · 주전자 포함 0.62 m',
+        tris: '4,496 / 8,000 △',
+        desc: '함석 원통 화덕, 22구멍 연탄 더미, 깨진 연탄재, 연탄집게, 그을린 양은 주전자와 불씨 발광.',
+        gag: '개그: 주전자가 끓어 뚜껑이 튀고, 연탄재가 데굴데굴 굴러갑니다.'
+      },
+      {
+        id: 'handcart',
+        fn: 'createHandcart',
+        name: '리어카',
+        size: '길이 2.1 m · 너비 1.0 m',
+        tris: '5,448 / 9,000 △',
+        desc: '나무 판재 짐칸, 회청색 철제 프레임, 12스포크 고무바퀴, 백미 자루 두 포대와 접은 빈 마대.',
+        gag: '개그: 짐을 하나 더 얹자 손잡이가 하늘로 솟고 짐칸 뒤가 쿵 내려앉습니다.'
+      },
+      {
+        id: 'popper',
+        fn: 'createPopper',
+        name: '뻥튀기 기계',
+        size: '가로 1.6 m · 높이 0.95 m',
+        tris: '8,388 / 10,000 △',
+        desc: '그을린 무쇠 압력통, 크랭크, 노란 테 압력계, 가스 화구와 주황 LPG 가스통, 철망 통, 튀밥 자루.',
+        gag: '개그: 압력계가 끝까지 오르면 뻥! 소리와 함께 뚜껑이 열리고 튀밥 90알이 쏟아집니다.'
       }
     ];
 

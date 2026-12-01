@@ -219,7 +219,10 @@ const PROP_LAYOUT = {
   'stand-fan': { pos: [-1.1, 0.49, -4.55], rotY: -0.2 },
   'walker-cart': { pos: [-4.4, 0, 1.6], rotY: 0.9 },
   'tiller': { pos: [-9.4, 0, 1.0], rotY: 0.85 },
-  'village-speaker': { pos: [-2.4, 0, -0.4], rotY: 0.25 }
+  'village-speaker': { pos: [-2.4, 0, -0.4], rotY: 0.25 },
+  'yeontan-stove': { pos: [-3.3, 0, -2.4], rotY: 0.3 },
+  'handcart': { pos: [3.6, 0, -2.6], rotY: -0.5 },
+  'popper': { pos: [3.9, 0, 3.9], rotY: 0.4 }
 };
 
 function makeBuildingIconSvg(accent) {

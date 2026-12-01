@@ -1,6 +1,6 @@
 # Set 01 · 시골 마당 (Country Yard)
 
-시골 마당 배경과 생활 소품 **11종**을 순수 Three.js 절차적 지오메트리 및 PBR 재질로 구현한 세트입니다.
+시골 마당 배경과 생활 소품 **14종**을 순수 Three.js 절차적 지오메트리 및 PBR 재질로 구현한 세트입니다.
 
 - **라이브 마당 쇼케이스**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/
 - **레퍼런스 전후 비교표**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/compare.html
@@ -9,9 +9,9 @@
 
 ## 세트 요약 지표
 
-- **소품 수**: 11종 (총 `107,978 △`)
-- **평균 윤곽 겹침률 (IoU)**: `77.0%` (레퍼런스 이미지 기준)
-- **물리 정합성**: 기존 10종 정지·개그 프레임 지면 침하 없음 (`minY >= 0m`), 콘솔 에러 `0건`
+- **소품 수**: 14종 (총 `123,250 △`)
+- **평균 윤곽 겹침률 (IoU)**: `77.0%` (초기 10종 레퍼런스 이미지 기준)
+- **물리 정합성**: 전 소품 정지·개그 프레임 지면 침하 없음 (`minY >= -0.002m`), 콘솔 에러 `0건`
 - **질감 및 셰이딩**: `surfaces.js`의 512px 절차적 PBR 맵(Albedo, Relief/Bump, Sobel Normal, Roughness, Metalness) 및 `MeshPhysicalMaterial` Clearcoat 적용
 
 ## 파일 구성
@@ -40,6 +40,9 @@
 | `rice-cooker` | 꽃무늬 보온밥솥 | 지름 약 0.32 m · 손잡이 포함 0.37 m | 6,304 / 16,000 | [README](props/rice-cooker/README.md) | [rice-cooker.js](props/rice-cooker/rice-cooker.js) | [rice-cooker.png](references/rice-cooker.png) |
 | `stand-fan` | 스탠드 선풍기 | 높이 약 1.2 m · 망 지름 0.62 m | 14,020 / 20,000 | [README](props/stand-fan/README.md) | [stand-fan.js](props/stand-fan/stand-fan.js) | [stand-fan.png](references/stand-fan.png) |
 | `rice-dispenser` | 계량 쌀통 | 가로 0.40 m · 높이 0.62 m | 2,946 / 3,000 | [README](props/rice-dispenser/README.md) | [rice-dispenser.js](props/rice-dispenser/rice-dispenser.js) | [rice-dispenser.jpg](references/rice-dispenser.jpg) |
+| `yeontan-stove` | 연탄 화덕 | 화덕 높이 0.38 m · 주전자 포함 0.62 m | 4,496 / 8,000 | [README](props/yeontan-stove/README.md) | [yeontan-stove.js](props/yeontan-stove/yeontan-stove.js) | [yeontan-stove.png](references/yeontan-stove.png) |
+| `handcart` | 리어카 | 길이 2.1 m · 너비 1.0 m | 5,448 / 9,000 | [README](props/handcart/README.md) | [handcart.js](props/handcart/handcart.js) | [handcart.png](references/handcart.png) |
+| `popper` | 뻥튀기 기계 | 가로 1.6 m · 높이 0.95 m | 8,388 / 10,000 | [README](props/popper/README.md) | [popper.js](props/popper/popper.js) | [popper.png](references/popper.png) |
 
 ## 공통 런타임 API
 

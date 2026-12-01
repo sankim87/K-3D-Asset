@@ -9,6 +9,9 @@ import {createCrtTv} from './props/crt-tv/crt-tv.js';
 import {createRiceCooker} from './props/rice-cooker/rice-cooker.js';
 import {createStandFan} from './props/stand-fan/stand-fan.js';
 import {createRiceDispenser} from './props/rice-dispenser/rice-dispenser.js';
+import {createYeontanStove} from './props/yeontan-stove/yeontan-stove.js';
+import {createHandcart} from './props/handcart/handcart.js';
+import {createPopper} from './props/popper/popper.js';
 
 // The rice dispenser is a standalone module with its own API (triangleCount, always-on idle,
 // parts that are not reset every frame). This adapter gives it the same shape as the other props.
@@ -40,5 +43,8 @@ export const catalog=[
   ['crt-tv','브라운관 TV',createCrtTv,18000,'너비 0.70 m · 안테나 포함 약 1.04 m','옆구리가 덜컹하고 화면이 구르다가 잠깐 컬러바로 바뀝니다.','고광택 청록 유리·베벨 합판 캐비닛·3단 안테나와 함께 부품 펼치기 및 통풍구에서 보이는 내부 CRT 깔때기, 구리 편향 코일, 녹색 PCB 기판과 스피커 콘을 구성했습니다.',[-2.33,0,1.22]],
   ['rice-cooker','꽃무늬 보온밥솥',createRiceCooker,16000,'지름 약 0.32 m · 손잡이 포함 약 0.37 m','압력이 차면 김이 치솟고 뚜껑과 손잡이가 튀어 오릅니다.','정면 중앙 꽃무늬 띠·슬롯 증기구와 함께 뚜껑이 열릴 때 드러나는 수위 눈금 내솥 속 윤기 나는 고봉 흰쌀밥, 스테인리스 속뚜껑·고무 패킹·경첩을 구현했습니다.',[.13,0,.76]],
   ['stand-fan','스탠드 선풍기',createStandFan,20000,'높이 약 1.2 m · 망 지름 0.62 m','터보 버튼이 눌리면 고개를 흔들고 받침이 두 번 뜁니다.','레퍼런스 비율에 맞춘 민트 돔·반투명 날개·14살 철망과 함께 점프 시 보이는 밑면 주철 무게추·체결 볼트, 모터 내부 구리 코일 힌트와 회전축 부싱을 보강했습니다.',[.60,0,-.22]],
-  ['rice-dispenser','계량 쌀통',createRiceDispenserProp,3000,'가로 0.40 m · 높이 0.62 m','레버를 누르면 쌀이 쏟아져 서랍이 넘치고 뚜껑이 퐁 열립니다.','모서리를 깎은 크림색 2단 몸통·금속 띠와 리벳, 하늘색 레버·꽃무늬 띠, 쌀 창 수위, 옆면 계량 다이얼, 서랍 속 쌀더미와 200알 낱알 물리를 구현했습니다.',[.80,0,.70],'rice-dispenser.jpg']
+  ['rice-dispenser','계량 쌀통',createRiceDispenserProp,3000,'가로 0.40 m · 높이 0.62 m','레버를 누르면 쌀이 쏟아져 서랍이 넘치고 뚜껑이 퐁 열립니다.','모서리를 깎은 크림색 2단 몸통·금속 띠와 리벳, 하늘색 레버·꽃무늬 띠, 쌀 창 수위, 옆면 계량 다이얼, 서랍 속 쌀더미와 200알 낱알 물리를 구현했습니다.',[.80,0,.70],'rice-dispenser.jpg'],
+  ['yeontan-stove','연탄 화덕',createYeontanStove,8000,'화덕 높이 0.38 m · 주전자 포함 0.62 m','주전자가 끓어 뚜껑이 튀고, 연탄재가 데굴데굴 굴러갑니다.','함석 원통 화덕·22구멍 연탄 더미·깨진 연탄재·연탄집게·양은 주전자와 불씨 발광, 그을음과 찌그러짐을 구현했습니다.',[-1.20,0,-.75]],
+  ['handcart','리어카',createHandcart,9000,'길이 2.1 m · 너비 1.0 m','짐을 하나 더 얹자 손잡이가 하늘로 솟고 짐칸 뒤가 쿵 내려앉습니다.','나무 판재 짐칸·회청색 철제 프레임·12스포크 고무바퀴·쌀자루 두 포대와 빈 마대, 손잡이 페인트 벗겨짐과 바퀴 흙때를 구현했습니다.',[2.25,0,1.15]],
+  ['popper','뻥튀기 기계',createPopper,10000,'가로 1.6 m · 높이 0.95 m','압력계가 끝까지 오르면 뻥! 소리와 함께 뚜껑이 열리고 튀밥이 쏟아집니다.','그을린 무쇠 압력통·크랭크·노란 테 압력계·가스 화구와 주황 가스통·철망 통·튀밥 자루, 튀밥 90알 물리와 반동 밀림을 구현했습니다.',[2.38,0,-1.65]]
 ].map(([id,name,create,budget,size,gag,difference,position,ref=id+'.png'])=>({id,name,create,budget,size,gag,difference,position,ref}));
