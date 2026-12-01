@@ -4,20 +4,20 @@ import {setup,mesh,paint,wire,hop,seg} from '../workshop.js';
 // Each loop runs from the heel (-Z) to the closed toe (+Z).
 // Shrinking and moving the top loop rearward forms the vamp over the toes.
 function rubberUpper(parent,side,metric){
-  const rubber=paint('#282825',{roughness:.57,side:THREE.DoubleSide});
-  const sole=paint('#393833',{roughness:.81});
+  const rubber=paint('#302e2b',{roughness:.57,side:THREE.DoubleSide});
+  const sole=paint('#49443e',{roughness:.81});
   const rows=[
     [.001,.039,.116,0],[.006,.045,.125,0],[.013,.046,.127,0],
-    [.027,.046,.125,0],[.039,.043,.113,-.004],[.044,.031,.072,-.035],
-    [.045,.029,.068,-.037],[.038,.027,.065,-.037],[.014,.025,.064,-.036],
+    [.027,.046,.125,0],[.039,.043,.113,-.004],[.045,.036,.086,-.025],
+    [.046,.033,.082,-.026],[.039,.032,.081,-.026],[.014,.031,.077,-.025],
     [.013,0,0,-.036]
   ];
-  const pos=[],index=[],sides=40;
+  const pos=[],index=[],sides=32;
   function point(row,a){
     const [y,rx,rz,center]=rows[row], end=Math.cos(a), across=Math.sin(a);
     const toe=Math.max(0,end), heel=Math.max(0,-end);
     const toeLift=.013*toe**3;
-    return [rx*across*(1+.19*end)+side*.006*toe**2,
+    return [rx*across*(1+.12*end-.07*Math.cos(2*a))+side*.006*toe**2,
       y+toeLift+(row>=4 && row<=7?.009*heel**2:0),
       (center+rz*end)*(metric?1:.96)];
   }
@@ -41,12 +41,30 @@ function rubberUpper(parent,side,metric){
     const points=Array.from({length:41},(_,i)=>point(row,2*Math.PI*i/40));
     wire(parent,points,.0017,sole,48,5);
   }
-  for(const k of [.54,.63,.72]){
+  // A flattened rubber band follows the back wall and merges into both quarters.
+  const bandVertices=[], bandIndices=[];
+  const section=[[0,0],[0,.007],[.003,.008],[.004,.001]];
+  for(let i=0;i<=12;i++){
+    const t=i/12, a=Math.PI+(t-.5)*1.8, arch=Math.sin(Math.PI*t);
+    const [x,y,z]=point(4,a);
+    for(const [inset,height] of section){
+      bandVertices.push(x-inset*Math.sin(a),y-.005+.018*arch+height,z-inset*Math.cos(a));
+    }
+    if(i===0)continue;
+    for(let j=0;j<4;j++){
+      const front=4*i+j, next=4*i+(j+1)%4;
+      bandIndices.push(front-4,front,next,next,next-4,front-4);
+    }
+  }
+  const band=new THREE.BufferGeometry();
+  band.setAttribute('position',new THREE.Float32BufferAttribute(bandVertices,3));
+  band.setIndex(bandIndices);band.computeVertexNormals();mesh(parent,band,rubber);
+  for(const k of [.23,.43,.65]){
     const points=Array.from({length:13},(_,i)=>{
-      const a=(i/12-.5)*2.35;
+      const a=(i/12-.5)*2.75;
       return new THREE.Vector3(...point(4,a)).lerp(new THREE.Vector3(...point(5,a)),k).add(new THREE.Vector3(0,.001,0)).toArray();
     });
-    wire(parent,points,.0013,rubber,16,5);
+    wire(parent,points,.0017,sole,16,5);
   }
 }
 

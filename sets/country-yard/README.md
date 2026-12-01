@@ -5,6 +5,8 @@
 - **라이브 마당 쇼케이스**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/
 - **레퍼런스 전후 비교표**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/compare.html
 
+[생활 소품 5종의 제작 레퍼런스·수정 전·수정 후 비교](renders/retro-five-refinement.jpg)
+
 ![시골 마당 비교 시트](renders/comparison-sheet.jpg)
 
 ## 세트 요약 지표
@@ -43,11 +45,11 @@
 | `yeontan-stove` | 연탄 화덕 | 화덕 높이 0.38 m · 주전자 포함 0.62 m | 4,496 / 8,000 | [README](props/yeontan-stove/README.md) | [yeontan-stove.js](props/yeontan-stove/yeontan-stove.js) | [yeontan-stove.png](references/yeontan-stove.png) |
 | `handcart` | 리어카 | 길이 2.1 m · 너비 1.0 m | 5,448 / 9,000 | [README](props/handcart/README.md) | [handcart.js](props/handcart/handcart.js) | [handcart.png](references/handcart.png) |
 | `popper` | 뻥튀기 기계 | 가로 1.6 m · 높이 0.95 m | 8,388 / 10,000 | [README](props/popper/README.md) | [popper.js](props/popper/popper.js) | [popper.png](references/popper.png) |
-| `hojokban` | [열두 모 호족반](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/hojokban/hojokban.preview.html) | 상판 너비 약 46 cm | 1,248 / 4,000 | [README](props/hojokban/README.md) | [hojokban.js](props/hojokban/hojokban.js) | [hojokban.png](references/hojokban.png) |
-| `najeon-box` | [매화 자개함](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/najeon-box/najeon-box.preview.html) | 너비 약 25 cm | 882 / 4,000 | [README](props/najeon-box/README.md) | [najeon-box.js](props/najeon-box/najeon-box.js) | [najeon-box.png](references/najeon-box.png) |
-| `yugi-setting` | [놋주발과 수저](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/yugi-setting/yugi-setting.preview.html) | 주발 지름 약 13 cm | 3,080 / 5,000 | [README](props/yugi-setting/README.md) | [yugi-setting.js](props/yugi-setting/yugi-setting.js) | [yugi-setting.png](references/yugi-setting.png) |
-| `gomusin` | [댓돌 검정 고무신](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/gomusin/gomusin.preview.html) | 한 짝 길이 약 25 cm | 4,400 / 6,500 | [README](props/gomusin/README.md) | [gomusin.js](props/gomusin/gomusin.js) | [gomusin.png](references/gomusin.png) |
-| `dosirak` | [난롯가 양은 도시락](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/dosirak/dosirak.preview.html) | 몸통 너비 약 19 cm | 3,488 / 8,000 | [README](props/dosirak/README.md) | [dosirak.js](props/dosirak/dosirak.js) | [dosirak.png](references/dosirak.png) |
+| `hojokban` | [열두 모 호족반](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/hojokban/hojokban.preview.html) | 상판 너비 약 46 cm | 1,528 / 4,000 | [README](props/hojokban/README.md) | [hojokban.js](props/hojokban/hojokban.js) | [hojokban.png](references/hojokban.png) |
+| `najeon-box` | [매화 자개함](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/najeon-box/najeon-box.preview.html) | 너비 약 25 cm | 1,210 / 4,000 | [README](props/najeon-box/README.md) | [najeon-box.js](props/najeon-box/najeon-box.js) | [najeon-box.png](references/najeon-box.png) |
+| `yugi-setting` | [놋주발과 수저](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/yugi-setting/yugi-setting.preview.html) | 주발 지름 약 13 cm | 2,496 / 5,000 | [README](props/yugi-setting/README.md) | [yugi-setting.js](props/yugi-setting/yugi-setting.js) | [yugi-setting.png](references/yugi-setting.png) |
+| `gomusin` | [댓돌 검정 고무신](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/gomusin/gomusin.preview.html) | 한 짝 길이 약 25 cm | 4,288 / 6,500 | [README](props/gomusin/README.md) | [gomusin.js](props/gomusin/gomusin.js) | [gomusin.png](references/gomusin.png) |
+| `dosirak` | [난롯가 양은 도시락](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/dosirak/dosirak.preview.html) | 몸통 너비 약 19 cm | 5,088 / 8,000 | [README](props/dosirak/README.md) | [dosirak.js](props/dosirak/dosirak.js) | [dosirak.png](references/dosirak.png) |
 
 ## 공통 런타임 API
 
