@@ -2,7 +2,7 @@
 
 - **세트**: [시골 마당 (Country Yard)](../../README.md)
 - **규격**: 전봇대 2.2 m · 가로대 1.55 m
-- **삼각형 / 예산**: `7,100 / 16,000 △`
+- **삼각형 / 예산**: `6,968 / 16,000 △`
 - **윤곽 겹침률 (IoU)**: `65.1%` · **지면 침하**: 없음 (`minY >= 0m`)
 - **라이브 3D 미리보기**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/village-speaker/village-speaker.preview.html
 

@@ -10,7 +10,7 @@ export function createMarketStall(options = {}) {
 
   contactShadow(stage, 4.4, 3.0, 0, 0.1, 0.24);
 
-  const tealTarp = tarpPbr('#2B857D');
+  const tealTarp = tarpPbr('#5d8a82');
   const pipeMat = galvMetalPbr('#878D90');
   const wood = woodPbr('#8C613D', '#624024', { planks: 5 });
   const darkWood = woodPbr('#573B25', '#3A2616', { planks: 4 });
@@ -49,6 +49,13 @@ export function createMarketStall(options = {}) {
   }
   box(canopy, 0.02, 0.36, 2.02, tealTarp, -1.76, -0.24, 0.04);
   box(canopy, 0.02, 0.36, 2.02, tealTarp, 1.76, -0.24, 0.04);
+  // Side flaps are lashed to the roof edge with three rope ties per side
+  for (const sx of [-1.76, 1.76]) {
+    for (const [tz, ty] of [[0.25, 0.088], [-0.2, 0.152], [-0.65, 0.023]]) {
+      rod(canopy, [sx, -0.08, tz], [sx * 1.004, ty - 0.01, tz], 0.007, '#C8B48A', 4);
+      bulb(canopy, 0.035, 0.03, 0.035, '#C8B48A', sx, -0.07, tz, 5, 3);
+    }
+  }
 
   // 3. Classic green-enameled / white-lined market lamp pivoted cleanly under ridge pole
   const lamp = part('lamp', stage, -0.15, 2.71, 0.04);
@@ -125,6 +132,11 @@ export function createMarketStall(options = {}) {
     }
   });
 
+  // Red rubber 다라이 (0.6 m) of cabbages on the ground in front of the counter
+  const darai = part('darai', stage, -0.62, 0, 1.02);
+  lathe(darai, [[0.01, 0], [0.24, 0], [0.29, 0.19], [0.305, 0.21], [0.29, 0.215], [0.235, 0.03]], '#B8352A', 16);
+  for (const [cx, cz] of [[-0.1, 0.02], [0.1, -0.04], [0.0, 0.1]]) bulb(darai, 0.17, 0.15, 0.17, '#9CB873', cx, 0.17, cz, 7, 4);
+
   // 6. Hanging spring scale with printed circular dial face + 3 chains
   const dialMat = paint('#ffffff', {
     map: texture((c, s) => {
@@ -162,16 +174,16 @@ export function createMarketStall(options = {}) {
     scale.rotation.z = 0.04 * wave(t + 0.3, 0.42) + 0.22 * pulse(u, 0.1, 0.84) * wave(u, 2.7);
     frontFlap.rotation.x = -0.06 + 0.06 * wave(t, 0.65);
 
-    if (!playing) {
-      bulbMat.emissiveIntensity = 0.12;
-    } else {
+    // Lamp material is restored to its idle (day or dusk) values by finish() every gag frame,
+    // so the flash below is added on top and never sticks after the gag.
+    if (playing) {
       const billow = pulse(u, 0.08, 0.78);
       canopy.position.y = 2.52 + billow * 0.12;
       canopy.scale.set(1, 1 + billow * 0.16, 1);
 
       const flash = pulse(u, 0.12, 0.72) * (0.5 + 0.5 * Math.abs(wave(u, 6)));
-      bulbMat.emissive.set('#ffd46b');
-      bulbMat.emissiveIntensity = 0.25 + flash * 2.0;
+      bulbMat.emissive.lerp(new THREE.Color('#ffd46b'), Math.min(1, flash * 1.5));
+      bulbMat.emissiveIntensity += flash * 2.0;
 
       baskets.forEach((b, i) => {
         const hop = pulse(u, 0.12 + i * 0.10, 0.64 + i * 0.10);

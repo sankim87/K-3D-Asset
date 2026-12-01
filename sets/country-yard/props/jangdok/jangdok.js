@@ -146,21 +146,18 @@ export function createJangdok(options={}) {
 
     if(i===0){
       // Soft pleated cotton cloth cover (광목천) cinched at the neck under the hemp rope
-      cloth=part('cloth',jar,0,h*.894);
+      cloth=part('cloth',lid);
       const pos=[], idx=[], uv=[], segs=48, rings=7;
-      const wall=profile.slice(0,12);
       for(let level=0;level<rings;level++){
         const lv=level/(rings-1);
         for(let k=0;k<segs;k++){
           const a=k*TAU/segs;
           const pleat=.023*Math.cos(a*10)+.011*Math.sin(a*16);
-          const flair=Math.max(0,(lv-.18)/.82);
-          const drop=lv===0?.008:lv<=1/6?-.010:-.014-.14*Math.pow(flair,1.15)-.062*flair*(.5+.5*Math.cos(a*4))-.016*flair*Math.sin(a*10);
-          const yFraction=.894+drop/h;
-          const j=wall.findIndex(([,y])=>y>=yFraction);
-          const [r0,y0]=wall[j-1], [r1,y1]=wall[j];
-          const wallRadius=r*(r0+(r1-r0)*(yFraction-y0)/(y1-y0));
-          const rr=Math.max(wallRadius+.010,r*(.755+.30*flair+flair**2*(.048*Math.cos(a*4)+pleat)));
+          // Trace the knob, crown and lip before dropping 5 cm below the mouth.
+          const radius=[.001,.18,.23,.60,.80,.87,.895][level];
+          const crown=[.075,.075,.06,.052,.032,.012,0][level];
+          const drop=level===rings-1?.018*h-.05+.003*Math.sin(6*a):crown*h+.002;
+          const rr=r*(radius+(level===rings-1?.35*pleat:0));
           pos.push(rr*Math.sin(a), drop, rr*Math.cos(a));
           uv.push(k/segs, lv);
           if(level){
@@ -176,10 +173,10 @@ export function createJangdok(options={}) {
       hemRest=hemPosition.array.slice();
       g.setIndex(idx);
       g.computeVertexNormals();
-      mesh(cloth,g,finishMaterial(paint('#f2ece0',{side:THREE.DoubleSide,flatShading:false}),'canvas',{normalScale:0.35}));
+      mesh(cloth,g,finishMaterial(paint('#d9cfb4',{side:THREE.DoubleSide,flatShading:false}),'canvas',{normalScale:0.35}));
 
       // Wrapped hemp cord + prominent double-loop bow knot + two thick hanging tails positioned proud of cloth pleats
-      ring(cloth,r*.748,.0095,cordMat,0,-.016,0,40,10).rotation.x=Math.PI/2;
+      ring(cloth,r*.858,.0095,cordMat,0,-.016,0,40,10).rotation.x=Math.PI/2;
       bulb(cloth,.017,.014,.015,cordMat,.078,-.016,.206,8,6);
       for(const s of [-1,1]){
         wire(cloth,[
@@ -191,7 +188,7 @@ export function createJangdok(options={}) {
   }
 
   const lidY=lids.map(lid=>lid.position.y);
-  return finish(2,(t,u,active)=>{
+  return finish(2,(t,u,active,idleWeight)=>{
     lids.forEach((lid,i)=>{
       const start=[.27,.16,.06][i], land=[.64,.71,.78][i];
       const rise=easeOutCubic(seg(u,start,start+.13))*(1-easeInCubic(seg(u,start+.13,land)));
@@ -205,7 +202,7 @@ export function createJangdok(options={}) {
     const uv=cloth.children[0].geometry.attributes.uv;
     for(let i=0;i<hemPosition.count;i++){
       const weight=Math.max(0,2*uv.getY(i)-1);
-      const sway=active?0:.006*weight*wave(t,.2)*Math.cos(uv.getX(i)*TAU);
+      const sway=idleWeight*.006*weight*wave(t,.2)*Math.cos(uv.getX(i)*TAU);
       hemPosition.setX(i,hemRest[3*i]+sway);
     }
     hemPosition.needsUpdate=true;

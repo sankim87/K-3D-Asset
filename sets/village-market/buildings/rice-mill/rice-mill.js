@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {
   setup, group, paint, box, cyl, cone, bulb, rod, wire, gablePrism,
   corrugatedRoof, signBoard, grassTuft, wear, contactShadow,
-  woodPbr, galvMetalPbr, texture, PALETTE, pulse, wave, TAU
+  woodPbr, galvMetalPbr, texture, PALETTE, pulse, wave, TAU, SIGN_FONT
 } from '../workshop.js';
 
 export function createRiceMill(options = {}) {
@@ -31,7 +31,7 @@ export function createRiceMill(options = {}) {
       c.fillStyle = '#2B241D';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.font = '900 44px "AppleMyungjo","Batang",sans-serif';
+      c.font = `900 44px ${SIGN_FONT}`;
       c.fillText(label, s * 0.5, s * 0.5);
     }),
     roughness: 0.94
@@ -76,10 +76,14 @@ export function createRiceMill(options = {}) {
   addLight(millGlow, '#ffba5a', 1.25, '#2b241d', 0.06);
   box(body, 2.12, 2.02, 0.08, millGlow, -0.45, 1.01, 1.70);
   box(body, 2.26, 2.08, 0.08, darkWood, -0.45, 1.04, 1.72);
-  const hopper = part('hopper', stage, -0.45, 0.22, 1.62);
+  // Mill machine + hopper set inside the doorway (flattened relief so it sits behind the door plane)
+  const hopper = part('hopper', stage, -0.45, 0.22, 1.655);
+  hopper.scale.z = 0.06;
   box(hopper, 0.56, 0.72, 0.34, '#6A472B', 0, 0.36, 0);
   cone(hopper, 0.44, 0.58, '#8C623D', 0, 0.98, 0, 4).rotation.x = Math.PI;
   box(hopper, 0.64, 0.08, 0.46, '#C8B287', 0, 1.29, 0);
+  cyl(hopper, 0.16, 0.16, 0.2, '#4A4642', 0.30, 0.52, 0, 10).rotation.x = Math.PI / 2;
+  box(hopper, 0.04, 1.1, 0.1, '#2F2C29', 0.30, 1.05, 0);
 
   const slope = Math.atan2(1.04, 2.22);
   const pitchL = group(body, 'roofL', -1.24, 3.12, 0);
@@ -116,13 +120,20 @@ export function createRiceMill(options = {}) {
   const rail = group(stage, 'rail', -0.45, 2.34, 1.78);
   rod(rail, [-1.50, 0, 0], [1.50, 0, 0], 0.022, ironMat, 6);
 
+  // Door boards run vertically: same wood maps turned 90 degrees
+  const doorWood = woodPbr('#8C6342', '#644228', { planks: 5 });
+  for (const key of ['map', 'roughnessMap', 'bumpMap', 'normalMap']) {
+    const tex = doorWood[key];
+    if (tex) { tex.center.set(0.5, 0.5); tex.rotation = Math.PI / 2; }
+  }
   const makeBarnDoor = (name, x, z) => {
     const d = part(name, stage, x, 1.24, z);
-    wear(box(d, 1.08, 2.04, 0.06, clapboard, 0, 0, 0), 0.09);
+    wear(box(d, 1.08, 2.04, 0.06, doorWood, 0, 0, 0), 0.09);
     box(d, 1.08, 0.08, 0.075, darkWood, 0, 0.94, 0);
     box(d, 1.08, 0.08, 0.075, darkWood, 0, -0.94, 0);
-    rod(d, [-0.46, -0.88, 0.036], [0.46, 0.88, 0.036], 0.03, darkWood, 4);
-    rod(d, [0.46, -0.88, 0.036], [-0.46, 0.88, 0.036], 0.03, darkWood, 4);
+    // Vertical plank seams + two horizontal ledgers (Korean sliding plank door, no X-brace)
+    for (const px of [-0.36, -0.12, 0.12, 0.36]) box(d, 0.014, 1.80, 0.066, '#3B2A1C', px, 0, 0);
+    for (const ly of [-0.42, 0.42]) box(d, 1.08, 0.10, 0.08, darkWood, 0, ly, 0);
     for (const hx of [-0.36, 0.36]) {
       box(d, 0.05, 0.20, 0.03, ironMat, hx, 1.02, 0.035);
       cyl(d, 0.04, 0.04, 0.04, '#8A6242', hx, 1.11, 0.045, 8).rotation.x = Math.PI / 2;
@@ -158,10 +169,10 @@ export function createRiceMill(options = {}) {
   for (const cy of [2.15, 3.10]) cyl(steamPipe, 0.11, 0.11, 0.04, PALETTE.rust, 0, cy, 0, 8);
 
   const puffs = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 4; i++) {
     const g = group(steamPipe, 'steam' + i, 0, 3.92, 0);
-    const m = paint('#F4F2EC', { transparent: true, depthWrite: false, opacity: 0.72 });
-    bulb(g, 0.28, 0.24, 0.28, m, 0, 0, 0, 7, 4);
+    const m = paint('#F4F2EC', { transparent: true, opacity: 0.6, roughness: 0.95 });
+    bulb(g, 0.26, 0.24, 0.26, m, 0, 0, 0, 10, 6);
     puffs.push([g, m]);
   }
 
@@ -170,21 +181,24 @@ export function createRiceMill(options = {}) {
   const sackList = [];
   const sackMatA = sackTex('쌀');
   const sackMatB = sackTex('떡쌀');
-  for (const [idx, [sx, sy, sz, ry]] of [
-    [-0.24, 0.14, 0.12, 0.15],
-    [0.24, 0.14, 0.08, -0.18],
-    [-0.18, 0.14, -0.22, -0.10],
-    [0.02, 0.38, -0.02, 0.28]
+  // Pillow-shaped sacks (0.55 x 0.18 x 0.35 m) laid flat in two tiers + one open sack
+  for (const [idx, [sx, sy, sz, ry, kind]] of [
+    [-0.29, 0.09, 0.12, 0.06, 'pillow'],
+    [0.29, 0.09, 0.10, -0.08, 'pillow'],
+    [0.00, 0.26, 0.11, 0.12, 'pillow'],
+    [0.06, 0.15, -0.34, 0.20, 'open']
   ].entries()) {
     const s = group(sacks, 'sack', sx, sy, sz);
     s.rotation.y = ry;
-    wear(bulb(s, 0.46, 0.28, 0.56, idx % 2 === 0 ? sackMatA : sackMatB, 0, 0, 0, 8, 4), 0.10);
-    if (idx === 1) {
-      // Open rice sack showing white rice grains & wooden scoop (되박)
-      cyl(s, 0.13, 0.10, 0.06, '#F4EFE4', 0, 0.11, 0.12, 8);
-      box(s, 0.09, 0.06, 0.09, '#A6784C', 0.05, 0.15, 0.14);
+    const mat = idx % 2 === 0 ? sackMatA : sackMatB;
+    if (kind === 'pillow') {
+      wear(bulb(s, 0.55, 0.18, 0.35, mat, 0, 0, 0, 10, 4), 0.10);
+      for (const ex of [-0.27, 0.27]) bulb(s, 0.08, 0.1, 0.2, '#B09971', ex, 0, 0, 6, 3);
     } else {
-      bulb(s, 0.16, 0.12, 0.16, '#B09971', 0, 0.12, 0.24, 6, 3);
+      wear(bulb(s, 0.40, 0.30, 0.40, mat, 0, 0, 0, 8, 4), 0.10);
+      // Open rice sack showing white rice grains & wooden scoop (되박)
+      cyl(s, 0.13, 0.10, 0.06, '#F4EFE4', 0, 0.13, 0, 8);
+      box(s, 0.09, 0.06, 0.09, '#A6784C', 0.05, 0.17, 0.02);
     }
     sackList.push(s);
   }
@@ -195,7 +209,7 @@ export function createRiceMill(options = {}) {
       smallPulley.rotation.x = t * 4.4;
       body.position.y = 0.22 + 0.004 * Math.abs(wave(t, 5));
       puffs.forEach(([g, m], i) => {
-        const q = (t * 0.45 + i / 6) % 1;
+        const q = (t * 0.45 + i / 4) % 1;
         g.visible = i < 3;
         if (g.visible) {
           g.position.set(-q * 0.14, 3.92 + q * 0.95, 0);
@@ -219,12 +233,13 @@ export function createRiceMill(options = {}) {
       });
 
       puffs.forEach(([g, m], i) => {
-        const q = (u - 0.08 - i * 0.11) / 0.42;
+        // each puff lives 0.8 s (0.32 of 2.5 s): scale 1 -> 2.5, opacity 0.6 -> 0
+        const q = (u - 0.08 - i * 0.14) / 0.32;
         g.visible = q > 0 && q < 1;
         if (g.visible) {
-          g.position.set(-q * 0.26, 3.92 + q * 1.85, q * 0.12);
-          g.scale.setScalar(0.65 + q * 2.4);
-          m.opacity = 0.78 * (1 - q);
+          g.position.set(-q * 0.26, 3.92 + q * 1.5, q * 0.12);
+          g.scale.setScalar(1 + q * 1.5);
+          m.opacity = 0.6 * (1 - q);
         }
       });
     }

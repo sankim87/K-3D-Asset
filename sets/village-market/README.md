@@ -11,7 +11,7 @@
 
 ## 세트 요약 지표
 
-- **장소 수**: 8종 (총 `23,816 △`, 전 에셋 예산 이하)
+- **장소 수**: 8종 (총 `27,334 △`, 전 에셋 예산 이하)
 - **지표면 접지**: 전 에셋 `y = 0` 기준 접지 (`checkGround()` 검증 완료)
 - **질감 및 셰이딩**: `surfaces.js`의 Sobel 탄젠트 공간 노멀 맵과 `workshop.js`의 `plasterPbr`, `woodPbr`, `slateRoofPbr`, `brickPbr`, `tilePbr`, `stoneWallPbr`, `tarpPbr`, `galvMetalPbr` 적용, `studio.js`의 `RoomEnvironment` PMREM + 3점 조명 + 높이장 기반 접지 그림자(`makeContactShadow`) 적용
 - **야간·노을 대응**: 모든 창문·간판등·가로등·회전등·알전구 재질이 `root.userData.nightLights`에 등록되어 노을 모드 전환 시 자동 점등
@@ -32,12 +32,12 @@
 | ID | 이름 | 구역 | 규격 | 삼각형 / 예산 | 개별 문서 | JS 모듈 |
 | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
 | `grandma-house` | 할머니 슬레이트집 | 시골 마당 | 6.4 × 3.45 × 4.6 m | 3,196 / 8,000 | [README](buildings/grandma-house/README.md) | [grandma-house.js](buildings/grandma-house/grandma-house.js) |
-| `stone-gate` | 돌담과 철대문 | 시골 마당 | 5.6 × 2.35 × 0.85 m | 3,678 / 5,000 | [README](buildings/stone-gate/README.md) | [stone-gate.js](buildings/stone-gate/stone-gate.js) |
-| `village-pump` | 마을 평상과 작두펌프 | 시골 마당 | 4.4 × 3.25 × 3.4 m | 2,682 / 6,000 | [README](buildings/village-pump/README.md) | [village-pump.js](buildings/village-pump/village-pump.js) |
-| `general-store` | 만물상회 (구멍가게) | 읍내 시장 | 5.2 × 3.65 × 4.2 m | 2,530 / 8,000 | [README](buildings/general-store/README.md) | [general-store.js](buildings/general-store/general-store.js) |
-| `barbershop` | 삼거리 이발관 | 읍내 시장 | 4.4 × 3.85 × 3.8 m | 2,532 / 7,000 | [README](buildings/barbershop/README.md) | [barbershop.js](buildings/barbershop/barbershop.js) |
-| `rice-mill` | 떡방앗간 | 읍내 시장 | 5.4 × 4.15 × 4.4 m | 2,772 / 7,500 | [README](buildings/rice-mill/README.md) | [rice-mill.js](buildings/rice-mill/rice-mill.js) |
-| `market-stall` | 오일장 좌판 천막 | 읍내 시장 | 3.6 × 2.85 × 2.4 m | 3,120 / 5,500 | [README](buildings/market-stall/README.md) | [market-stall.js](buildings/market-stall/market-stall.js) |
+| `stone-gate` | 돌담과 철대문 | 시골 마당 | 5.6 × 2.35 × 0.85 m | 4,398 / 5,000 | [README](buildings/stone-gate/README.md) | [stone-gate.js](buildings/stone-gate/stone-gate.js) |
+| `village-pump` | 마을 평상과 작두펌프 | 시골 마당 | 4.4 × 3.25 × 3.4 m | 2,994 / 6,000 | [README](buildings/village-pump/README.md) | [village-pump.js](buildings/village-pump/village-pump.js) |
+| `general-store` | 만물상회 (구멍가게) | 읍내 시장 | 5.2 × 3.65 × 4.2 m | 2,974 / 8,000 | [README](buildings/general-store/README.md) | [general-store.js](buildings/general-store/general-store.js) |
+| `barbershop` | 삼거리 이발관 | 읍내 시장 | 4.4 × 3.85 × 3.8 m | 3,684 / 7,000 | [README](buildings/barbershop/README.md) | [barbershop.js](buildings/barbershop/barbershop.js) |
+| `rice-mill` | 떡방앗간 | 읍내 시장 | 5.4 × 4.15 × 4.4 m | 3,160 / 7,500 | [README](buildings/rice-mill/README.md) | [rice-mill.js](buildings/rice-mill/rice-mill.js) |
+| `market-stall` | 오일장 좌판 천막 | 읍내 시장 | 3.6 × 2.85 × 2.4 m | 3,622 / 5,500 | [README](buildings/market-stall/README.md) | [market-stall.js](buildings/market-stall/market-stall.js) |
 | `market-arch` | 읍내시장 입구 아치 | 읍내 시장 | 6.8 × 4.65 × 1.15 m | 3,306 / 5,000 | [README](buildings/market-arch/README.md) | [market-arch.js](buildings/market-arch/market-arch.js) |
 
 ## 공통 런타임 API

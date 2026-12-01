@@ -2,7 +2,7 @@
 
 - **세트**: [시골 마당 (Country Yard)](../../README.md) · 추가 소품
 - **규격**: 길이 약 2.1 m · 너비 약 1.0 m · 높이 약 0.75 m (짐칸 1.2 × 0.85 m, 바퀴 지름 0.55 m)
-- **삼각형 / 예산**: `5,448 / 9,000 △` (`checkGround` 최소 y `-0.0017 m` 검증 완료)
+- **삼각형 / 예산**: `5,740 / 9,000 △` (`checkGround` 최소 y `-0.0017 m` 검증 완료)
 - **강조색**: 바랜 회청색 철제 프레임 `#5F7480`
 - **의존성**: `three`, `../workshop.js`, `../surfaces.js`
 - **3D 미리보기**: [handcart.preview.html](handcart.preview.html)

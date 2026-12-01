@@ -154,7 +154,7 @@ export function createRiceCooker(options={}) {
     bulb(g,.031,.042,.030,m,0,0,0,10,6);puffs.push([g,m]);
   }
 
-  return finish(2,(t,u,active)=>{
+  return finish(2,(t,u,active,idleWeight)=>{
     const pressure=ease(seg(u,.05,.16))*(1-ease(seg(u,.46,.50)));
     lid.position.y=.188+.004*pressure*Math.abs(wave(u,22));
     const lidRise=easeOutCubic(seg(u,.53,.60)), close=seg(u,.60,.82);
@@ -165,7 +165,7 @@ export function createRiceCooker(options={}) {
     puffs.forEach(([g,m],i)=>{
       const burst=active && u>=.46 && u<.90;
       const q=burst?seg(u,.46+i*.009,.80+i*.009):(t*.45+i/3)%1;
-      const warm=1-ease(seg(u,.36,.46))+ease(seg(u,.90,.95));
+      const warm=idleWeight;
       g.visible=q>0 && q<1 && (burst || (i<3 && warm>0));
       m.opacity=g.visible?(burst?.45:.23*warm)*Math.sin(Math.PI*q)*(1-.5*q):0;
       if(!g.visible)return;

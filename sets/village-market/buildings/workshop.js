@@ -9,9 +9,26 @@ export const easeOutBack = x => {
   const c = 1.70158;
   return 1 + (c + 1) * t * t * t + c * t * t;
 };
-export const pulse = (t, start, end) => Math.sin(Math.PI * clamp((t - start) / (end - start)));
+// Gag envelope (0 -> 1 -> 0). Instead of a symmetric sine "rewind", the motion snaps
+// out with a small overshoot, holds, then settles back with a light damped wobble.
+// It never goes below 0, so parts that rest on the ground never dip under it.
+export const pulse = (t, start, end) => {
+  const x = clamp((t - start) / (end - start));
+  if (x <= 0 || x >= 1) return 0;
+  if (x < 0.34) {
+    const q = x / 0.34, c = 1.4;
+    return 1 + (c + 1) * (q - 1) ** 3 + c * (q - 1) ** 2;
+  }
+  if (x < 0.56) return 1;
+  const q = (x - 0.56) / 0.44;
+  const settle = 1 - q * q * (3 - 2 * q);
+  return Math.max(0, settle + 0.08 * Math.sin(TAU * q) * (1 - q));
+};
 export const wave = (t, hz) => Math.sin(TAU * hz * t);
 export const v = a => new THREE.Vector3(...a);
+
+// Serif first so signs look hand-painted; the list covers macOS, Windows, Android/Linux and the web.
+export const SIGN_FONT = '"Nanum Myeongjo","Noto Serif KR","Noto Serif CJK KR","AppleMyungjo","Batang",serif';
 
 export const PALETTE = {
   beige: '#D8C9A8',
@@ -245,7 +262,43 @@ function pbrMaps(size, drawAlbedo, drawRough, drawBump, opts = {}) {
   });
 }
 
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// 2-3 hairline cracks per texture; each has 2-4 bends of 8-30 px in its own direction.
+function drawCracks(c, s, seed) {
+  const rand = seeded(seed);
+  const count = 2 + Math.floor(rand() * 2);
+  for (let k = 0; k < count; k++) {
+    let x = s * (0.15 + 0.7 * rand());
+    let y = s * (0.1 + 0.6 * rand());
+    let heading = Math.PI * (0.25 + 0.5 * rand());
+    c.beginPath();
+    c.moveTo(x, y);
+    const bends = 2 + Math.floor(rand() * 3);
+    for (let b = 0; b < bends; b++) {
+      heading += (rand() - 0.5) * 1.4;
+      const len = 8 + rand() * 22;
+      x += Math.cos(heading) * len;
+      y += Math.sin(heading) * len;
+      c.lineTo(x, y);
+    }
+    c.stroke();
+  }
+}
+
+let crackCounter = 0;
+
 export function plasterPbr(base = '#DED0B2', stain = '#B5A37D', opts = {}) {
+  const crackSeed = 9173 + 7919 * (crackCounter++);
   return pbrMaps(
     256,
     (c, s) => {
@@ -266,19 +319,11 @@ export function plasterPbr(base = '#DED0B2', stain = '#B5A37D', opts = {}) {
         const rx = (i * 23 + 7) % s;
         c.fillRect(rx, 0, 2 + (i % 3), 24 + (i % 5) * 14);
       }
-      // Hairline cracks
-      c.globalAlpha = 0.28;
+      // Hairline cracks: each one has its own seeded path so no shape repeats
+      c.globalAlpha = 0.24;
       c.strokeStyle = '#8F7E5F';
-      c.lineWidth = 1.4;
-      for (let k = 0; k < 4; k++) {
-        const cx = 36 + k * 54;
-        const cy = 48 + (k % 2) * 72;
-        c.beginPath();
-        c.moveTo(cx, cy);
-        c.lineTo(cx + 12, cy + 20);
-        c.lineTo(cx + 4, cy + 44);
-        c.stroke();
-      }
+      c.lineWidth = 1.2;
+      drawCracks(c, s, crackSeed);
       // Bottom moisture & mud-splash gradient
       c.globalAlpha = 1;
       const g = c.createLinearGradient(0, s * 0.72, 0, s);
@@ -308,15 +353,7 @@ export function plasterPbr(base = '#DED0B2', stain = '#B5A37D', opts = {}) {
       }
       c.strokeStyle = gVal(0.18);
       c.lineWidth = 2;
-      for (let k = 0; k < 4; k++) {
-        const cx = 36 + k * 54;
-        const cy = 48 + (k % 2) * 72;
-        c.beginPath();
-        c.moveTo(cx, cy);
-        c.lineTo(cx + 12, cy + 20);
-        c.lineTo(cx + 4, cy + 44);
-        c.stroke();
-      }
+      drawCracks(c, s, crackSeed);
     },
     { bumpScale: 0.018, ...opts }
   );
@@ -399,7 +436,7 @@ export function slateRoofPbr(base = '#2E6896', rust = '#8C5435', opts = {}) {
       const g = c.createLinearGradient(0, 0, 0, s);
       g.addColorStop(0, base);
       g.addColorStop(0.5, base);
-      g.addColorStop(1, '#234F73');
+      g.addColorStop(1, new THREE.Color(base).multiplyScalar(0.8).getStyle());
       c.fillStyle = g;
       c.fillRect(0, 0, s, s);
       // Sun-bleached blotches
@@ -416,13 +453,22 @@ export function slateRoofPbr(base = '#2E6896', rust = '#8C5435', opts = {}) {
         c.globalAlpha = 0.28 + (i % 3) * 0.12;
         c.fillRect(rx, s * 0.55 + (i % 4) * 14, 5 + (i % 4) * 3, 28 + (i % 3) * 16);
       }
+      // Lichen patches (이끼) on the lower slope
+      c.globalAlpha = 0.22;
+      c.fillStyle = '#7C8556';
+      for (const [mx, my, mr] of [[0.18, 0.74, 14], [0.62, 0.81, 18], [0.86, 0.69, 11]]) {
+        c.beginPath();
+        c.ellipse(s * mx, s * my, mr * 1.6, mr, 0, 0, TAU);
+        c.fill();
+      }
       // Moss & grime edge at bottom eaves
       c.globalAlpha = 0.25;
       c.fillStyle = '#5D6641';
       c.fillRect(0, s * 0.88, s, s * 0.12);
     },
     (c, s) => {
-      c.fillStyle = gVal(0.72);
+      // Matte painted slate: high roughness so the studio light does not paint white bands
+      c.fillStyle = gVal(0.9);
       c.fillRect(0, 0, s, s);
       for (let i = 0; i < 10; i++) {
         c.fillStyle = gVal(0.95);
@@ -439,7 +485,7 @@ export function slateRoofPbr(base = '#2E6896', rust = '#8C5435', opts = {}) {
         c.fillRect((i * 31) % s, (i * 47) % s, 3, 6);
       }
     },
-    { bumpScale: 0.016, metalness: 0.12, ...opts }
+    { bumpScale: 0.016, metalness: 0.02, ...opts }
   );
 }
 
@@ -545,11 +591,27 @@ export function stoneWallPbr(mortar = '#B29F81', stone = '#877D6C', opts = {}) {
     (c, s) => {
       c.fillStyle = mortar;
       c.fillRect(0, 0, s, s);
-      for (let i = 0; i < 36; i++) {
-        c.fillStyle = i % 3 === 0 ? '#797062' : i % 2 === 0 ? stone : '#9B917E';
-        c.beginPath();
-        c.ellipse((i * 67) % s, (i * 43) % s, 14 + (i % 5) * 4, 10 + (i % 4) * 3, (i % 5) * 0.3, 0, TAU);
-        c.fill();
+      // Coursed fieldstones: rows of rounded stones packed side by side with mortar gaps,
+      // so the wall reads as stacked stone instead of scattered spots.
+      const rand = seeded(4021);
+      const shades = ['#797062', stone, '#9B917E', '#8A8171'];
+      let y = 6;
+      while (y < s) {
+        const rh = 26 + rand() * 14;
+        let x = -rand() * 20;
+        while (x < s) {
+          const rw = 30 + rand() * 26;
+          c.fillStyle = shades[Math.floor(rand() * 4)];
+          c.beginPath();
+          c.ellipse(x + rw / 2, y + rh / 2, rw / 2 - 2.5, rh / 2 - 2.5, (rand() - 0.5) * 0.3, 0, TAU);
+          c.fill();
+          c.fillStyle = 'rgba(255,248,230,0.10)';
+          c.beginPath();
+          c.ellipse(x + rw / 2 - 3, y + rh / 2 - 4, rw / 3, rh / 5, 0, 0, TAU);
+          c.fill();
+          x += rw;
+        }
+        y += rh;
       }
       c.fillStyle = 'rgba(84, 96, 52, 0.26)';
       c.fillRect(0, s * 0.82, s, s * 0.18);
@@ -799,7 +861,7 @@ export function signTex(text, opts = {}) {
       const chars = [...text];
       const step = (s - 64) / Math.max(1, chars.length);
       const fontSize = Math.min(82, Math.floor(step * 0.85));
-      c.font = `900 ${fontSize}px "AppleMyungjo","Batang","Apple SD Gothic Neo",sans-serif`;
+      c.font = `900 ${fontSize}px ${SIGN_FONT}`;
       chars.forEach((ch, idx) => {
         c.fillStyle = 'rgba(0,0,0,0.22)';
         c.fillText(ch, s * 0.5 + 2, 38 + step * (idx + 0.5), s - 60);
@@ -811,15 +873,34 @@ export function signTex(text, opts = {}) {
       c.scale(1, sub ? 1.35 : 1.72);
       const len = [...text].length;
       const fontSize = len <= 3 ? 68 : len === 4 ? 54 : 44;
-      c.font = `900 ${fontSize}px "AppleMyungjo","Batang","Apple SD Gothic Neo",sans-serif`;
-      c.fillStyle = 'rgba(0,0,0,0.22)';
-      c.fillText(text, s * 0.5 + 2, (sub ? s * 0.31 : s * 0.295) + 2, s - 56);
-      c.fillStyle = fg;
-      c.fillText(text, s * 0.5, sub ? s * 0.31 : s * 0.295, s - 56);
+      c.font = `900 ${fontSize}px ${SIGN_FONT}`;
+      // Hand-lettered look: every glyph gets its own small tilt (+/-1.5 deg) and size (+/-4%).
+      const chars = [...text];
+      const jitter = seeded([...text].reduce((h, ch) => h * 31 + ch.charCodeAt(0), 7));
+      const widths = chars.map(ch => c.measureText(ch).width);
+      const total = widths.reduce((a, b) => a + b, 0);
+      const squeeze = Math.min(1, (s - 56) / total);
+      const ty = sub ? s * 0.31 : s * 0.295;
+      let cursor = s * 0.5 - (total * squeeze) / 2;
+      chars.forEach((ch, idx) => {
+        const cx = cursor + (widths[idx] * squeeze) / 2;
+        cursor += widths[idx] * squeeze;
+        const tilt = (jitter() - 0.5) * 0.052;
+        const size = 1 + (jitter() - 0.5) * 0.08;
+        c.save();
+        c.translate(cx, ty);
+        c.rotate(tilt);
+        c.scale(squeeze * size, size);
+        c.fillStyle = 'rgba(0,0,0,0.22)';
+        c.fillText(ch, 2, 2);
+        c.fillStyle = fg;
+        c.fillText(ch, 0, 0);
+        c.restore();
+      });
       c.restore();
       if (sub) {
         c.fillStyle = fg;
-        c.font = '700 22px "Apple SD Gothic Neo",sans-serif';
+        c.font = `700 22px ${SIGN_FONT}`;
         c.fillText(sub, s * 0.5, s * 0.78, s - 60);
       }
     }
@@ -970,12 +1051,28 @@ export function setup(name, options = {}) {
     let disposed = false;
     let groundShift = 0;
 
+    // Gags may brighten lamps or tint materials. Snapshot every material while idle and
+    // restore it before each gag frame (and on the first frame after), so nothing stays lit.
+    const matState = [...mats].filter(m => m.color).map(m => [m, m.color.clone(), m.emissive?.clone(), m.emissiveIntensity]);
+    let wasActive = false;
     function pose(t, u, active) {
       for (const [o, p, q, s] of poses) {
         o.position.copy(p);
         o.quaternion.copy(q);
         o.scale.copy(s);
       }
+      if (active || wasActive) {
+        for (const [m, c, e, i] of matState) {
+          m.color.copy(c);
+          if (e) { m.emissive.copy(e); m.emissiveIntensity = i; }
+        }
+      } else {
+        for (const st of matState) {
+          st[1].copy(st[0].color);
+          if (st[2]) { st[2].copy(st[0].emissive); st[3] = st[0].emissiveIntensity; }
+        }
+      }
+      wasActive = active;
       animate(t, u, active);
       stage.position.y += groundShift;
     }

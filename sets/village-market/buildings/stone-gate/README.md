@@ -12,7 +12,7 @@
 | --- | --- |
 | 세트 / 구역 | Set 02 · 시골 동네·읍내 시장 (`시골 마당`) |
 | 규격 (W × H × D) | `5.6 × 2.35 × 0.85 m` |
-| 삼각형 수 / 예산 | `3,678 / 5,000 △` |
+| 삼각형 수 / 예산 | `4,398 / 5,000 △` |
 | 접지 | `y = 0` 자동 접지 (`checkGround` 검증 완료) |
 | 팩토리 함수 | `createStoneGate(options?)` |
 | 주요 파트 (`api.parts`) | `wallL`, `wallR`, `pillarL`, `pillarR`, `gateL`, `gateR`, `persimmonBranch` |

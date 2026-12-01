@@ -204,10 +204,11 @@ export function createMompe(options={}) {
   function gustAt(u){
     return easeOutCubic(seg(u,.12,.32))*(1-ease(seg(u,.40,.64)));
   }
-  const bends=[.35,.30,.28,.25,.22,.20];
-  return finish(2.5,(t,u,active)=>{
+  const bends=[.16,.22,.28,.32,.35,.38];
+  const anchors=skins.map(panels=>panels[0].geometry.attributes.position.array.slice(0,3*(sides+1)));
+  return finish(2.5,(t,u,active,idleWeight)=>{
     const gust=gustAt(u)-.07*hop(seg(u,0,.12)), release=easeOutCubic(seg(u,.24,.34))*(1-ease(seg(u,.60,.83)));
-    const breeze=active?0:Math.min(1,t*3);
+    const breeze=idleWeight*Math.min(1,t*3);
     line.rotation.x=.12*gust+.020*breeze*wave(t,.58);
     clothes.rotation.z=.49*release;
     chains.forEach((chain,k)=>chain.forEach((g,i)=>{
@@ -217,7 +218,14 @@ export function createMompe(options={}) {
         +.018*breeze*wave(t-i*.12+k*.7,.57);
     }));
     const seam=new THREE.Vector3();
-    skins.forEach((panels,k)=>{for(let j=0;j<panels.length-1;j++){
+    skins.forEach((panels,k)=>{
+      const top=panels[0].geometry.attributes.position;
+      const inverse=chains[k][0].quaternion.clone().invert();
+      for(let v=0;v<=sides;v++){
+        seam.fromArray(anchors[k],3*v).applyQuaternion(inverse);
+        top.setXYZ(v,seam.x,seam.y,seam.z);
+      }
+      for(let j=0;j<panels.length-1;j++){
       const dest=panels[j].geometry.attributes.position,src=panels[j+1].geometry.attributes.position;
       const joint=chains[k][j+1];joint.updateMatrix();
       for(let v=0;v<=sides;v++){

@@ -10,35 +10,20 @@ export function createMarketArch(options = {}) {
 
   contactShadow(stage, 7.6, 2.2, 0, 0.1, 0.24);
 
-  const trussMat = galvMetalPbr('#757B7E', { metalness: 0.40 });
+  const trussMat = galvMetalPbr('#6F7D84', { metalness: 0.32 });
   const pedMat = paint('#9E9584', { roughness: 0.9 });
-  const crimsonMat = paint('#A83248', { roughness: 0.72 });
-  const goldMat = paint('#E2B44B', { roughness: 0.48, metalness: 0.28 });
+  const crimsonMat = paint('#A9463B', { roughness: 0.72 });
+  const goldMat = paint('#C9A85A', { roughness: 0.48, metalness: 0.28 });
   const tileMat = paint('#54585C', { roughness: 0.85 });
 
-  const hazardMat = paint('#ffffff', {
-    map: texture((c, s) => {
-      c.fillStyle = '#E6B422';
-      c.fillRect(0, 0, s, s);
-      c.fillStyle = '#36332D';
-      for (let i = -2; i < 7; i++) {
-        c.beginPath();
-        c.moveTo(i * 64, 0);
-        c.lineTo(i * 64 + 30, 0);
-        c.lineTo(i * 64 - 64, s);
-        c.lineTo(i * 64 - 94, s);
-        c.closePath();
-        c.fill();
-      }
-    }),
-    roughness: 0.86
-  });
 
-  // 1. Concrete pedestals with yellow/black hazard bumper bands + open steel truss pillars
+
+  // 1. Concrete pedestals + open steel truss pillars
   const buildPillar = (name, x) => {
     const p = part(name, stage, x, 0, 0);
     wear(box(p, 0.66, 0.44, 0.66, pedMat, 0, 0.22, 0), 0.14);
-    box(p, 0.68, 0.28, 0.68, hazardMat, 0, 0.56, 0);
+    // Plain cement collar (the yellow/black hazard band read as a modern event truss)
+    wear(box(p, 0.68, 0.28, 0.68, '#948B7B', 0, 0.56, 0), 0.12);
     box(p, 0.74, 0.10, 0.74, '#8A8272', 0, 0.75, 0);
     for (const sx of [-0.18, 0.18]) {
       for (const sz of [-0.18, 0.18]) {
@@ -60,7 +45,7 @@ export function createMarketArch(options = {}) {
   // Side vertical plaque ("오일장 · 2·7일") on pillarR
   signBoard(pillarR, '오일장', 0.28, 0.68, 0.04, {
     bg: '#EFE7D2',
-    fg: '#A83248',
+    fg: '#A9463B',
     border: '#4F3523',
     vertical: true
   }, 0, 1.85, 0.24);
@@ -91,9 +76,9 @@ export function createMarketArch(options = {}) {
   const signMain = part('signMain', stage, 0, 3.92, 0.28);
   wear(box(signMain, 4.24, 1.06, 0.18, crimsonMat, 0, 0, 0), 0.08);
   signBoard(signMain, '읍내시장', 4.02, 0.90, 0.14, {
-    bg: '#A83248',
+    bg: '#A9463B',
     fg: '#EFE7D2',
-    border: '#E2B44B',
+    border: '#C9A85A',
     frame: '#4F3523',
     sub: '전통오일장 · 환영'
   }, 0, 0, 0.05);
@@ -195,7 +180,7 @@ export function createMarketArch(options = {}) {
         if (g.visible) {
           g.position.set(-1.5 + i * 0.6 + Math.sin(q * 6) * 0.12, 4.65 + q * 0.82, 0.30);
           g.rotation.y = q * 6;
-          g.scale.setScalar(Math.sin(q * Math.PI) * 1.25);
+          g.scale.setScalar(Math.sin(q * Math.PI) * 2.2);
           m.opacity = 1 - q;
         }
       });

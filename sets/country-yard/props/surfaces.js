@@ -233,12 +233,15 @@ export function finishMaterial(base,kind,{metalness,depth,flatShading,clearcoat,
     const strength=limit(age), fading=limit(fade);
     const metal=['iron','zinc','enamel'].includes(kind);
     const wood=kind==='veneer'||kind==='timber';
-    const substrate=wood?[200,167,122]:metal&&kind!=='enamel'?[122,111,98]:[239,230,207];
+    const substrate=kind==='veneer'||metal?[104,94,82]:wood?[200,167,122]:[239,230,207];
     const chipped=metal||wood||kind==='bakelite';
     for(let y=0;y<N;y++)for(let x=0;x<N;x++){
       const i=(y*N+x)*4, u=x/N, v=1-y/N;
       const stain=field(u,v,18,12,67);
-      const chip=chipped?limit((stain-1+.25*strength)*28):0;
+      const edge=1-limit(Math.min(u,1-u,v,1-v)*14);
+      const smallChip=chipped?field(u,v,36,24,67):0;
+      const patch=field(u,v,8,8,71);
+      const chip=chipped && patch>.60?limit((smallChip-1+strength*(.06+.19*edge))*28):0;
       const grime=.35*strength*limit(1-v/.20)*(.48+.52*stain);
       const rust=metal?.30*strength*limit((field(u,v,56,3,92)-.60)*3):0;
       const grey=.299*data[i]+.587*data[i+1]+.114*data[i+2];

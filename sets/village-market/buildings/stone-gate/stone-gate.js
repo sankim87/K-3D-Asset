@@ -26,8 +26,9 @@ export function createStoneGate(options = {}) {
       for (let col = 0; col < 5; col++) {
         const sx = -0.68 + col * 0.34 + (row % 2 ? 0.08 : -0.05);
         const sy = 0.20 + row * 0.33;
+        const k = (row * 7 + col * 3) % 5;
         const st = cyl(w, 0.13, 0.16, 0.24, stoneShades[(row + col) % 4], sx, sy, col % 2 ? 0.15 : -0.15, 6);
-        st.scale.set(1.18, 0.85, 1.04);
+        st.scale.set(0.95 + k * 0.1, 0.7 + ((k * 2) % 5) * 0.08, 1.04);
         st.rotation.z = (((row * 3 + col) % 5) - 2) * 0.12;
         wear(st, 0.14);
       }
@@ -39,9 +40,12 @@ export function createStoneGate(options = {}) {
     const copingB = box(w, 1.88, 0.065, 0.36, tileMat, 0, 1.55, -0.14);
     copingB.rotation.x = -0.22;
     box(w, 1.90, 0.08, 0.14, '#4B4E52', 0, 1.61, 0);
-    for (let k = 0; k < 6; k++) {
-      cyl(w, 0.038, 0.042, 0.64, '#62666A', -0.75 + k * 0.30, 1.56, 0, 7).rotation.x = Math.PI / 2;
-      bulb(w, 0.075, 0.06, 0.04, '#D6D0C0', -0.75 + k * 0.30, 1.52, 0.32, 6, 3);
+    // Alternating round cover tiles (수키와) with dark end caps (막새) read as a tiled coping
+    for (let k = 0; k < 12; k++) {
+      const tx = -0.83 + k * 0.15;
+      cyl(w, 0.036, 0.04, 0.64, k % 2 ? '#5E6266' : '#55595D', tx, 1.585, 0, 7).rotation.x = Math.PI / 2;
+      // street-side end caps only (the yard side is rarely seen) to stay inside 5,000 tris
+      cyl(w, 0.042, 0.042, 0.02, '#4A4D50', tx, 1.585, 0.32, 7).rotation.x = Math.PI / 2;
     }
     grassTuft(w, dir * 0.62, 0, 0.28, 1.15);
     grassTuft(w, -dir * 0.45, 0, 0.26, 0.95);

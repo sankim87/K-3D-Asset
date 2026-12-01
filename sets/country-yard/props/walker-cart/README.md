@@ -2,7 +2,7 @@
 
 - **세트**: [시골 마당 (Country Yard)](../../README.md)
 - **규격**: 너비 0.55 m · 높이 0.85 m
-- **삼각형 / 예산**: `13,220 / 18,000 △`
+- **삼각형 / 예산**: `12,484 / 18,000 △`
 - **윤곽 겹침률 (IoU)**: `69.4%` · **지면 침하**: 없음 (`minY >= 0m`)
 - **라이브 3D 미리보기**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/walker-cart/walker-cart.preview.html
 

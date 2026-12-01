@@ -140,7 +140,7 @@ export function setup(name, options={}) {
   const root=new THREE.Group();root.name=name;
   const stage=group(root,'motion');const parts={};
   function part(n,p=stage,x=0,y=0,z=0){return parts[n]=group(p,n,x,y,z);}
-  function finish(seconds,animate) {
+  function finish(seconds,animate,onStart) {
     const poses=[],geo=new Set(),mats=new Set(),textures=new Set(); let triangles=0;
     root.traverse(o=>{
       if(o!==root && o.isGroup)poses.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]);
@@ -149,21 +149,30 @@ export function setup(name, options={}) {
       for(const m of [].concat(o.material)){mats.add(m);for(const value of Object.values(m))if(value?.isTexture)textures.add(value);}
     });
     let idle=0,elapsed=null,resolve=null,disposed=false,groundShift=0;
+    const fade=.15;
+    const idleWeight=s=>1-clamp(Math.min(s,seconds-s)/fade);
+    // Integral of the two linear ramps, independent of frame rate.
+    function idleTime(s){
+      const enter=Math.min(s,fade), leave=Math.max(0,s-seconds+fade);
+      return enter-enter*enter/(2*fade)+leave*leave/(2*fade);
+    }
     function pose(t,u,active){
       for(const [o,p,q,s] of poses){o.position.copy(p);o.quaternion.copy(q);o.scale.copy(s);}
-      animate(t,u,active);
+      animate(t,u,active,active?idleWeight(u*seconds):1);
       stage.position.y+=groundShift;
     }
     const api={root,parts,triangles,idleEnabled:options.idle!==false,
       update(dt){
         if(disposed||!Number.isFinite(dt)||dt<0)return;
-        if(api.idleEnabled && elapsed===null)idle+=dt;
+        if(api.idleEnabled){
+          idle+=elapsed===null?dt:idleTime(Math.min(seconds,elapsed+dt))-idleTime(elapsed)+Math.max(0,elapsed+dt-seconds);
+        }
         if(elapsed!==null){elapsed+=dt;if(elapsed>=seconds){elapsed=null;resolve?.();resolve=null;}}
-        pose(api.idleEnabled && elapsed===null?idle:0,elapsed===null?0:elapsed/seconds,elapsed!==null);
+        pose(api.idleEnabled?idle:0,elapsed===null?0:elapsed/seconds,elapsed!==null);
       },
       playGag(){
         if(disposed)return Promise.resolve();
-        resolve?.();elapsed=0;idle=0;
+        onStart?.(api.idleEnabled?idle:0);resolve?.();elapsed=0;
         const task=new Promise(done=>{resolve=done;});api.update(0);return task;
       },
       dispose(){groundSamplers.delete(api);disposed=true;resolve?.();resolve=null;root.removeFromParent();for(const x of [...geo,...mats,...textures])x.dispose();}

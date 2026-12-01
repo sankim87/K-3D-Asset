@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {
-  setup, group, paint, box, cyl, cone, bulb, rod, lathe, wire,
+  setup, group, paint, box, cyl, cone, bulb, rod, lathe, wire, ring,
   grassTuft, wear, contactShadow, woodPbr, galvMetalPbr,
   PALETTE, clamp, pulse, wave
 } from '../workshop.js';
@@ -9,8 +9,10 @@ export function createVillagePump(options = {}) {
   const { stage, part, finish } = setup('village-pump', options);
 
   contactShadow(stage, 5.2, 4.2, 0.1, -0.1, 0.22);
+  // Pump sits 0.2 m closer to the 평상 so the two read as one rest spot.
+  const PUMP_X = -0.97;
 
-  const pumpBlue = galvMetalPbr('#3A5998', { metalness: 0.42 });
+  const pumpBlue = galvMetalPbr('#3F566E', { metalness: 0.30 });
   const ironMat = galvMetalPbr('#63676B', { metalness: 0.48 });
   const stoneMat = paint('#968D7D', { roughness: 0.92 });
   const wood = woodPbr('#8C5F3B', '#603E23', { planks: 5 });
@@ -18,7 +20,7 @@ export function createVillagePump(options = {}) {
   const waterMat = paint('#6EAEC4', { roughness: 0.16, metalness: 0.18 });
 
   // 1. Flagstone apron + stone trough + wet stain + gourd dipper + metal water bucket
-  const apron = part('apron', stage, -1.12, 0, 0.20);
+  const apron = part('apron', stage, PUMP_X + 0.05, 0, 0.20);
   wear(cyl(apron, 0.96, 1.02, 0.10, stoneMat, 0, 0.05, 0, 8), 0.14);
   // Dark wet-stone splash zone around trough
   cyl(apron, 0.62, 0.64, 0.015, '#6F685B', -0.05, 0.102, 0.40, 10);
@@ -43,7 +45,7 @@ export function createVillagePump(options = {}) {
   grassTuft(apron, 0.88, 0, -0.45, 0.95);
 
   // 2. Lathe cast-iron cobalt-blue hand water pump (작두펌프) + bolted flange + ribbed spout
-  const pumpBody = part('pumpBody', stage, -1.17, 0.10, -0.18);
+  const pumpBody = part('pumpBody', stage, PUMP_X, 0.10, -0.18);
   lathe(
     pumpBody,
     [
@@ -63,23 +65,37 @@ export function createVillagePump(options = {}) {
   // Ribbed spout with strengthening fin & bucket hook
   rod(pumpBody, [0, 0.64, 0.09], [0, 0.54, 0.43], 0.046, pumpBlue, 8, 0.038);
   box(pumpBody, 0.024, 0.10, 0.22, pumpBlue, 0, 0.54, 0.22);
-  cyl(pumpBody, 0.045, 0.045, 0.07, '#2E477A', 0, 0.52, 0.44, 8);
+  cyl(pumpBody, 0.045, 0.045, 0.07, '#34495E', 0, 0.52, 0.44, 8);
   rod(pumpBody, [0, 0.58, 0.36], [0, 0.65, 0.40], 0.008, '#4A4D52', 5);
 
   // 3. Lever handle pivoted at top fulcrum axle
-  const pumpHandle = part('pumpHandle', stage, -1.17, 1.07, -0.20);
+  const pumpHandle = part('pumpHandle', stage, PUMP_X, 1.07, -0.20);
   cyl(pumpHandle, 0.028, 0.028, 0.15, '#595957', 0, 0, 0, 8).rotation.z = Math.PI / 2;
-  rod(pumpHandle, [0, 0, 0], [0, 0.08, -0.66], 0.024, '#2E477A', 7);
+  rod(pumpHandle, [0, 0, 0], [0, 0.08, -0.66], 0.024, '#34495E', 7);
   bulb(pumpHandle, 0.095, 0.095, 0.13, '#4B3A2C', 0, 0.09, -0.68, 8, 4);
   rod(pumpHandle, [0, 0, 0.04], [0, -0.22, 0.04], 0.016, '#8B8F92', 6);
 
   // 4. Water droplet pool arcing from spout to trough
   const waterDrops = [];
   for (let i = 0; i < 8; i++) {
-    const g = group(stage, 'waterDrop' + i, -1.17, 0.60, 0.25);
+    const g = group(stage, 'waterDrop' + i, PUMP_X, 0.60, 0.25);
     const m = paint('#BBE7FA', { roughness: 0.2, transparent: true, opacity: 0.88 });
     bulb(g, 0.075, 0.095, 0.075, m, 0, 0, 0, 6, 4);
     waterDrops.push([g, m]);
+  }
+
+  // Continuous water stream from the spout lip into the trough (shown while pumping)
+  const streamMat = paint('#BBE0EE', { roughness: 0.18, transparent: true, opacity: 0.0, depthWrite: false });
+  const waterStream = group(stage, 'waterStream', PUMP_X, 0, 0);
+  wire(waterStream, [[0, 0.60, 0.27], [0, 0.52, 0.35], [0, 0.40, 0.42], [0, 0.27, 0.47]], 0.024, streamMat, 10, 6);
+  waterStream.visible = false;
+  const ripples = [];
+  for (let i = 0; i < 2; i++) {
+    const rm = paint('#E4F3F8', { transparent: true, opacity: 0, depthWrite: false });
+    const rg = group(stage, 'ripple' + i, PUMP_X, 0.27, 0.50);
+    ring(rg, 0.06, 0.006, rm, 0, 0, 0, 16, 3).rotation.x = Math.PI / 2;
+    rg.visible = false;
+    ripples.push([rg, rm]);
   }
 
   // 5. Wooden village platform (평상) + diagonal braces + watermelon & bamboo fan
@@ -140,18 +156,34 @@ export function createVillagePump(options = {}) {
     [-1.08, 1.98, 0.82],
     [0.55, 2.02, 0.42]
   ]) {
-    bulb(trellisTree, 0.10, 0.085, 0.10, '#E07428', px, py, pz, 7, 4);
-    box(trellisTree, 0.036, 0.014, 0.036, '#485932', px, py + 0.042, pz);
+    // pushed 25% outward from the trunk line so they hang outside the leaf clumps
+    const ox = px * 1.25 + 0.04, oz = pz * 1.25 + 0.12;
+    bulb(trellisTree, 0.13, 0.11, 0.13, '#D9792E', ox, py - 0.05, oz, 7, 4);
+    box(trellisTree, 0.04, 0.016, 0.04, '#485932', ox, py + 0.007, oz);
   }
   grassTuft(trellisTree, 0.22, 0, 0.18, 1.1);
 
   return finish(2.3, (t, u, playing) => {
     trellisTree.rotation.z = 0.016 * wave(t, 0.38) + 0.04 * pulse(u, 0.1, 0.85) * wave(u, 3);
+    // Lift by the root spread x tilt so the flared roots never dip under the ground
+    trellisTree.position.y = 0.3 * Math.abs(trellisTree.rotation.z);
     waterSurface.position.y = 0.155 + 0.004 * wave(t, 0.8);
 
     if (!playing) {
       waterDrops.forEach(([g]) => { g.visible = false; });
+      waterStream.visible = false;
+      ripples.forEach(([g]) => { g.visible = false; });
     } else {
+      const flow = pulse(u, 0.14, 0.86);
+      waterStream.visible = flow > 0.02;
+      streamMat.opacity = 0.75 * flow;
+      waterStream.scale.set(1, 1, 1);
+      ripples.forEach(([g, m], i) => {
+        const q = ((u - 0.18) * 3 + i * 0.5) % 1;
+        g.visible = flow > 0.05 && u > 0.18;
+        g.scale.setScalar(0.6 + q * 2.4);
+        m.opacity = 0.6 * (1 - q) * flow;
+      });
       const stroke = pulse(u, 0.06, 0.84) * Math.sin(clamp((u - 0.06) / 0.78) * Math.PI * 6);
       pumpHandle.rotation.x = -0.45 * stroke;
       const squash = Math.max(0, -stroke);
@@ -163,7 +195,7 @@ export function createVillagePump(options = {}) {
         g.visible = q > 0 && q < 1;
         if (g.visible) {
           g.position.set(
-            -1.17 + Math.sin(i * 1.9) * 0.05,
+            PUMP_X + Math.sin(i * 1.9) * 0.05,
             0.60 - 0.42 * q * q + 0.04 * Math.sin(q * Math.PI),
             0.25 + q * 0.36
           );
