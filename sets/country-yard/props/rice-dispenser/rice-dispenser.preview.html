@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>계량 쌀통 3D 샘플</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 장난스러운 레트로, 그래도 깔끔한 쇼룸
+   IDEA: 90년대 부엌 타일 벽 앞에 놓인 진열 소품 + 가격표 같은 정보 카드
+   PICTURE: 3D 쌀통이 화면의 주인공, 파란 '개그' 버튼은 쌀통 레버를 닮게
+   COLOUR and TYPE: 크림 #d8c9a8 바탕, 타일 민트회색, 강조 하늘색 #4fa3d9 / Black Han Sans + Gowun Dodum
+   LAYOUT: 왼쪽 무대 크게, 오른쪽 탭 카드(레퍼런스·부품·동작), 600px 아래에서 위아래로 */
+:root{color-scheme:light dark;--bg:light-dark(#efe6d2,#1d1a16);--tile:light-dark(#dfe7e4,#2a2f2d);--grout:light-dark(#c9d3cf,#232725);--ink:light-dark(#2f2a22,#efe6d2);--soft:light-dark(#6d6455,#b5aa95);--card:light-dark(#fffaf0,#2a2620);--line:light-dark(#d9ccb2,#3e382f);--blue:#4fa3d9;--blueD:#2f7fb5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:16px}
+h1{font:400 clamp(32px,5vw,48px)/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:.01em;text-wrap:balance}
+header p{margin:0;color:var(--soft)}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.stage{position:relative;min-height:520px;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+ background:linear-gradient(transparent 62%,rgba(0,0,0,.06) 62%),repeating-linear-gradient(0deg,var(--grout) 0 2px,transparent 2px 46px),repeating-linear-gradient(90deg,var(--grout) 0 2px,var(--tile) 2px 46px)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.gag{width:84px;height:84px;border-radius:22px;border:0;cursor:pointer;color:#fff;font:400 22px/1 "Black Han Sans",sans-serif;
+ background:linear-gradient(160deg,#79bde6,var(--blue) 45%,var(--blueD));box-shadow:0 7px 0 #24638c,0 12px 18px rgba(0,0,0,.25);transition:transform .08s,box-shadow .08s}
+.gag:active,.gag.on{transform:translateY(6px);box-shadow:0 1px 0 #24638c,0 4px 8px rgba(0,0,0,.25)}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.tri{margin-left:auto;padding:6px 12px;border-radius:10px;background:rgba(255,250,240,.85);color:#2f2a22;font-size:14px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-height:48px;border:0;background:none;color:var(--soft);font:inherit;font-size:15px;cursor:pointer;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.pane{padding:18px;display:none}.pane.on{display:block}
+.pane img{width:100%;border-radius:12px;display:block;background:#fff}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;font-size:15px}
+dt{color:var(--soft);white-space:nowrap}dd{margin:0}
+ol{margin:0;padding-left:1.2em;font-size:15px}ol li{margin-bottom:8px}
+.t{display:inline-block;min-width:4.2em;color:var(--blueD);font-variant-numeric:tabular-nums}
+details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--soft);min-height:32px}
+code{overflow-wrap:anywhere;font-size:13px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.stage{min-height:440px}}
+@media(max-width:600px){.stage{min-height:380px}.gag{width:70px;height:70px;font-size:19px}.tri{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.gag{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"../../vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>계량 쌀통</h1>
+    <p>힙한 시골 할머니 개그 소품 · 샘플 11번 · 로우폴리 Three.js</p>
+  </header>
+  <div class="grid">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="계량 쌀통 3D 모델, 끌어서 돌려 보고 서랍을 눌러 여닫을 수 있어요"></canvas>
+      <div class="hud">
+        <button class="gag" id="gag" aria-label="개그 동작 실행">개그!</button>
+        <button class="chip" id="drawerBtn" aria-pressed="true">서랍 닫기</button>
+        <button class="chip" id="idle" aria-pressed="true">대기 동작</button>
+        <button class="chip" id="spin" aria-pressed="false">자동 회전</button>
+        <button class="chip" id="reset">시점 처음으로</button>
+        <span class="tri" id="tri">삼각형 –</span>
+      </div>
+    </div>
+    <aside class="card">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-p="ref">레퍼런스</button>
+        <button role="tab" aria-selected="false" data-p="parts">부품</button>
+        <button role="tab" aria-selected="false" data-p="motion">동작</button>
+      </div>
+      <section class="pane on" id="ref">
+        <img src="../../references/rice-dispenser.jpg" alt="Gemini로 만든 계량 쌀통 레퍼런스 이미지">
+        <p class="note">이 이미지를 보고 코드로 다시 쌓은 모델이에요. 보이지 않는 뒷면과 서랍 안쪽은 추정이에요.</p>
+      </section>
+      <section class="pane" id="parts">
+        <dl>
+          <dt>크기</dt><dd>가로 40 · 높이 62 · 깊이 32 cm (1 단위 = 1 m)</dd>
+          <dt>몸통</dt><dd>모서리를 깎은 크림색 상자 2단, 회색 금속 띠 3줄</dd>
+          <dt>레버</dt><dd><code>lever</code> · 윗변 경첩으로 눌려요</dd>
+          <dt>뚜껑</dt><dd><code>lid</code> · 뒤쪽 경첩으로 열려요</dd>
+          <dt>쌀 창</dt><dd><code>window</code> · 쌀 높이가 텍스처로 내려가요</dd>
+          <dt>서랍</dt><dd><code>drawer</code> · 버튼이나 서랍을 눌러 여닫아요</dd>
+          <dt>쌀알</dt><dd><code>grains</code> 140알 + 쌀더미 위 <code>surfaceGrains</code> 60알 · 낱알마다 크기·색이 달라요</dd>
+          <dt>쌀더미</dt><dd><code>riceMound</code> · 부풀어 오르는 언덕 모양</dd>
+          <dt>다이얼</dt><dd><code>dial</code> · 오른쪽 옆면의 계량 다이얼</dd>
+          <dt>배출구</dt><dd><code>spout</code> · 쌀이 나오는 금속 입구</dd>
+          <dt>강조색</dt><dd>하늘색 #4FA3D9 (레버·꽃무늬 띠)</dd>
+        </dl>
+      </section>
+      <section class="pane" id="motion">
+        <ol>
+          <li><span class="t">서랍</span>누르면 스르륵 열리고, 닫힐 때는 몸통이 살짝 쿵 해요. 닫힌 채 개그를 누르면 서랍이 먼저 열려요.</li>
+          <li><span class="t">대기</span>레버가 숨 쉬듯 살짝 떨리고, 3.4초마다 뚜껑이 달깍해요.</li>
+          <li><span class="t">0.0초</span>레버가 쾅 눌리면서 몸통이 찌그러지고, 옆 다이얼이 한 바퀴 돌아요.</li>
+          <li><span class="t">0.3초</span>몸통이 덜덜 떨리고 쌀알이 배출구에서 쏟아져요. 쌀알은 튀고 구르다 자리를 잡고, 쌀 창의 높이는 내려가요.</li>
+          <li><span class="t">0.9초</span>서랍이 튀어나오고 쌀더미가 부풀어요. 넘친 쌀알은 서랍을 넘어 바닥으로 흩어져요.</li>
+          <li><span class="t">1.4초</span>뚜껑이 퐁 열렸다가 털썩 닫혀요.</li>
+          <li><span class="t">2.0초</span>쌀알이 하나씩 다른 때에 사라지고, 쌀더미가 가라앉아요.</li>
+          <li><span class="t">2.7초</span>모든 부품이 대기 자세로 돌아와요.</li>
+        </ol>
+        <details><summary>코드에서 쓰는 법</summary>
+<pre><code>import { createRiceDispenser } from './rice-dispenser.js';
+const prop = createRiceDispenser();
+scene.add(prop.root);
+// 매 프레임: prop.update(dt)
+// 이벤트: await prop.playGag()
+// 서랍: await prop.setDrawer(false) · prop.toggleDrawer()</code></pre></details>
+      </section>
+    </aside>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from '../../vendor/OrbitControls.js';
+import { createRiceDispenser } from './rice-dispenser.js';
+{
+  const stage = document.getElementById('stage'), cv = document.getElementById('cv');
+  const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(32, 1, 0.05, 20);
+  const HOME = new THREE.Vector3(0.95, 0.85, 1.35), TARGET = new THREE.Vector3(0, 0.3, 0.04);
+  cam.position.copy(HOME);
+  const controls = new OrbitControls(cam, cv); controls.target.copy(TARGET); controls.enableDamping = true; controls.minDistance = 0.6; controls.maxDistance = 4; controls.maxPolarAngle = Math.PI * 0.49;
+  scene.add(new THREE.HemisphereLight(0xfff6e6, 0x8a7f6a, 1.25));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.1); sun.position.set(1.4, 2.4, 1.8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -0.8, right: 0.8, top: 0.8, bottom: -0.8, near: 0.5, far: 6 }); sun.shadow.radius = 4; scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xdfeeff, 0.6); fill.position.set(-1.5, 1, -0.5); scene.add(fill);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(1.2, 48), new THREE.MeshStandardMaterial({ color: 0xcdbb98, roughness: 1 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const prop = createRiceDispenser(); prop.root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(prop.root);
+  console.info('rice-dispenser triangles', prop.triangleCount);
+  document.getElementById('tri').textContent = '삼각형 ' + prop.triangleCount.toLocaleString('ko-KR') + '개';
+  window.__prop = prop; window.__view = { cam, controls };
+
+  let idle = true, spin = false;
+  const idleBtn = document.getElementById('idle'), spinBtn = document.getElementById('spin'), gagBtn = document.getElementById('gag');
+  idleBtn.addEventListener('click', () => { idle = !idle; idleBtn.setAttribute('aria-pressed', idle); });
+  spinBtn.addEventListener('click', () => { spin = !spin; spinBtn.setAttribute('aria-pressed', spin); controls.autoRotate = spin; });
+  document.getElementById('reset').addEventListener('click', () => { cam.position.copy(HOME); controls.target.copy(TARGET); });
+  gagBtn.addEventListener('click', async () => { gagBtn.classList.add('on'); await prop.playGag(); gagBtn.classList.remove('on'); syncDrawer(); });
+  controls.autoRotateSpeed = 1.6;
+  const drawerBtn = document.getElementById('drawerBtn');
+  const syncDrawer = () => { const o = prop.isDrawerOpen(); drawerBtn.textContent = o ? '서랍 닫기' : '서랍 열기'; drawerBtn.setAttribute('aria-pressed', o); };
+  const toggle = () => { lastToggle = performance.now(); prop.toggleDrawer(); syncDrawer(); };
+  drawerBtn.addEventListener('click', toggle);
+  // click the drawer itself (a press without dragging) to open or close it
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
+  cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  cv.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; down = null;
+    const r = cv.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, cam); const hit = ray.intersectObject(prop.parts.drawer, true)[0];
+    if (hit) toggle();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (e.buttons) return; const r = cv.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, cam); cv.style.cursor = ray.intersectObject(prop.parts.drawer, true).length ? 'pointer' : 'grab';
+  });
+  for (const b of document.querySelectorAll('[role=tab]')) b.addEventListener('click', () => {
+    for (const x of document.querySelectorAll('[role=tab]')) x.setAttribute('aria-selected', x === b);
+    for (const p of document.querySelectorAll('.pane')) p.classList.toggle('on', p.id === b.dataset.p);
+  });
+
+  const resize = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  const ro = new ResizeObserver(resize); ro.observe(stage); resize();
+  let lastToggle = -1e9; const drawerMoving = () => performance.now() - lastToggle < 700;
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const dt = clock.getDelta();
+    prop.update(idle || gagBtn.classList.contains('on') || drawerMoving() ? dt : 0); // idle off = frozen pose; gags and the drawer still move
+    controls.update(); renderer.render(scene, cam);
+  });
+}
+</script>
+</body>
+</html>
