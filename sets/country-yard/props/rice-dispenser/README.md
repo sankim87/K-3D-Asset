@@ -79,4 +79,4 @@ prop.dispose();
   2. `OrbitControls`는 `../../vendor/OrbitControls.js`를 써요.
   3. 레퍼런스 이미지는 `../../references/rice-dispenser.jpg`를 가리켜요.
 - 이 페이지는 `vendor/local-preview.js` 번들을 쓰지 않아서 `file://`로는 열리지 않아요. `python -m http.server` 같은 정적 서버로 열어요.
-- 아직 세트 갤러리(`catalog.js`)와 루트 README 표에는 등록하지 않았어요.
+- 세트 갤러리(`catalog.js`)에는 어댑터(`createRiceDispenserProp`)로 감싸서 등록했어요. 이 파일의 API는 그대로예요.

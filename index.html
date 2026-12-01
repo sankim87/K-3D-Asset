@@ -382,7 +382,7 @@
         <h2>한국 정서 Three.js 절차적 3D 에셋 모음</h2>
         <p>
           외부 텍스처나 <code>.glb</code> 없이 순수 Three.js ES Module과 512·1024px 절차적 PBR 재질로 구현한 3D 소품 아카이브입니다.
-          첫 번째 테마 <b>시골 마당 세트 10종</b>은 레퍼런스 원화, 정면·측면·후면·개그 렌더, 개별 미리보기 HTML, 그리고 필요한 소품 하나만 바로 꺼내 쓸 수 있는 독립 모듈과 문서를 포함합니다.
+          첫 번째 테마 <b>시골 마당 세트 11종</b>은 레퍼런스 원화, 정면·측면·후면·개그 렌더, 개별 미리보기 HTML, 그리고 필요한 소품 하나만 바로 꺼내 쓸 수 있는 독립 모듈과 문서를 포함합니다.
         </p>
         <div class="cta-row">
           <a class="btn primary" href="./sets/country-yard/index.html">시골 마당 3D 쇼케이스 열기</a>
@@ -398,7 +398,7 @@
 
     <div class="section-head">
       <div>
-        <h2>시골 마당 세트 (10종)</h2>
+        <h2>시골 마당 세트 (11종)</h2>
       </div>
       <div class="metrics-bar">
         <span>총 105,032 △</span>
@@ -416,7 +416,7 @@
       </div>
     </div>
 
-    <section id="asset-grid" class="grid" aria-label="시골 마당 3D 에셋 10종 목록"></section>
+    <section id="asset-grid" class="grid" aria-label="시골 마당 3D 에셋 11종 목록"></section>
 
     <section class="usage-box">
       <h2>개별 에셋 하나만 꺼내 쓰기</h2>
@@ -534,6 +534,16 @@ await fan.playGag();</code></pre>
         tris: '14,020 / 20,000 △',
         desc: '민트 에나멜 돔 받침과 4건반 버튼, 넥 소켓–U자 요크 동축 기둥, 반투명 3엽 날개와 20살 철망.',
         gag: '개그: 터보 버튼이 눌리며 고개를 흔들고 받침이 두 번 점프합니다.'
+      },
+      {
+        id: 'rice-dispenser',
+        fn: 'createRiceDispenser',
+        name: '계량 쌀통',
+        size: '가로 0.40 m · 높이 0.62 m',
+        tris: '2,946 / 3,000 △',
+        desc: '모서리를 깎은 크림색 2단 몸통과 금속 띠, 하늘색 레버·꽃무늬 띠, 쌀 창, 옆면 계량 다이얼, 서랍 속 쌀더미.',
+        gag: '개그: 레버를 누르면 쌀이 쏟아져 서랍이 넘치고 뚜껑이 퐁 열립니다.',
+        refFile: 'rice-dispenser.jpg'
       }
     ];
 
@@ -553,7 +563,7 @@ await fan.playGag();</code></pre>
       const st = cardState.get(item.id);
       st.mode = mode;
       st.img.src = mode === 'ref'
-        ? `./sets/country-yard/references/${item.id}.png`
+        ? `./sets/country-yard/references/${item.refFile || item.id + '.png'}`
         : `./sets/country-yard/renders/${item.id}-model.webp`;
       st.img.alt = `${item.name} (${mode === 'ref' ? '레퍼런스 원화' : '3D 모델'})`;
       st.badge.textContent = mode === 'ref' ? '레퍼런스 원화' : '3D 모델';
@@ -609,7 +619,7 @@ await fan.playGag();</code></pre>
 
       const refLink = document.createElement('a');
       refLink.className = 'mini-btn';
-      refLink.href = `./sets/country-yard/references/${item.id}.png`;
+      refLink.href = `./sets/country-yard/references/${item.refFile || item.id + '.png'}`;
       refLink.target = '_blank';
       refLink.rel = 'noopener';
       refLink.textContent = '레퍼런스 원화';

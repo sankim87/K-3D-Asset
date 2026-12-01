@@ -8,6 +8,26 @@ import {createDarai} from './props/darai/darai.js';
 import {createCrtTv} from './props/crt-tv/crt-tv.js';
 import {createRiceCooker} from './props/rice-cooker/rice-cooker.js';
 import {createStandFan} from './props/stand-fan/stand-fan.js';
+import {createRiceDispenser} from './props/rice-dispenser/rice-dispenser.js';
+
+// The rice dispenser is a standalone module with its own API (triangleCount, always-on idle,
+// parts that are not reset every frame). This adapter gives it the same shape as the other props.
+function createRiceDispenserProp(options={}) {
+  const prop=createRiceDispenser(options);
+  const poses=[];prop.root.traverse(o=>{if(o.isGroup&&o!==prop.root)poses.push([o,o.position.clone()]);});
+  let gagging=false;
+  const api={root:prop.root,parts:prop.parts,triangles:prop.triangleCount,idleEnabled:options.idle!==false,
+    update(dt){
+      for(const [o,p] of poses)o.position.copy(p);
+      if(api.idleEnabled||gagging)prop.update(dt);
+      else prop.update(0);
+    },
+    playGag(){gagging=true;return prop.playGag().finally(()=>{gagging=false;});},
+    setDrawer:prop.setDrawer,toggleDrawer:prop.toggleDrawer,isDrawerOpen:prop.isDrawerOpen,
+    dispose(){prop.dispose();}
+  };
+  return api;
+}
 
 export const catalog=[
   ['mompe','꽃무늬 몸빼',createMompe,14000,'기둥 1.6 m · 바지 약 1.3 m','큰바람이 불면 두 다리가 치솟고 왼쪽 집게가 튀어 오릅니다.','512px 날염·직조 노멀맵, 28각 곡면 실루엣, 기둥 밧줄·돌·풀잎과 함께 들릴 때 보이는 허리·발목 안감 테두리와 물림 홈·스프링이 있는 입체 빨래집게를 구현했습니다.',[-2.20,0,-1.25]],
@@ -19,5 +39,6 @@ export const catalog=[
   ['darai','빨간 고무 다라이',createDarai,12000,'지름 0.80 m · 깊이 0.30 m','다라이가 모서리로 일어서서 돌다가 먼지를 내며 주저앉습니다.','48각 고무 몸체·1024px 물때와 긁힘에 더해 뒤집혀 회전할 때 드러나는 밑바닥 2단 동심원 바닥 링, 8개 방사형 보강 리브, 사출 게이트 흔적과 3겹 먼지 구름을 구현했습니다.',[-.57,0,1.12]],
   ['crt-tv','브라운관 TV',createCrtTv,18000,'너비 0.70 m · 안테나 포함 약 1.04 m','옆구리가 덜컹하고 화면이 구르다가 잠깐 컬러바로 바뀝니다.','고광택 청록 유리·베벨 합판 캐비닛·3단 안테나와 함께 부품 펼치기 및 통풍구에서 보이는 내부 CRT 깔때기, 구리 편향 코일, 녹색 PCB 기판과 스피커 콘을 구성했습니다.',[-2.33,0,1.22]],
   ['rice-cooker','꽃무늬 보온밥솥',createRiceCooker,16000,'지름 약 0.32 m · 손잡이 포함 약 0.37 m','압력이 차면 김이 치솟고 뚜껑과 손잡이가 튀어 오릅니다.','정면 중앙 꽃무늬 띠·슬롯 증기구와 함께 뚜껑이 열릴 때 드러나는 수위 눈금 내솥 속 윤기 나는 고봉 흰쌀밥, 스테인리스 속뚜껑·고무 패킹·경첩을 구현했습니다.',[.13,0,.76]],
-  ['stand-fan','스탠드 선풍기',createStandFan,20000,'높이 약 1.2 m · 망 지름 0.62 m','터보 버튼이 눌리면 고개를 흔들고 받침이 두 번 뜁니다.','레퍼런스 비율에 맞춘 민트 돔·반투명 날개·20살 철망과 함께 점프 시 보이는 밑면 주철 무게추·체결 볼트, 모터 내부 구리 코일 힌트와 회전축 부싱을 보강했습니다.',[.60,0,-.22]]
-].map(([id,name,create,budget,size,gag,difference,position])=>({id,name,create,budget,size,gag,difference,position}));
+  ['stand-fan','스탠드 선풍기',createStandFan,20000,'높이 약 1.2 m · 망 지름 0.62 m','터보 버튼이 눌리면 고개를 흔들고 받침이 두 번 뜁니다.','레퍼런스 비율에 맞춘 민트 돔·반투명 날개·20살 철망과 함께 점프 시 보이는 밑면 주철 무게추·체결 볼트, 모터 내부 구리 코일 힌트와 회전축 부싱을 보강했습니다.',[.60,0,-.22]],
+  ['rice-dispenser','계량 쌀통',createRiceDispenserProp,3000,'가로 0.40 m · 높이 0.62 m','레버를 누르면 쌀이 쏟아져 서랍이 넘치고 뚜껑이 퐁 열립니다.','모서리를 깎은 크림색 2단 몸통·금속 띠와 리벳, 하늘색 레버·꽃무늬 띠, 쌀 창 수위, 옆면 계량 다이얼, 서랍 속 쌀더미와 200알 낱알 물리를 구현했습니다.',[.80,0,.70],'rice-dispenser.jpg']
+].map(([id,name,create,budget,size,gag,difference,position,ref=id+'.png'])=>({id,name,create,budget,size,gag,difference,position,ref}));
