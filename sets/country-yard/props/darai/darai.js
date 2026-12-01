@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import {finishMaterial} from '../surfaces.js';
-import {setup,group,paint,texture,lathe,ring,rod,cyl,wear,bulb,pulse,ease,wave,TAU} from '../workshop.js';
+import {setup,group,paint,texture,lathe,ring,rod,cyl,wear,bulb,seg,ease,easeInCubic,hop,TAU} from '../workshop.js';
 
 export function createDarai(options={}) {
   const {stage,part,finish}=setup('darai',options);
   const basin=part('basin'), rim=part('rim',basin), dust=part('dustPuffs',stage);
 
-  // High-res 1024x512 UV-mapped rubber tub texture:
+  if(options.proportions==='metric')stage.scale.set(.40/.412,1,.40/.412);
+
+  // Procedural UV-mapped rubber tub texture:
   // Lathe UV v goes from 0 (outer bottom center) -> outer wall -> rim -> inner wall -> 1 (inner bottom center).
   const daraiMap=texture((c,s)=>{
     const w=s, h=s;
@@ -18,7 +20,7 @@ export function createDarai(options={}) {
     grad.addColorStop(0.24,'rgba(189,49,40,0)');
     grad.addColorStop(0.45,'rgba(220,165,140,.14)');
     grad.addColorStop(0.60,'rgba(189,49,40,0)');
-    grad.addColorStop(1.0,'rgba(180,120,105,.18)');
+    grad.addColorStop(1.0,'rgba(107,90,67,.35)');
     c.fillStyle=grad;c.fillRect(0,0,w,h);
 
     // Fine realistic chalky mineral tide mark ~65% up the inner wall (canvas y ~ 0.25)
@@ -45,8 +47,8 @@ export function createDarai(options={}) {
     }
   },1024);
 
-  const red=finishMaterial(paint('#ffffff',{map:daraiMap,side:THREE.DoubleSide,flatShading:false}),'rubber',{normalScale:0.16});
-  const rimRed=finishMaterial(paint('#bf332a',{side:THREE.DoubleSide,flatShading:false}),'rubber',{normalScale:0.18});
+  const red=finishMaterial(paint('#ffffff',{map:daraiMap,side:THREE.DoubleSide,flatShading:false}),'rubber',{age:.5,fade:.18,normalScale:.16});
+  const rimRed=finishMaterial(paint('#bf332a',{side:THREE.DoubleSide,flatShading:false}),'rubber',{age:.40,fade:.18,normalScale:.18});
 
   function distort(o, withDimple=false) {
     const a=o.geometry.attributes.position;
@@ -59,6 +61,10 @@ export function createDarai(options={}) {
       ny-=backDip;
       if(withDimple){
         const r=Math.hypot(x,z);
+        if(i%11>=2 && i%11<=5){
+          nx+=.004*Math.cos(16*t)*Math.sin(t);
+          nz+=.004*Math.cos(16*t)*Math.cos(t);
+        }
         const dent=Math.exp(-((t-.62)**2/.025 + (y-.095)**2/.0012))*(r>.28?1:0);
         nx-=Math.sin(t)*dent*.014;nz-=Math.cos(t)*dent*.014;
       }
@@ -74,11 +80,11 @@ export function createDarai(options={}) {
   ],red,48),true);
 
   distort(lathe(rim,[
-    [.369,.270],[.389,.271],[.401,.282],[.401,.296],[.392,.302],[.374,.300],[.364,.288],[.368,.276]
+    [.369,.270],[.391,.265],[.412,.277],[.412,.301],[.394,.310],[.372,.306],[.364,.288],[.368,.276]
   ],rimRed,48),false);
 
   // Molded underside foot rings, 8 radial structural ribs & central injection gate boss
-  // (clearly visible when darai stands up and spins 3x during playGag)
+  // Exposed as the basin rolls up on its rim.
   for(const rr of [.252,.165]){
     const foot=ring(basin,rr,.0055,rimRed,0,.003,0,48,8);
     foot.rotation.x=Math.PI/2;
@@ -99,16 +105,39 @@ export function createDarai(options={}) {
     puffs.push([g,m]);
   }
 
-  return finish(2.5,(t,u)=>{
-    const lift=ease((u-.05)/.17)*(1-ease((u-.55)/.26));
-    const tilt=1.39*lift+.14*pulse(u,.31,.77)*wave(u*u,11);
-    basin.rotation.z=tilt;basin.rotation.y=TAU*3*ease((u-.10)/.77);
-    basin.position.y=Math.max(0,.282*Math.sin(Math.abs(tilt)),.404*Math.sin(Math.abs(tilt))-.292*Math.cos(tilt));
-    const land=pulse(u,.79,.94);basin.scale.set(1+.10*land,1-.27*land,1+.10*land);
-    rim.rotation.z=.008*wave(t,.42);
+  // Use the actual rim, foot and ribs, including the asymmetric thumb dent.
+  // Sample the profile vertices once, then project them on the floor normal.
+  basin.updateMatrixWorld(true);
+  const support=[];
+  basin.traverse(o=>{
+    if(!o.isMesh)return;
+    const p=o.geometry.attributes.position;
+    for(let i=0;i<p.count;i++)support.push(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld));
+  });
+  const floor=Math.min(...support.map(p=>p.y));
+  const axisY=new THREE.Vector3(0,1,0), axisZ=new THREE.Vector3(0,0,1);
+  const turn=new THREE.Quaternion(), tilt=new THREE.Quaternion(), normal=new THREE.Vector3();
+  return finish(2.5,(_t,u)=>{
+    const spin=seg(u,.19,.80);
+    const angle=1.2*ease(seg(u,.07,.23))*(1-spin)-.07*hop(seg(u,0,.07));
+    const phi=TAU*5*easeInCubic(spin);
+    turn.setFromAxisAngle(axisY,phi);tilt.setFromAxisAngle(axisZ,angle);
+    basin.quaternion.copy(turn).multiply(tilt).multiply(turn.invert());
+    const squash=.10*hop(seg(u,.80,.832));
+    basin.scale.set(1+squash/2,1-squash,1+squash/2);
+    if(angle || squash){
+      normal.copy(axisY).applyQuaternion(turn.copy(basin.quaternion).invert()).multiply(basin.scale);
+      let low=Infinity;
+      for(const p of support)low=Math.min(low,normal.dot(p));
+      basin.position.y=floor-low;
+    }
     puffs.forEach(([g,m],i)=>{
-      const q=(u-.80-i*.008)/.16;g.visible=q>0&&q<1;
-      if(g.visible){const a=i*TAU/4+.3;g.position.set((.32+.16*q)*Math.sin(a),.024+.06*q,(.32+.16*q)*Math.cos(a));g.scale.setScalar(.5+q);m.opacity=.6*(1-q);}
+      const q=seg(u,.80+i*.008,.925+i*.008);
+      g.visible=q>0 && q<1;m.opacity=g.visible?.6*(1-q):0;
+      if(!g.visible)return;
+      const a=i*TAU/4+.3;
+      g.position.set((.32+.16*q)*Math.sin(a),.027+.06*q,(.32+.16*q)*Math.cos(a));
+      g.scale.setScalar(.5+q);
     });
   });
 }

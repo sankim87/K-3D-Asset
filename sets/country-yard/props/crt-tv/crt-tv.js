@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import {finishMaterial} from '../surfaces.js';
-import {setup,group,paint,texture,wear,bevelBox,box,cyl,bulb,rod,mesh,pulse,wave,TAU} from '../workshop.js';
+import {setup,group,paint,texture,wear,bevelBox,box,cyl,bulb,rod,mesh,seg,ease,easeOutCubic,hop,wave,TAU} from '../workshop.js';
 
 export function createCrtTv(options={}) {
   const {stage,parts,part,finish}=setup('crt-tv',options);
-  const wood=finishMaterial('#966443','veneer',{normalScale:0.24});
-  if(wood.map){wood.map.center.set(.5,.5);wood.map.rotation=Math.PI/2;}
-  if(wood.normalMap){wood.normalMap.center.set(.5,.5);wood.normalMap.rotation=Math.PI/2;}
-  if(wood.roughnessMap){wood.roughnessMap.center.set(.5,.5);wood.roughnessMap.rotation=Math.PI/2;}
+  const wood=finishMaterial('#966443','veneer',{age:.5,fade:.16,flatShading:true,normalScale:.24});
+  for(const map of [wood.map,wood.normalMap,wood.bumpMap,wood.roughnessMap]){
+    map.center.set(.5,.5);map.rotation=Math.PI/2;map.repeat.set(3,3);
+  }
   const brass=finishMaterial('#aa967b','enamel',{metalness:.36,normalScale:0.28});
   const dark=finishMaterial('#3d3a31','bakelite',{normalScale:0.25});
   const silver=finishMaterial('#bbb7aa','zinc',{metalness:.70,normalScale:0.25});
@@ -68,6 +68,7 @@ export function createCrtTv(options={}) {
 
   // High-gloss curved cyan-teal phosphor CRT glass with clearcoat reflection
   const display=texture(()=>{},64);display.magFilter=THREE.NearestFilter;display.minFilter=THREE.LinearFilter;
+  display.wrapT=THREE.RepeatWrapping;
   const ctx=display.image.getContext('2d'),noise=ctx.createImageData(64,64);let last='';
   const face=new THREE.MeshPhysicalMaterial({
     color:'#cbfff0', map:display, emissive:'#7cdcd0', emissiveMap:display,
@@ -127,25 +128,44 @@ export function createCrtTv(options={}) {
   const aerial=[];
   for(const [k,s] of [['L',-1],['R',1]]){
     const a=part('antenna'+k,cabinet,s*.032,.732,-.014);
+    const middle=group(a,'middle',s*.052,.082,-.010);
+    const tip=group(middle,'tip',s*.040,.064,-.008);
     rod(a,[0,0,0],[s*.052,.082,-.010],.010,silver,12,.008);
-    rod(a,[s*.052,.082,-.010],[s*.092,.146,-.018],.0065,silver,12,.0052);
-    rod(a,[s*.092,.146,-.018],[s*.124,.198,-.024],.0040,silver,10,.0032);
-    bulb(a,.014,.014,.014,silver,s*.124,.198,-.024,10,6);
-    aerial.push(a);
+    rod(middle,[0,0,0],[s*.040,.064,-.008],.0065,silver,12,.0052);
+    rod(tip,[0,0,0],[s*.032,.052,-.006],.0040,silver,10,.0032);
+    bulb(tip,.014,.014,.014,silver,s*.032,.052,-.006,10,6);
+    aerial.push([a,middle,tip]);
   }
 
+  // Splayed rubber feet: retain the actual supporting vertex on each side.
+  const feet=[];
+  cabinet.updateMatrixWorld(true);
+  for(const leg of legs){
+    const cap=leg.children[1], p=cap.geometry.attributes.position;
+    for(let j=0;j<p.count;j++)feet.push(new THREE.Vector3().fromBufferAttribute(p,j).applyMatrix4(cap.matrixWorld));
+  }
+  const floor=Math.min(...feet.map(v=>v.y));
   return finish(2,(t,u)=>{
-    const hit=pulse(u,.12,.61);
-    cabinet.position.x=.043*hit*wave(u,4);
-    cabinet.rotation.z=.12*hit*wave(u,3);
-    cabinet.position.y=Math.abs(Math.sin(cabinet.rotation.z))*.295;
-    aerial.forEach((a,i)=>a.rotation.z=.021*wave(t+i*.36,.6)+.41*hit*wave(u+i*.017,7));
-    knobs[0].rotation.z=.09*Math.pow(Math.max(0,wave(t,.36)),16);
+    const lean=.10*hop(seg(u,.12,.49))-.030*hop(seg(u,.49,.65))+.010*hop(seg(u,.65,.77));
+    const angle=lean-.008*hop(seg(u,0,.12));
+    const sn=Math.sin(angle), cs=Math.cos(angle);
+    const px=angle>=0?-.294:.294;
+    cabinet.rotation.z=angle;
+    cabinet.position.x=px*(1-cs)+floor*sn;
+    cabinet.position.y=floor-Math.min(...feet.map(v=>v.y*cs+v.x*sn));
+    aerial.forEach((chain,k)=>chain.forEach((joint,i)=>{
+      const x=seg(u,.13+i*.04,.79+i*.04);
+      joint.rotation.z=(k?1:-1)*[.10,.18,.28][i]*Math.sin(5*Math.PI*x)*Math.exp(-3*x)*(1-ease(x));
+    }));
+    knobs[0].rotation.z=.487*easeOutCubic(seg(u,.515,.535))*(1-ease(seg(u,.75,.92)));
     const bars=u>=.52&&u<.72,flash=u>=.49&&u<.52;
+    face.color.set(bars?'#ffffff':'#cbfff0');
+    face.emissive.set(bars?'#ffffff':'#7cdcd0');
+    display.offset.y=u>=.12 && u<.49?2*seg(u,.12,.49):0;
     const frame=Math.floor((t+(u?u*2:0))*12),key=bars?'bars':flash?'flash':'n'+frame;
     if(key===last)return;last=key;
     if(flash){ctx.fillStyle='#f8fff3';ctx.fillRect(0,0,64,64);}
-    else if(bars){['#d9d7bf','#ccba63','#70b8aa','#71916d','#a77b94','#b96c58','#7084a6'].forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(i*64/7,0,10,64);});}
+    else if(bars){['#bfbfbf','#bfbf00','#00bfbf','#00bf00','#bf00bf','#bf0000','#0000bf'].forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(i*64/7,0,10,64);});}
     else {
       let seed=(frame+1)*97321;
       for(let i=0;i<4096;i++){

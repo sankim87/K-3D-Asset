@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {finishMaterial} from '../surfaces.js';
-import {setup,group,paint,bevelBox,box,cyl,rod,ring,wire,bulb,lathe,wear,pulse,wave,TAU} from '../workshop.js';
+import {setup,group,paint,bevelBox,box,cyl,rod,ring,wire,bulb,lathe,wear,seg,ease,spring,hop,wave,TAU} from '../workshop.js';
 
 export function createTiller(options={}) {
   const {stage,part,finish}=setup('tiller',options);
-  const green=finishMaterial('#4d7344','enamel',{metalness:.36,normalScale:0.35});
+  const green=finishMaterial('#4d7344','enamel',{age:.7,fade:.18,flatShading:true,metalness:.36,normalScale:0.35});
   const iron=finishMaterial('#7d7768','iron',{metalness:.55,normalScale:0.42});
-  const mud=finishMaterial('#685942','rubber',{normalScale:0.36});
+  const mud=finishMaterial('#685942','rubber',{age:.7,normalScale:0.36});
   const black=finishMaterial('#433c32','rubber',{normalScale:0.34});
   const rust=finishMaterial('#8f6142','iron',{metalness:.30,normalScale:0.45});
   const reference=options.proportions!=='metric';
@@ -26,7 +26,8 @@ export function createTiller(options={}) {
   if(reference)engine.scale.set(1.22,1.25,1.12);
 
   wear(bevelBox(engine,.34,.27,.41,.015,black,0,.075,.02,2),.12);
-  for(let i=0;i<6;i++)bevelBox(engine,.36,.014,.39,.004,iron,0,-.024+i*.036,.01,1);
+  bevelBox(engine,.356,.217,.383,.004,'#2b2822',0,.071,.01,1);
+  for(let i=0;i<6;i++)bevelBox(engine,.40,.014,.39,.004,iron,0,-.024+i*.036,.01,1);
 
   const tank=bevelBox(engine,.40,.145,.44,.032,green,0,.272,.012,3);
   wear(tank,.12);
@@ -37,6 +38,7 @@ export function createTiller(options={}) {
 
   const radiator=part('radiator',engine,0,.12,.305);
   wear(bevelBox(radiator,.40,.375,.20,.016,green,0,0,0,3),.10);
+  cyl(radiator,.05,.05,.04,iron,0,.201,0,12);
   // Metal perimeter grille frame + recessed ribbed radiator core + cooling fan shroud + wire mesh
   bevelBox(radiator,.365,.325,.022,.005,iron,0,-.006,.098,2);
   box(radiator,.325,.285,.016,'#2b2822',0,-.006,.100);
@@ -46,27 +48,39 @@ export function createTiller(options={}) {
   for(const x of [-.162,.162])for(const y of [-.148,.148])cyl(radiator,.010,.010,.012,iron,x,y,.110,6).rotation.x=Math.PI/2;
 
   // Heavy cast-iron 6-spoke flywheel
-  const fly=part('flywheel',engine,.235,.068,.045);fly.rotation.y=Math.PI/2;
-  ring(fly,.186,.028,iron,0,0,0,32,10);
+  const fly=part('flywheel',engine,.295,.068,.045);fly.rotation.y=Math.PI/2;
+  ring(fly,.25,.028,iron,0,0,0,32,10);
   for(let i=0;i<6;i++){
     const a=i*TAU/6;
-    rod(fly,[0,0,0],[.172*Math.cos(a),.172*Math.sin(a),0],.018,iron,8,.013);
+    rod(fly,[0,0,0],[.244*Math.cos(a),.244*Math.sin(a),0],.018,iron,8,.013);
   }
   cyl(fly,.060,.060,.074,rust,0,0,0,16).rotation.x=Math.PI/2;
   cyl(fly,.028,.028,.092,iron,0,0,0,6).rotation.x=Math.PI/2;
 
   // Twin V-belts and rear pulley transmission cover
-  const belt=part('belt',chassis,reference?.312:.265,reference?.382:.265,0);
-  if(reference)belt.scale.z=.82;
-  const backZ=.075,frontZ=.68;
-  const pulley=cyl(belt,.086,.086,.042,iron,0,.024,backZ,24);pulley.rotation.z=Math.PI/2;
-  const axleCover=cyl(belt,.106,.108,.076,iron,0,.026,backZ,20);axleCover.rotation.z=Math.PI/2;
-  for(const dx of [-.012,.012]){
-    wire(belt,[
-      [dx,.10,backZ],[dx,.108,backZ+.09],[dx,.118,frontZ],[dx,.086,frontZ+.095],
-      [dx,0,frontZ+.12],[dx,-.096,frontZ+.075],[dx,-.108,frontZ],[dx,-.068,backZ],
-      [dx,-.042,backZ-.060],[dx,.042,backZ-.072],[dx,.10,backZ]
-    ],.010,black,36,8);
+  // Build in engine space so vibration preserves both V-belt contact patches.
+  const belt=part('belt',engine,fly.position.x,fly.position.y,fly.position.z);
+  const backZ=(.075-engine.position.z)/engine.scale.z-fly.position.z;
+  const frontR=.25*.90, backR=.086, backY=.12;
+  const distance=Math.hypot(backY,backZ);
+  const tangent=Math.atan2(backY,-backZ);
+  const spread=Math.asin((frontR-backR)/distance);
+  const rear=cyl(belt,backR,backR,.07,iron,.031,backY,backZ,18);
+  rear.rotation.z=Math.PI/2;
+  const groove=ring(belt,frontR,.011,iron,.036,0,0,36,6);
+  groove.rotation.y=Math.PI/2;
+  for(const x of [.033,.055]){
+    const points=[];
+    for(const [y,z,r,start,end] of [[0,0,frontR,tangent-spread,Math.PI+tangent+spread],[backY,backZ,backR,Math.PI+tangent+spread,TAU+tangent-spread]]){
+      for(let i=0;i<=14;i++){
+        const a=start+(end-start)*i/14;
+        points.push(new THREE.Vector3(x,y+r*Math.cos(a),z+r*Math.sin(a)));
+      }
+    }
+    const path=new THREE.CurvePath();
+    points.forEach((point,i)=>path.add(new THREE.LineCurve3(point,points[(i+1)%points.length])));
+    const loop=new THREE.Mesh(new THREE.TubeGeometry(path,72,.008,6,true),black);
+    loop.castShadow=true;belt.add(loop);
   }
 
   // Exhaust elbow, weathered hollow muffler with soot bore, and hinged conical rain cap
@@ -141,7 +155,7 @@ export function createTiller(options={}) {
   const puffs=[];
   for(let i=0;i<6;i++){
     const g=group(exhaust,'puff'+i,0,.35);
-    const m=paint('#595347',{transparent:true,depthWrite:false});
+    const m=paint(['#2e2b27','#47433c','#605b53','#787369','#8f8a80','#3a3631'][i],{transparent:true,depthWrite:false});
     if(i<5){const r=ring(g,.059,.015,m,0,0,0,16,6);r.rotation.x=Math.PI/2;}
     else{
       for(const [ox,oy,oz,sr] of [[0,0,0,.13],[.06,.04,.02,.095],[-.05,.03,-.02,.09],[.01,-.03,.05,.085]]){
@@ -151,14 +165,26 @@ export function createTiller(options={}) {
     puffs.push([g,m]);
   }
 
-  return finish(2.5,(t,u)=>{
-    const shake=pulse(u,.04,.84);stage.position.y=.067*shake*Math.abs(wave(u,5));chassis.rotation.x=.035*shake*wave(u,5);
-    engine.rotation.z=.008*wave(t,9)+.042*shake*wave(u,13);bars.rotation.x=.009*wave(t,7)+.055*shake*wave(u,6);
-    fly.rotateZ(t*8+TAU*4*u);cap.rotation.x=-.075*Math.abs(wave(t,6))-1.22*pulse(u,.65,.90);
+  const sparks=[.20,.298,.396,.494,.592,.69], engineY=engine.position.y;
+  return finish(2.5,(_t,u)=>{
+    const accel=seg(u,.08,.20), coast=seg(u,.20,.69), brake=seg(u,.69,.85);
+    // Integrate the trapezoidal angular velocity profile; four full turns.
+    const angle=TAU*4*(.06*accel**2+.49*coast+.16*(brake-.5*brake**2))/.63;
+    fly.rotation.z=(u<.85?angle:0)-.60*hop(seg(u,0,.08));
+    const rpm=accel*(1-brake);
+    engine.position.y=engineY+.004*rpm*wave(u,35);
+    bars.rotation.x=.02*rpm*wave(u,35);
+    const kick=sparks.reduce((sum,start)=>sum+hop(seg(u,start,start+.048)),0);
+    engine.rotation.x=.020*kick;
+    const bang=seg(u,.69,.88);
+    chassis.rotation.x=.05*ease(seg(u,.68,.69))*spring(bang,2,5)*(1-ease(bang));
+    cap.rotation.x=-.50*kick;
     puffs.forEach(([g,m],i)=>{
-      const q=(u-[.08,.20,.32,.44,.56,.69][i])/(i===5?.29:.22);
-      g.visible=q>0&&q<1;
-      if(g.visible){g.position.y+=q*(i===5?.49:.31);g.position.x=q*q*.09;g.scale.setScalar(.45+q*(i===5?2.8:1.4));m.opacity=.68*(1-q);}
+      const q=seg(u,sparks[i],sparks[i]+(i===5?.26:.18));
+      g.visible=q>0 && q<1;m.opacity=g.visible?.68*(1-q):0;
+      if(!g.visible)return;
+      g.position.set(.12*q,.35+q*(i===5?.49:.31),0);
+      g.scale.setScalar((.45+q*(i===5?2.8:1.4))*(i===5?1:.8+i*.1));
     });
   });
 }

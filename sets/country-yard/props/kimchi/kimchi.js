@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {seasonedLeaf, finishMaterial} from '../surfaces.js';
-import {setup,group,paint,texture,bulb,bevelBox,cyl,rod,mesh,pulse,wave,TAU} from '../workshop.js';
+import {setup,group,paint,texture,bulb,bevelBox,cyl,rod,mesh,ease,easeOutCubic,spring,seg,TAU} from '../workshop.js';
 
 // Procedural 512px butter-yellow to ivory inner cabbage leaf texture with chili paste in folds.
 function createInnerLeafMat(seed, yellowBias=1.0) {
@@ -34,13 +34,13 @@ function createInnerLeafMat(seed, yellowBias=1.0) {
 }
 
 export function createKimchi(options={}) {
-  const {stage,parts,part,finish}=setup('kimchi',options);
-  const core=part('core',stage,0,.076), leaves=parts.leaves=[];
+  const {root,stage,parts,part,finish}=setup('kimchi',options);
+  const core=part('core',stage,0,.029), leaves=parts.leaves=[];
   if(options.proportions!=='metric')core.scale.set(1,1.03,1.02);
 
   const stemMat=paint('#efe3bd',{roughness:.40});
   const heartMat=paint('#f5e59c',{roughness:.34,side:THREE.DoubleSide});
-  const chiliMat=new THREE.MeshPhysicalMaterial({color:'#a61b0a',roughness:.17,clearcoat:.86,clearcoatRoughness:.14});
+  const chiliMat=new THREE.MeshPhysicalMaterial({color:'#a61b0a',roughness:.45,clearcoat:.35,clearcoatRoughness:.14});
   const radishMat=new THREE.MeshPhysicalMaterial({color:'#eab082',roughness:.28,clearcoat:.55});
   const scallionMat=new THREE.MeshPhysicalMaterial({color:'#43642a',roughness:.34,clearcoat:.42});
   const garlicMat=paint('#f2e6c8',{roughness:.45});
@@ -83,25 +83,31 @@ export function createKimchi(options={}) {
   const leafMats=[seasonedLeaf(7), seasonedLeaf(11), seasonedLeaf(15)];
 
   // Helper to build a ruffled concentric cabbage leaf layer + flush crescent kimchi stuffing
+  const movingLeaves=[], emitters=[];
   function buildLayer(prefix, count, lenBase, radScale, phase, matPool, stuffingDensity, targetList, tipCurlIn=0) {
     for(let k=0;k<count;k++){
       const leaf=group(core,prefix+k,.015,0,0);
       targetList.push(leaf);
       const a=k*TAU/count+phase, len=lenBase+.014*Math.sin(k*7.3);
+      const outer=prefix==='leaf';
+      movingLeaves.push({leaf,a,spread:radScale*.45});
       const pos=[], idx=[], uv=[];
       function surface(t,h){
         const arch=Math.sin(t*Math.PI*.80)+.10*Math.pow(t,2.0);
-        const radius=(.026+.046*arch)*radScale*(1-tipCurlIn*Math.pow(t,3));
+        const flare=outer?ease((t-.70)/.30):0;
+        const rib=.004*Math.max(0,1-Math.abs(h)/.20);
+        const radius=rib+.3*len*Math.sin(.25)*flare+ (1+.15*flare)*(.026+.046*arch)*radScale*(1-tipCurlIn*Math.pow(t,3));
         const th=a+h*(.54+.44*Math.sin(t*2.1))+.20*Math.sin(t*3.0+k)*t;
         const amp=radScale<0.9 ? 0.55 : 1.0;
         const curl=((.0014+.0075*t*t)*Math.sin(t*22+k*1.3+h*4.0)*Math.pow(Math.abs(h),1.3)+.0018*Math.sin(h*9+t*14+k))*amp;
         return [
           len*t-.010*Math.pow(Math.abs(h),2)+.006*Math.cos(h*6+k)*t*t,
-          (radius+curl)*Math.cos(th)+.003*Math.sin(t*5+k),
+          Math.max(-.027,(radius+curl)*Math.cos(th)+.040*Math.sin(Math.PI*t*.88)+.003*Math.sin(t*5+k)),
           (radius+curl)*Math.sin(th)
         ];
       }
-      const rows=16, cols=8;
+      if(outer && Math.cos(a)>-.3)emitters.push({leaf,point:new THREE.Vector3(...surface(.80,.38))});
+      const rows=16, cols=10;
       for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){
         const t=i/rows, h=(j-cols/2)/(cols/2);
         pos.push(...surface(t,h));uv.push(j/cols,1-t);
@@ -146,14 +152,14 @@ export function createKimchi(options={}) {
   const midLeaves=parts.midLeaves=[];
   buildLayer('midLeaf',9,.278,.74,.18,innerLeafMats,4,midLeaves,0.06);
 
-  // Layer 3 (Outer seasoned leaves): 10 rich seasoned leaves keeping the outer silhouette identical at rest
+  // Layer 3 (Outer seasoned leaves): 10 seasoned leaves with a flared tip and raised central rib
   buildLayer('leaf',10,.314,1.07,0,leafMats,4,leaves,0);
 
   // Exterior seasoning bits, crisp radish sticks & scallions + subtle sauce oil rim tucked tightly under base
   const bits=part('seasoningBits',core);
   for(let i=0;i<24;i++){
     const a=i*2.38, t=.22+.64*((i*13)%23)/23, r=.028+.045*Math.sin(t*Math.PI*.86)-.010*t*t;
-    const y=r*Math.cos(a), z=r*Math.sin(a);
+    const y=Math.max(-.020,.040*Math.sin(Math.PI*t*.88)+r*Math.cos(a)), z=r*Math.sin(a);
     if(i%4===0) rod(bits,[t*.31+.016,y,z],[t*.31+.038,y+.004,z+.005],.0034,scallionMat,6);
     else if(i%4===2){
       const st=bevelBox(bits,.034,.0055,.0065,.0012,radishMat,t*.31+.026,y*1.01,z*1.01,1);
@@ -161,65 +167,79 @@ export function createKimchi(options={}) {
     }
     else bulb(bits,.0065,.0045,.0055,chiliMat,t*.31+.020,y*1.02,z*1.02,6,4);
   }
-  for(let i=0;i<5;i++){
-    const px=.09+i*.042, pz=(i%2?1:-1)*(.020+(i%2)*.012);
-    bulb(bits,.022,.0025,.018,chiliMat,px,-.071,pz,10,4);
+  const juice=paint('#9e1f0c',{roughness:.48,transparent:true,opacity:.85});
+  for(const [x,z,r] of [[.025,.040,.036],[.072,-.043,.044],[-.010,-.012,.032]]){
+    const puddle=cyl(root,r,r,.002,juice,x,.001,z,18);
+    const rim=puddle.geometry.attributes.position;
+    for(let i=0;i<rim.count;i++){
+      const x=rim.getX(i),z=rim.getZ(i),a=Math.atan2(z,x);
+      const edge=.93+.12*Math.cos(3*a+r*90)+.05*Math.sin(5*a);
+      rim.setXYZ(i,x*edge,rim.getY(i),z*edge);
+    }
+    puddle.geometry.computeVertexNormals();
+    puddle.scale.z=.70;
   }
 
-  // 14 ballistic chili paste & pepper droplets launched tangentially with gravity + ground flatten
+  const seconds=1.6, gravity=9.8;
+  function swing(u){
+    if(u<.15)return -.30*ease(seg(u,0,.15));
+    if(u<.55)return -.30+1.90*easeOutCubic(seg(u,.15,.55));
+    const q=seg(u,.55,.95);
+    return 1.60*spring(q,3,5)*(1-ease(q));
+  }
+  function poseLeaves(u){
+    stage.rotation.y=swing(u);
+    const open=easeOutCubic(seg(u,.16,.54))*(1-ease(seg(u,.54,.90)));
+    for(const {leaf,a,spread} of movingLeaves){
+      const up=Math.cos(a), sideways=Math.sin(a);
+      const angle=open*spread*(up<0?.2:1);
+      leaf.rotation.z=angle*Math.max(0,up);
+      leaf.rotation.y=-angle*(up<0 && Math.abs(sideways)<.25?.35:sideways);
+    }
+  }
+
+  // These groups live in the prop's floor space. Each trajectory is baked at
+  // release, including both the yaw of the core and the opening of its leaf.
   const flecks=Array.from({length:14},(_,i)=>{
-    const g=group(bits,'flake'+i);
-    bulb(g,.0085,.0045,.007,chiliMat,0,0,0,7,4);
-    return g;
+    const g=group(root,'flake'+i,0,.003,0), material=chiliMat.clone();
+    material.transparent=true;material.depthWrite=false;
+    bulb(g,.0085,.0045,.007,material,0,0,0,7,4);
+    g.visible=false;
+    return {g,material,onset:.21+i*.009,fadeEnd:.90+i*.0036};
   });
-
-  return finish(1.6,(t,u,active)=>{
-    // Physics-style inertial windup, centrifugal swipe, and damped spring settling
-    const wind=pulse(u,0,.28);
-    const swipe=pulse(u,.16,.76);
-    const settle=u>.48 ? Math.exp(-5.5*(u-.48))*Math.sin(24*(u-.48)) : 0;
-    stage.rotation.y=-.58*wind + 1.82*swipe + .20*settle;
-
-    // Staggered centrifugal leaf opening with damped spring rebound and strict non-interpenetration
-    const openEnv=Math.max(0, pulse(u,.18,.68) + .12*Math.max(0,settle));
-    const fanOuter=.56*openEnv;
-    const fanMid=.36*Math.max(0, pulse(u,.21,.71) + .09*Math.max(0,settle));
-    const fanHeart=.18*Math.max(0, pulse(u,.24,.73) + .05*Math.max(0,settle));
-    const fanBud=.07*Math.max(0, pulse(u,.26,.75));
-
-    // Keep bottom opened leaves strictly above ground (zero ground penetration)
-    core.position.y=.082 + .27*fanOuter;
-
-    leaves.forEach((g,i)=>{
-      const a=i*TAU/10, spr=.016*wave(t+i*.12,1)+fanOuter;
-      g.rotation.z=spr*Math.cos(a);g.rotation.y=-spr*Math.sin(a);
-    });
-    midLeaves.forEach((g,i)=>{
-      const a=i*TAU/9+.18, spr=.011*wave(t+i*.14,1)+fanMid;
-      g.rotation.z=spr*Math.cos(a);g.rotation.y=-spr*Math.sin(a);
-    });
-    heartLeaves.forEach((g,i)=>{
-      const a=i*TAU/7+.24, spr=.006*wave(t+i*.16,1)+fanHeart;
-      g.rotation.z=spr*Math.cos(a);g.rotation.y=-spr*Math.sin(a);
-    });
-    budLeaves.forEach((g,i)=>{
-      const a=i*TAU/5+.40, spr=.003*wave(t+i*.18,1)+fanBud;
-      g.rotation.z=spr*Math.cos(a);g.rotation.y=-spr*Math.sin(a);
-    });
-
-    // Ballistic droplets: parabolic gravity arc + floor collision splat
-    flecks.forEach((g,i)=>{
-      const q=(u-.32-(i%7)*.018)/.55;
-      g.visible=active && q>0 && q<1;
-      if(g.visible){
-        const vx=.16+(i%4)*.055, vy=.24+(i%3)*.06, vz=(i-6.5)*.032;
-        const yRaw=.04 + vy*q - .46*q*q;
-        const floorY=-core.position.y+.004;
-        const landed=yRaw<=floorY;
-        g.position.set(.20+vx*q, Math.max(floorY, yRaw), vz*q);
-        if(landed) g.scale.set(1.35,.32,1.35);
-        else g.scale.setScalar(1.0-.35*q);
-      }
-    });
+  const api=finish(seconds,(_t,u)=>{
+    poseLeaves(u);
+    for(const drop of flecks){
+      const {g,material,onset,fadeEnd,origin,velocity,impact,rebound}=drop;
+      g.visible=!!origin && u>=onset && u<fadeEnd;
+      material.opacity=g.visible?1-ease(seg(u,.85,fadeEnd)):0;
+      if(!g.visible)continue;
+      const time=(u-onset)*seconds, after=Math.max(0,time-impact);
+      const rolling=Math.min(after,2*rebound/gravity);
+      const flight=Math.min(time,impact);
+      const travelled=flight+.28*rolling;
+      g.position.copy(origin).addScaledVector(velocity,travelled);
+      const settled=after>0 && rolling>=2*rebound/gravity;
+      const squash=settled?1:0;
+      g.scale.set(1+.35*squash,1-.68*squash,1+.35*squash);
+      g.position.y=after>0?.00225*g.scale.y+rebound*rolling-.5*gravity*rolling**2:
+        origin.y+velocity.y*time-.5*gravity*time**2;
+    }
   });
+  flecks.forEach((drop,i)=>{
+    const {point,leaf}=emitters[i%emitters.length];
+    function sample(u){
+      poseLeaves(u);root.updateMatrixWorld(true);
+      return point.clone().applyMatrix4(leaf.matrixWorld);
+    }
+    const dt=.0001;
+    drop.origin=sample(drop.onset);
+    drop.velocity=sample(drop.onset+dt).sub(drop.origin).divideScalar(dt*seconds);
+    drop.velocity.y+=.56+.08*(i%4);
+    const vy=drop.velocity.y;
+    drop.impact=(vy+Math.sqrt(vy*vy+2*gravity*(drop.origin.y-.00225)))/gravity;
+    drop.rebound=.28*(gravity*drop.impact-vy);
+  });
+  api.update(0);
+  return api;
 }
