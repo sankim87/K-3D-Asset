@@ -369,7 +369,8 @@
       <h1>K-3D-Asset</h1>
     </a>
     <nav class="top-nav" aria-label="주요 메뉴">
-      <a href="./sets/country-yard/index.html">시골 마당 3D 쇼케이스</a>
+      <a href="./sets/country-yard/index.html">시골 마당 3D 쇼케이스 (Set 01)</a>
+      <a href="./sets/village-market/index.html">시골 동네·읍내 시장 (Set 02)</a>
       <a href="./sets/country-yard/compare.html">레퍼런스 전후 비교표</a>
       <a href="https://github.com/sankim87/K-3D-Asset" target="_blank" rel="noopener">GitHub 저장소 ↗</a>
     </nav>
@@ -417,6 +418,271 @@
     </div>
 
     <section id="asset-grid" class="grid" aria-label="시골 마당 3D 에셋 11종 목록"></section>
+
+    <style>
+      .set02-band {
+        margin-top: 56px;
+        padding-top: 40px;
+        border-top: 1px solid rgba(44, 36, 27, 0.12);
+      }
+      .set02-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+        gap: 24px;
+        align-items: center;
+        padding: 28px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #fffaf0 0%, #f4ead7 100%);
+        border: 1px solid rgba(44, 36, 27, 0.12);
+        box-shadow: 0 12px 32px rgba(44, 36, 27, 0.06);
+      }
+      @media (max-width: 860px) {
+        .set02-hero { grid-template-columns: 1fr; padding: 20px; }
+      }
+      .set02-badge {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #8c4a1c;
+        background: rgba(212, 93, 42, 0.12);
+        padding: 5px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+      }
+      .set02-hero h2 {
+        margin: 0 0 10px;
+        font-size: clamp(22px, 3vw, 30px);
+        line-height: 1.25;
+        color: #2c241b;
+      }
+      .set02-hero p {
+        margin: 0 0 18px;
+        font-size: 15px;
+        line-height: 1.65;
+        color: #5c4b3b;
+      }
+      .set02-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .set02-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+      }
+      .set02-btn:hover { transform: translateY(-1px); }
+      .set02-btn-primary {
+        background: #2c241b;
+        color: #fffaf0;
+      }
+      .set02-btn-secondary {
+        background: rgba(44, 36, 27, 0.08);
+        color: #2c241b;
+      }
+      .set02-preview-frame {
+        border-radius: 14px;
+        overflow: hidden;
+        background: #e9decb;
+        aspect-ratio: 16 / 9;
+        box-shadow: 0 8px 24px rgba(44, 36, 27, 0.12);
+      }
+      .set02-preview-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .set02-metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+        margin: 20px 0 24px;
+      }
+      .set02-metric {
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(44, 36, 27, 0.1);
+      }
+      .set02-metric strong {
+        display: block;
+        font-size: 16px;
+        color: #2c241b;
+        margin-bottom: 3px;
+      }
+      .set02-metric span {
+        font-size: 13px;
+        color: #6b5846;
+      }
+      .set02-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .set02-bar h3 {
+        margin: 0;
+        font-size: 19px;
+        color: #2c241b;
+      }
+      .set02-toggle {
+        display: inline-flex;
+        padding: 4px;
+        border-radius: 999px;
+        background: rgba(44, 36, 27, 0.08);
+        gap: 4px;
+      }
+      .set02-toggle button {
+        border: 0;
+        background: transparent;
+        color: #5c4b3b;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 7px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .set02-toggle button[aria-pressed="true"] {
+        background: #2c241b;
+        color: #fffaf0;
+      }
+      .v-card {
+        display: flex;
+        flex-direction: column;
+        background: #fffdf8;
+        border: 1px solid rgba(44, 36, 27, 0.11);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 6px 18px rgba(44, 36, 27, 0.05);
+      }
+      .v-thumb {
+        position: relative;
+        aspect-ratio: 4 / 3;
+        background: #f2eadc;
+        overflow: hidden;
+      }
+      .v-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .v-zone {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #fff;
+        padding: 4px 9px;
+        border-radius: 999px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      }
+      .v-body {
+        padding: 15px 16px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+      }
+      .v-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .v-head h4 {
+        margin: 0;
+        font-size: 16px;
+        color: #2c241b;
+      }
+      .v-tris {
+        font-size: 12px;
+        font-weight: 700;
+        color: #8c4a1c;
+        white-space: nowrap;
+      }
+      .v-meta {
+        font-size: 12px;
+        color: #776554;
+      }
+      .v-desc {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.55;
+        color: #4f4134;
+        flex: 1;
+      }
+      .v-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .v-act-btn, .v-act-link {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 7px 10px;
+        border-radius: 8px;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid rgba(44, 36, 27, 0.14);
+        background: #faf5ec;
+        color: #2c241b;
+      }
+      .v-act-link.primary {
+        background: #2c241b;
+        color: #fffaf0;
+        border-color: #2c241b;
+      }
+    </style>
+
+    <section id="set-02" class="set02-band" aria-label="Set 02 시골 동네와 읍내 시장 3D 에셋">
+      <div class="set02-hero">
+        <div>
+          <span class="set02-badge">SET 02 · VILLAGE &amp; MARKET</span>
+          <h2>시골 동네·읍내 시장 장소 에셋 8종</h2>
+          <p>
+            할머니 슬레이트집과 돌담 철대문, 마을 작두펌프 평상에서 만물상회·삼거리 이발관·떡방앗간·오일장 좌판·읍내시장 아치까지 1980~90년대 정서를 담은 건축·장소 세트입니다.
+            Set 01 소품 11종을 마당과 장터 앞에 바로 배치해 통합 씬을 연출할 수 있습니다.
+          </p>
+          <div class="set02-actions">
+            <a class="set02-btn set02-btn-primary" href="./sets/village-market/index.html">시골 동네·읍내 시장 3D 쇼케이스 열기 →</a>
+            <a class="set02-btn set02-btn-secondary" href="./sets/village-market/README.md">세트 사양 문서 보기</a>
+          </div>
+        </div>
+        <div class="set02-preview-frame">
+          <img src="./sets/village-market/renders/village-overview.webp" alt="Set 02 시골 동네·읍내 시장 통합 3D 정경" loading="lazy" />
+        </div>
+      </div>
+
+      <div class="set02-metrics">
+        <div class="set02-metric"><strong>총 23,816 △</strong><span>8개 건물·장소 합산 폴리곤</span></div>
+        <div class="set02-metric"><strong>8개 장소</strong><span>시골 마당 3종 · 읍내 시장 5종</span></div>
+        <div class="set02-metric"><strong>전 에셋 y=0 접지</strong><span>checkGround 자동 검증 통과</span></div>
+        <div class="set02-metric"><strong>노을 점등 · Set 01 합동 배치</strong><span>Sobel 노멀맵 + 개그 연출</span></div>
+      </div>
+
+      <div class="set02-bar">
+        <h3>장소별 개별 에셋 8종</h3>
+        <div class="set02-toggle" role="group" aria-label="Set 02 썸네일 보기 전환">
+          <button id="v-show-model" type="button" aria-pressed="true">3D 모델 보기</button>
+          <button id="v-show-action" type="button" aria-pressed="false">연출 동작 보기</button>
+        </div>
+      </div>
+
+      <div id="village-grid" class="grid" aria-label="시골 동네·읍내 시장 3D 에셋 8종 목록"></div>
+    </section>
 
     <section class="usage-box">
       <h2>개별 에셋 하나만 꺼내 쓰기</h2>
@@ -674,6 +940,178 @@ await fan.playGag();</code></pre>
     }
     btn3d.onclick = () => setAllMode('3d');
     btnRef.onclick = () => setAllMode('ref');
+
+    const VILLAGE_ASSETS = [
+      {
+        id: 'grandma-house',
+        name: '할머니 슬레이트집',
+        zone: '시골 마당',
+        accent: '#2E6896',
+        fn: 'createGrandmaHouse',
+        tris: '3,196 / 8,000 △',
+        size: '6.4 × 3.45 × 4.6 m',
+        desc: '새마을 파랑 골슬레이트 지붕, 툇마루와 돗자리, 댓돌 위 검정 고무신 한 켤레까지 담았습니다.'
+      },
+      {
+        id: 'stone-gate',
+        name: '돌담과 철대문',
+        zone: '시골 마당',
+        accent: '#3E7C59',
+        fn: 'createStoneGate',
+        tris: '3,678 / 5,000 △',
+        size: '5.6 × 2.35 × 0.85 m',
+        desc: '기와를 얹은 돌담, 낡은 우체통과 대문 등, 담장 너머로 뻗은 감나무 가지를 배치했습니다.'
+      },
+      {
+        id: 'village-pump',
+        name: '마을 평상과 작두펌프',
+        zone: '시골 마당',
+        accent: '#3A5998',
+        fn: 'createVillagePump',
+        tris: '2,682 / 6,000 △',
+        size: '4.4 × 3.25 × 3.4 m',
+        desc: '남색 무쇠 작두펌프, 물구유, 소반과 양은주전자가 놓인 나무 평상, 그늘 감나무를 한 세트로 묶었습니다.'
+      },
+      {
+        id: 'general-store',
+        name: '만물상회 (구멍가게)',
+        zone: '읍내 시장',
+        accent: '#D45D2A',
+        fn: 'createGeneralStore',
+        tris: '2,530 / 8,000 △',
+        size: '5.2 × 3.65 × 4.2 m',
+        desc: '주황 줄무늬 차양, 쌍 갓등, 만물상회 현판, 나무 평벤치와 좌판의 사탕 병 세 개를 표현했습니다.'
+      },
+      {
+        id: 'barbershop',
+        name: '삼거리 이발관',
+        zone: '읍내 시장',
+        accent: '#CC3333',
+        fn: 'createBarbershop',
+        tris: '2,532 / 7,000 △',
+        size: '4.4 × 3.85 × 3.8 m',
+        desc: '타일 허리벽과 바랜 미장벽, 가로·세로 이발관 간판, 영업중 팻말과 회전등을 구현했습니다.'
+      },
+      {
+        id: 'rice-mill',
+        name: '떡방앗간',
+        zone: '읍내 시장',
+        accent: '#D99B26',
+        fn: 'createRiceMill',
+        tris: '2,772 / 7,500 △',
+        size: '5.4 × 4.15 × 4.4 m',
+        desc: '노란 떡방앗간 현판, 외벽 회전 풀리, 헛간형 미닫이문, 마대자루 네 포대와 지붕 환기구를 담았습니다.'
+      },
+      {
+        id: 'market-stall',
+        name: '오일장 좌판 천막',
+        zone: '읍내 시장',
+        accent: '#2B857D',
+        fn: 'createMarketStall',
+        tris: '3,120 / 5,500 △',
+        size: '3.6 × 2.85 × 2.4 m',
+        desc: '기울어진 나무 진열대, 무·배추·감이 담긴 대바구니, 매달린 손저울과 시골채소 팻말을 배치했습니다.'
+      },
+      {
+        id: 'market-arch',
+        name: '읍내시장 입구 아치',
+        zone: '읍내 시장',
+        accent: '#A83248',
+        fn: 'createMarketArch',
+        tris: '3,306 / 5,000 △',
+        size: '6.8 × 4.65 × 1.15 m',
+        desc: '콘크리트 주춧돌 위 철제 트러스 기둥, 주홍빛 읍내시장 아치 간판, 줄에 매단 오일장 깃발을 구성했습니다.'
+      }
+    ];
+
+    const villageGrid = document.getElementById('village-grid');
+    const vImgMap = new Map();
+
+    for (const item of VILLAGE_ASSETS) {
+      const card = document.createElement('article');
+      card.className = 'v-card';
+
+      const thumb = document.createElement('div');
+      thumb.className = 'v-thumb';
+      const img = document.createElement('img');
+      img.src = `./sets/village-market/renders/${item.id}-model.webp`;
+      img.alt = `${item.name} 3D 렌더링`;
+      img.loading = 'lazy';
+      vImgMap.set(item.id, img);
+      const zoneTag = document.createElement('span');
+      zoneTag.className = 'v-zone';
+      zoneTag.textContent = item.zone;
+      zoneTag.style.background = item.accent;
+      thumb.append(img, zoneTag);
+
+      const body = document.createElement('div');
+      body.className = 'v-body';
+
+      const head = document.createElement('div');
+      head.className = 'v-head';
+      const h4 = document.createElement('h4');
+      h4.textContent = item.name;
+      const tris = document.createElement('span');
+      tris.className = 'v-tris';
+      tris.textContent = item.tris;
+      head.append(h4, tris);
+
+      const meta = document.createElement('div');
+      meta.className = 'v-meta';
+      meta.textContent = item.size;
+
+      const desc = document.createElement('p');
+      desc.className = 'v-desc';
+      desc.textContent = item.desc;
+
+      const actions = document.createElement('div');
+      actions.className = 'v-actions';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'v-act-btn';
+      copyBtn.textContent = 'Import 복사';
+      copyBtn.onclick = async () => {
+        const snippet = `import { ${item.fn} } from './sets/village-market/buildings/${item.id}/${item.id}.js';`;
+        try {
+          await navigator.clipboard.writeText(snippet);
+          copyBtn.textContent = '복사됨 ✓';
+          setTimeout(() => { copyBtn.textContent = 'Import 복사'; }, 1500);
+        } catch {
+          window.prompt('Import 구문을 복사하세요:', snippet);
+        }
+      };
+
+      const previewLink = document.createElement('a');
+      previewLink.className = 'v-act-link primary';
+      previewLink.href = `./sets/village-market/buildings/${item.id}/${item.id}.preview.html`;
+      previewLink.textContent = '3D 미리보기';
+
+      const docLink = document.createElement('a');
+      docLink.className = 'v-act-link';
+      docLink.href = `./sets/village-market/buildings/${item.id}/README.md`;
+      docLink.textContent = '사용 설명서 ↗';
+
+      actions.append(copyBtn, previewLink, docLink);
+      body.append(head, meta, desc, actions);
+      card.append(thumb, body);
+      villageGrid.appendChild(card);
+    }
+
+    const vBtnModel = document.getElementById('v-show-model');
+    const vBtnAction = document.getElementById('v-show-action');
+    function setVillageMode(mode) {
+      vBtnModel.setAttribute('aria-pressed', String(mode === 'model'));
+      vBtnAction.setAttribute('aria-pressed', String(mode === 'action'));
+      for (const item of VILLAGE_ASSETS) {
+        const img = vImgMap.get(item.id);
+        if (!img) continue;
+        img.src = `./sets/village-market/renders/${item.id}-${mode}.webp`;
+        img.alt = `${item.name} ${mode === 'model' ? '3D 모델' : '연출 동작'} 렌더링`;
+      }
+    }
+    vBtnModel.onclick = () => setVillageMode('model');
+    vBtnAction.onclick = () => setVillageMode('action');
   </script>
 </body>
 </html>

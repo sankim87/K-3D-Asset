@@ -6,8 +6,9 @@
 ## 라이브 웹 쇼케이스 (GitHub Pages)
 
 - **전체 컬렉션 포털**: https://sankim87.github.io/K-3D-Asset/
-- **시골 마당 세트 3D 쇼케이스**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/
-- **레퍼런스 전후 비교표**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/compare.html
+- **Set 01 · 시골 마당 소품 3D 쇼케이스**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/
+- **Set 01 · 레퍼런스 전후 비교표**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/compare.html
+- **Set 02 · 시골 동네·읍내 시장 3D 쇼케이스**: https://sankim87.github.io/K-3D-Asset/sets/village-market/
 
 ---
 
@@ -18,21 +19,36 @@ K-3D-Asset/
 ├── index.html                        # GitHub Pages 루트 포털 (세트·에셋 탐색 및 Import 복사)
 ├── .github/workflows/pages.yml       # main 푸시 시 GitHub Pages 자동 배포 워크플로
 └── sets/
-    └── country-yard/                 # [Set 01] 시골 마당 세트 (11종)
-        ├── index.html                # 마당 전체 & 소품별 인터랙티브 3D 쇼케이스
-        ├── compare.html              # 레퍼런스·수정 전후 비교 리포트
-        ├── catalog.js                # 11종 카탈로그·배치 좌표·예산 정의
-        ├── studio.js                 # 스튜디오 조명·접지 그림자·카메라 프리셋
-        ├── references/               # 생성 레퍼런스 원화 (PNG 10종 + 쌀통 JPG + kimchi-inside.png)
-        ├── renders/                  # 360°(-model/-side/-back)·개그(-action) 렌더 및 비교 시트
-        ├── vendor/                   # 오프라인(file://) 및 독립 실행용 Three.js / 번들
-        └── props/
-            ├── workshop.js           # 공통 지오메트리 빌더 (bevelBox, lathe, wire 등)
-            ├── surfaces.js           # 512px 절차적 PBR 맵 생성기 (노멀·거칠기·금속성)
-            └── <asset-id>/
-                ├── <asset-id>.js           # 개별 3D 에셋 모듈 (create*)
-                ├── <asset-id>.preview.html # 해당 소품 단독 3D 미리보기 HTML
-                └── README.md               # 개별 소품 설명·레퍼런스 연계·사용 예제
+    ├── country-yard/                 # [Set 01] 시골 마당 세트 (11종)
+    │   ├── index.html                # 마당 전체 & 소품별 인터랙티브 3D 쇼케이스
+    │   ├── compare.html              # 레퍼런스·수정 전후 비교 리포트
+    │   ├── catalog.js                # 11종 카탈로그·배치 좌표·예산 정의
+    │   ├── studio.js                 # 스튜디오 조명·접지 그림자·카메라 프리셋
+    │   ├── references/               # 생성 레퍼런스 원화 (PNG 10종 + 쌀통 JPG + kimchi-inside.png)
+    │   ├── renders/                  # 360°(-model/-side/-back)·개그(-action) 렌더 및 비교 시트
+    │   ├── vendor/                   # 오프라인(file://) 및 독립 실행용 Three.js / 번들
+    │   └── props/
+    │       ├── workshop.js           # 공통 지오메트리 빌더 (bevelBox, lathe, wire 등)
+    │       ├── surfaces.js           # 512px 절차적 PBR 맵 생성기 (노멀·거칠기·금속성)
+    │       └── <asset-id>/
+    │           ├── <asset-id>.js           # 개별 3D 에셋 모듈 (create*)
+    │           ├── <asset-id>.preview.html # 해당 소품 단독 3D 미리보기 HTML
+    │           └── README.md               # 개별 소품 설명·레퍼런스 연계·사용 예제
+    └── village-market/               # [Set 02] 시골 동네·읍내 시장 세트 (8종)
+        ├── index.html                # 동네·시장 전체 & 개별 건물 3D 쇼케이스 (Set 01 합동 배치 지원)
+        ├── README.md                 # Set 02 세트 사양·구획·개그 연출·합동 배치 문서
+        ├── catalog.js                # 8종 카탈로그·배치 좌표·예산·연출 정의
+        ├── studio.js                 # 스튜디오 3점 조명·RoomEnvironment·노을 모드·접지 그림자
+        ├── gallery.js / gallery.css  # 인터랙티브 뷰어·HUD·Set 01 동적 합동 로더
+        ├── renders/                  # 통합 3종 + 건물별(-model/-action) WebP 렌더 19종
+        ├── vendor/                   # 오프라인(file://) 실행용 Three.js & local-preview.js 번들
+        └── buildings/
+            ├── workshop.js           # 공통 건축 빌더·Sobel 노멀 연동·autoGround·checkGround
+            ├── surfaces.js           # 512px 절차적 PBR 맵 및 Sobel 노멀맵 생성기
+            └── <building-id>/
+                ├── <building-id>.js           # 개별 건축 3D 에셋 모듈 (create*)
+                ├── <building-id>.preview.html # 해당 건물 단독 3D 미리보기 HTML
+                └── README.md                  # 개별 건물 사양·렌더·연출 설명
 ```
 
 ---
@@ -54,6 +70,42 @@ K-3D-Asset/
 | <img src="sets/country-yard/references/rice-dispenser.jpg" width="84"> | <img src="sets/country-yard/renders/rice-dispenser-model.webp" width="84"> | **계량 쌀통**<br>`rice-dispenser` | 모서리를 깎은 크림색 2단 몸통, 금속 띠·리벳, 하늘색 레버·꽃무늬 띠, 쌀 창 수위, 계량 다이얼, 200알 쌀알 물리. 레버를 누르면 쌀이 쏟아지고 뚜껑이 퐁 열림. | 2,946 △ | [개별 문서](sets/country-yard/props/rice-dispenser/README.md) · [모듈](sets/country-yard/props/rice-dispenser/rice-dispenser.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/rice-dispenser/rice-dispenser.preview.html) |
 
 더 자세한 세트 기술 사양과 비교 시트는 [시골 마당 세트 문서](sets/country-yard/README.md)를 참고하세요.
+
+---
+
+## Set 02 · 시골 동네·읍내 시장 (Village & Market · 8종)
+
+1980~90년대 한국 시골 마을 어귀와 읍내 오일장 골목을 연출하기 위한 **Three.js 절차적 건축·장소 에셋 8종**입니다.  
+Set 01(시골 마당 소품 11종)을 건물 마당과 장터 앞에 바로 올려 합동 씬으로 연출할 수 있으며, `y = 0` 자동 접지(`checkGround`), Sobel 탄젠트 스페이스 노멀맵·러프니스 PBR 텍스처(`surfaces.js`), 노을/야간 점등(`setSunset`), 개그/연출 애니메이션(`playGag()`)을 모두 지원합니다.
+
+| ID | 이름 | 구역 | 삼각형 수 | 기본 모델 | 연출 동작 (`playGag`) |
+| --- | --- | --- | :---: | :---: | :---: |
+| [`grandma-house`](sets/village-market/buildings/grandma-house/README.md) | 할머니 슬레이트집 | 시골 마당 | `3,196 △` | ![model](sets/village-market/renders/grandma-house-model.webp) | ![action](sets/village-market/renders/grandma-house-action.webp) |
+| [`stone-gate`](sets/village-market/buildings/stone-gate/README.md) | 돌담과 철대문 | 시골 마당 | `3,678 △` | ![model](sets/village-market/renders/stone-gate-model.webp) | ![action](sets/village-market/renders/stone-gate-action.webp) |
+| [`village-pump`](sets/village-market/buildings/village-pump/README.md) | 마을 평상과 작두펌프 | 시골 마당 | `2,682 △` | ![model](sets/village-market/renders/village-pump-model.webp) | ![action](sets/village-market/renders/village-pump-action.webp) |
+| [`general-store`](sets/village-market/buildings/general-store/README.md) | 만물상회 (구멍가게) | 읍내 시장 | `2,530 △` | ![model](sets/village-market/renders/general-store-model.webp) | ![action](sets/village-market/renders/general-store-action.webp) |
+| [`barbershop`](sets/village-market/buildings/barbershop/README.md) | 삼거리 이발관 | 읍내 시장 | `2,532 △` | ![model](sets/village-market/renders/barbershop-model.webp) | ![action](sets/village-market/renders/barbershop-action.webp) |
+| [`rice-mill`](sets/village-market/buildings/rice-mill/README.md) | 떡방앗간 | 읍내 시장 | `2,772 △` | ![model](sets/village-market/renders/rice-mill-model.webp) | ![action](sets/village-market/renders/rice-mill-action.webp) |
+| [`market-stall`](sets/village-market/buildings/market-stall/README.md) | 오일장 좌판 천막 | 읍내 시장 | `3,120 △` | ![model](sets/village-market/renders/market-stall-model.webp) | ![action](sets/village-market/renders/market-stall-action.webp) |
+| [`market-arch`](sets/village-market/buildings/market-arch/README.md) | 읍내시장 입구 아치 | 읍내 시장 | `3,306 △` | ![model](sets/village-market/renders/market-arch-model.webp) | ![action](sets/village-market/renders/market-arch-action.webp) |
+
+### Set 02 통합 쇼케이스 프리뷰
+
+| 낮 정경 (`Daylight`) | 노을 점등 (`Sunset`) | Set 01 소품 합동 배치 |
+| :---: | :---: | :---: |
+| ![overview](sets/village-market/renders/village-overview.webp) | ![sunset](sets/village-market/renders/village-sunset.webp) | ![with-props](sets/village-market/renders/village-with-props.webp) |
+
+```js
+import { createGrandmaHouse } from './sets/village-market/buildings/grandma-house/grandma-house.js';
+import { catalog } from './sets/village-market/catalog.js';
+
+const house = createGrandmaHouse({ position: [-6.8, 0, -4.6], rotationY: 0.14 });
+scene.add(house.root);
+house.setSunset(true);
+house.playGag();
+```
+
+자세한 세트 사양과 개별 건물 안내, Set 01 합동 배치 방법은 [시골 동네·읍내 시장 세트 문서](sets/village-market/README.md)를 참고하세요.
 
 ---
 

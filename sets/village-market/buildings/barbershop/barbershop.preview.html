@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>삼거리 이발관 · 시골동네·읍내시장 장소집</title>
+  <link rel="stylesheet" href="../../gallery.css">
+  <script type="importmap">{"imports":{"three":"../../vendor/three.module.min.js"}}</script>
+</head>
+<body data-prefix="../../" data-item="barbershop">
+  <a href="#main-heading" class="skip-link visually-hidden">본문으로 건너뛰기</a>
+  <header>
+    <a class="brand" href="../../index.html">
+      <span class="seal" aria-hidden="true">촌</span>
+      <span class="brand-title">시골동네 · 읍내시장 장소집</span>
+    </a>
+    <div class="header-right">
+      <a class="portal-link" href="../../../../index.html">← K-3D-Asset 포털</a>
+      <span class="edition">SET 02 · 1980–1990년대</span>
+    </div>
+  </header>
+  <main>
+    <section aria-label="3D 전시">
+      <h1 id="main-heading" class="page-heading" tabindex="-1">삼거리 이발관</h1>
+      <figure>
+        <div class="viewport" id="stage">
+          <canvas id="scene" aria-label="회전하고 확대할 수 있는 3D 건물"></canvas>
+          <span class="caption" id="label">삼거리 이발관</span>
+        </div>
+        <figcaption>
+          <div class="controls">
+            <button id="gag" class="primary" type="button">연출!</button>
+            <button id="idle" type="button" aria-pressed="true">대기 동작 켜짐</button>
+            <button id="sunset" type="button" aria-pressed="false">노을 분위기</button>
+            <button id="explode" type="button" aria-pressed="false" hidden>부품 펼치기</button>
+            <button id="props-toggle" type="button" aria-pressed="false" hidden>시골마당 소품 불러오기</button>
+            <button id="reset" type="button">시점 복원</button>
+            <span id="stats" aria-live="polite"></span>
+          </div>
+          <p class="hint">드래그로 회전 · 휠 또는 두 손가락으로 확대 · 건물/부품 클릭으로 이름 확인</p>
+        </figcaption>
+      </figure>
+      <div id="detail" class="detail"></div>
+    </section>
+    <aside aria-label="건물 및 장소 목록">
+      <div class="sidehead">
+        <h2>장소 여덟 점</h2>
+        <button id="village" type="button">마을 전체 보기</button>
+      </div>
+      <ul id="list" role="list"></ul>
+    </aside>
+  </main>
+  <div id="announcer" class="visually-hidden" aria-live="polite"></div>
+  <script>if(location.protocol==='file:'){const s=document.createElement('script');s.src='../../vendor/local-preview.js';document.body.append(s);}else{import('../../gallery.js');}</script>
+</body>
+</html>
