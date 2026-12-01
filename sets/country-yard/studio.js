@@ -24,7 +24,7 @@ export const referenceAngles={
   'village-speaker':[-10,8], jangdok:[18,18], darai:[17,32],
   'crt-tv':[15,13], 'rice-cooker':[-8,16], 'stand-fan':[40,16], 'rice-dispenser':[24,16],
   'yeontan-stove':[22,18], handcart:[34,18], popper:[26,17],
-  'hojokban':[26, 27], 'najeon-box':[-23, 32], 'yugi-setting':[-10, 32], 'gomusin':[28, 35], 'dosirak':[-24, 43],
+  'hojokban':[-30, 37], 'najeon-box':[-21, 44], 'yugi-setting':[-10, 32], 'gomusin':[41, 39], 'dosirak':[-18, 47],
 };
 export function cameraDirection(id){
   const [a,b]=referenceAngles[id].map(THREE.MathUtils.degToRad);

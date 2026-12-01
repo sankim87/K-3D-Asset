@@ -8,18 +8,18 @@ function rubberUpper(parent,side,metric){
   const sole=paint('#49443e',{roughness:.81});
   const rows=[
     [.001,.039,.116,0],[.006,.045,.125,0],[.013,.046,.127,0],
-    [.027,.046,.125,0],[.039,.043,.113,-.004],[.045,.036,.086,-.025],
-    [.046,.033,.082,-.026],[.039,.032,.081,-.026],[.014,.031,.077,-.025],
+    [.027,.046,.125,0],[.036,.043,.115,-.004],[.040,.035,.080,-.028],
+    [.041,.033,.077,-.029],[.034,.032,.076,-.029],[.012,.030,.072,-.028],
     [.013,0,0,-.036]
   ];
   const pos=[],index=[],sides=32;
   function point(row,a){
     const [y,rx,rz,center]=rows[row], end=Math.cos(a), across=Math.sin(a);
     const toe=Math.max(0,end), heel=Math.max(0,-end);
-    const toeLift=.013*toe**3;
-    return [rx*across*(1+.12*end-.07*Math.cos(2*a))+side*.006*toe**2,
+    const toeLift=.004*toe**3;
+    return [rx*Math.sign(across)*Math.abs(across)**.80*(1+.13*end-.035*Math.cos(2*a))+side*.006*toe**2,
       y+toeLift+(row>=4 && row<=7?.009*heel**2:0),
-      (center+rz*end)*(metric?1:.96)];
+      (center+rz*(end+.30*toe*(1-toe)))*(metric?1:1.01)];
   }
   for(let j=0;j<rows.length;j++)for(let i=0;i<=sides;i++){
     pos.push(...point(j,2*Math.PI*i/sides));
@@ -48,7 +48,7 @@ function rubberUpper(parent,side,metric){
     const t=i/12, a=Math.PI+(t-.5)*1.8, arch=Math.sin(Math.PI*t);
     const [x,y,z]=point(4,a);
     for(const [inset,height] of section){
-      bandVertices.push(x-inset*Math.sin(a),y-.005+.018*arch+height,z-inset*Math.cos(a));
+      bandVertices.push(x-inset*Math.sin(a),y-.004+.021*arch+height,z-inset*Math.cos(a));
     }
     if(i===0)continue;
     for(let j=0;j<4;j++){
@@ -59,10 +59,16 @@ function rubberUpper(parent,side,metric){
   const band=new THREE.BufferGeometry();
   band.setAttribute('position',new THREE.Float32BufferAttribute(bandVertices,3));
   band.setIndex(bandIndices);band.computeVertexNormals();mesh(parent,band,rubber);
-  for(const k of [.23,.43,.65]){
+  // Crosswise ribs follow the crown and wrap down the sides of the toe.
+  for(const fraction of [.64,.74,.84]){
     const points=Array.from({length:13},(_,i)=>{
-      const a=(i/12-.5)*2.75;
-      return new THREE.Vector3(...point(4,a)).lerp(new THREE.Vector3(...point(5,a)),k).add(new THREE.Vector3(0,.001,0)).toArray();
+      const t=(i-6)/6;
+      const a=t*Math.acos(fraction);
+      const ribZ=point(3,0)[2]*(fraction-.085*t*t);
+      const shoulder=point(4,a);
+      const [outer,inner]=ribZ>shoulder[2]?[point(3,a),shoulder]:[shoulder,point(5,a)];
+      const blend=(outer[2]-ribZ)/(outer[2]-inner[2]);
+      return [outer[0]+(inner[0]-outer[0])*blend,outer[1]+(inner[1]-outer[1])*blend+.001,ribZ];
     });
     wire(parent,points,.0017,sole,16,5);
   }
@@ -71,8 +77,8 @@ function rubberUpper(parent,side,metric){
 export function createGomusin(options={}){
   const {stage,part,finish}=setup('gomusin',options);
   const shoes=[-1,1].map(side=>{
-    const shoe=part(side<0?'left':'right',stage,side*.060,0,side*.018);
-    shoe.rotation.y=side*.075;
+    const shoe=part(side<0?'left':'right',stage,side*.049,0,side*.008);
+    shoe.rotation.y=side*.012;
     rubberUpper(shoe,side,options.proportions==='metric');
     return shoe;
   });

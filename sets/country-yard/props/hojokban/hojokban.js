@@ -16,37 +16,40 @@ export function createHojokban(options={}) {
   });
   const wood=paint('#ffffff',{map:grain,roughness:.44,side:THREE.DoubleSide});
   const rim=paint('#693a26',{roughness:.49});
-  if(options.proportions!=='metric')body.scale.y=.94;
+  if(options.proportions!=='metric')body.scale.y=.86;
   const tray=part('tray',body);
-  const top=lathe(tray,[[0,.257],[.214,.257],[.226,.264],[.228,.274],[.225,.280],[.218,.280],[.214,.273],[0,.273]],wood,12);
+  const top=lathe(tray,[[0,.257],[.214,.249],[.226,.254],[.228,.274],[.225,.280],[.218,.280],[.214,.273],[0,.273]],wood,12);
   const {position,uv}=top.geometry.attributes;
   for(let i=0;i<position.count;i++){
     uv.setXY(i,.5+position.getX(i)/.46,.5+position.getZ(i)/.46);
   }
-  lathe(tray,[[.215,.255],[.222,.259],[.223,.262]],rim,12);
+  lathe(tray,[[.215,.248],[.222,.251],[.223,.254]],rim,12);
   for(const sx of [-1,1]){
-    rod(body,[sx*.140,.019,-.123],[sx*.140,.019,.123],.006,wood,8);
+    rod(body,[sx*.149,.020,-.137],[sx*.149,.020,.137],.0075,wood,8);
     for(const sz of [-1,1]){
-      const leg=part('leg'+sx+sz,body,sx*.128,0,sz*.118);
-      const profile=[[0,.018,.014],[.006,.021,.016],[.019,.021,.014],[.034,.011,.002],[.080,.011,-.008],[.117,.014,-.010],[.153,.020,-.001],[.189,.029,.019],[.219,.031,.021],[.239,.026,.014],[.258,.024,.004]];
+      const leg=part('leg'+sx+sz,body,sx*.135,0,sz*.126);
+      const profile=[[0,.018,.014],[.006,.023,.016],[.019,.023,.014],[.034,.016,.003],[.080,.014,-.006],[.117,.016,-.009],[.153,.022,-.001],[.189,.027,.014],[.219,.028,.017],[.239,.026,.014],[.258,.024,.004]];
       shell(leg,profile.map(([h,r,d])=>[h,r,r*.88,sx*d,sz*d]),wood,12);
     }
   }
+  for(const sz of [-1,1]){
+    rod(body,[-.149,.020,sz*.137],[.149,.020,sz*.137],.0075,wood,8);
+  }
   // The pierced-looking skirt is cut from a single board on each side.
   const outline=new THREE.Shape();
-  outline.moveTo(-.132,.256);outline.lineTo(.132,.256);outline.lineTo(.132,.187);
-  outline.bezierCurveTo(.105,.193,.11,.218,.077,.216);
-  outline.bezierCurveTo(.043,.215,.037,.229,0,.224);
-  outline.bezierCurveTo(-.037,.229,-.043,.215,-.077,.216);
-  outline.bezierCurveTo(-.11,.218,-.105,.193,-.132,.187);outline.closePath();
+  outline.moveTo(-.132,.256);outline.lineTo(.132,.256);outline.lineTo(.132,.165);
+  outline.bezierCurveTo(.109,.173,.102,.194,.077,.190);
+  outline.bezierCurveTo(.042,.177,.035,.201,0,.178);
+  outline.bezierCurveTo(-.035,.201,-.042,.177,-.077,.190);
+  outline.bezierCurveTo(-.102,.194,-.109,.173,-.132,.165);outline.closePath();
   const skirt=new THREE.ExtrudeGeometry(outline,{depth:.008,bevelEnabled:false,curveSegments:4});
   for(let i=0;i<4;i++){
-    const a=i*Math.PI/2, panel=mesh(body,skirt,wood,.121*Math.sin(a),0,.121*Math.cos(a));
+    const a=i*Math.PI/2, panel=mesh(body,skirt,wood,.136*Math.sin(a),0,.136*Math.cos(a));
     panel.rotation.y=a;
   }
   return finish(1.6,(_t,u)=>{
     const rock=.055*hop(seg(u,.09,.43))-.023*hop(seg(u,.43,.64))+.009*hop(seg(u,.64,.84));
     body.rotation.z=rock;
-    body.position.y=.160*Math.abs(Math.sin(rock));
+    body.position.y=.167*Math.abs(Math.sin(rock));
   });
 }

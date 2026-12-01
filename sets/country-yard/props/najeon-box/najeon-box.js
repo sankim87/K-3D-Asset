@@ -35,24 +35,24 @@ function plumInlay(){
 export function createNajeonBox(options={}){
   const {stage,part,finish}=setup('najeon-box',options);
   const lacquer=paint('#201c19',{roughness:.26}), velvet=paint('#773f46'), brass=paint('#9e8557',{metalness:.56});
-  const body=part('case',stage), lid=part('lid',body,0,.089,-.082);
-  if(options.proportions!=='metric')body.scale.y=1.06;
-  for(const x of [-.104,.104])for(const z of [-.066,.066]){
-    bevelBox(body,.032,.011,.026,.003,lacquer,x,-.004,z);
+  const body=part('case',stage), lid=part('lid',body,0,.089,-.091);
+  if(options.proportions!=='metric')body.scale.y=1.10;
+  for(const x of [-.100,.100])for(const z of [-.072,.072]){
+    bevelBox(body,.044,.008,.038,.002,lacquer,x,-.001,z);
   }
-  bevelBox(body,.248,.014,.17,.005,lacquer,0,.009,0);
+  bevelBox(body,.248,.014,.188,.005,lacquer,0,.009,0);
   for(const s of [-1,1]){
-    bevelBox(body,.249,.075,.008,.003,lacquer,0,.051,s*.081);
-    bevelBox(body,.008,.075,.154,.003,lacquer,s*.120,.051,0);
-    box(body,.003,.056,.146,velvet,s*.115,.046,0);
-    box(body,.230,.056,.003,velvet,0,.046,s*.076);
+    bevelBox(body,.249,.075,.008,.003,lacquer,0,.051,s*.090);
+    bevelBox(body,.008,.075,.172,.003,lacquer,s*.120,.051,0);
+    box(body,.003,.056,.164,velvet,s*.115,.046,0);
+    box(body,.230,.056,.003,velvet,0,.046,s*.085);
   }
-  box(body,.231,.005,.151,velvet,0,.020,0);
-  bevelBox(lid,.254,.016,.174,.005,lacquer,0,.008,.082);
-  const art=mesh(lid,new THREE.PlaneGeometry(.242,.16),paint('white',{map:plumInlay(),roughness:.29}),0,.0162,.082);
+  box(body,.231,.005,.169,velvet,0,.020,0);
+  bevelBox(lid,.254,.016,.192,.005,lacquer,0,.008,.091);
+  const art=mesh(lid,new THREE.PlaneGeometry(.242,.180),paint('white',{map:plumInlay(),roughness:.29}),0,.0162,.091);
   art.rotation.x=-Math.PI/2;
-  bevelBox(lid,.23,.003,.15,.001,velvet,0,-.001,.082);
-  for(const x of [-.075,.075])bevelBox(body,.032,.022,.004,.001,brass,x,.083,-.086);
+  bevelBox(lid,.23,.003,.168,.001,velvet,0,-.001,.091);
+  for(const x of [-.075,.075])bevelBox(body,.032,.022,.004,.001,brass,x,.083,-.095);
   const plate=new THREE.Shape();
   plate.moveTo(-.025,-.006);
   plate.bezierCurveTo(-.034,.006,-.025,.016,-.014,.012);
@@ -60,9 +60,10 @@ export function createNajeonBox(options={}){
   plate.bezierCurveTo(.031,.016,.035,-.002,.024,-.006);
   plate.bezierCurveTo(.017,-.019,.009,-.010,0,-.014);
   plate.bezierCurveTo(-.012,-.010,-.018,-.019,-.025,-.006);
-  mesh(body,new THREE.ExtrudeGeometry(plate,{depth:.002,curveSegments:4,bevelEnabled:false}),brass,0,.078,.085);
-  for(const x of [-.020,.020])bulb(body,.003,.003,.002,brass,x,.080,.088,6,4);
-  bulb(lid,.012,.014,.006,brass,0,-.010,.169,12,6);
-  wire(lid,[[-.013,.003,.17],[-.010,-.015,.17],[.01,-.015,.17],[.013,.003,.17]],.0017,brass,10,5);
+  const escutcheon=mesh(body,new THREE.ExtrudeGeometry(plate,{depth:.002,curveSegments:4,bevelEnabled:false}),brass,0,.078,.094);
+  escutcheon.scale.set(1.10,1.10,1);
+  for(const x of [-.022,.022])bulb(body,.003,.003,.002,brass,x,.080,.097,6,4);
+  bulb(lid,.014,.018,.008,brass,0,-.011,.189,12,6);
+  wire(lid,[[-.013,.003,.190],[-.010,-.021,.194],[.006,-.025,.194],[.013,-.003,.190]],.0023,brass,10,5);
   return finish(2,(_t,u)=>{lid.rotation.x=-1.20*ease(seg(u,.10,.39))*(1-ease(seg(u,.60,.90)));});
 }

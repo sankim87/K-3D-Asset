@@ -34,8 +34,8 @@ export function createDosirak(options={}){
     }
   });
   const gold=paint('#ffffff',{map:patina,metalness:.67,roughness:.48,side:THREE.DoubleSide});
-  if(options.proportions!=='metric')tray.scale.y=1.08;
-  tin(tray,[[.002,.002,.002,.0006],[.177,.109,.002,.014],[.184,.116,.007,.017],[.188,.120,.038,.017],[.190,.122,.040,.018],[.188,.121,.042,.017],[.184,.116,.039,.016],[.179,.111,.008,.015],[.002,.002,.006,.0006]],gold);
+  if(options.proportions!=='metric')tray.scale.set(1,1.34,1.12);
+  tin(tray,[[.002,.002,.002,.0006],[.177,.109,.002,.020],[.184,.116,.007,.022],[.188,.120,.038,.023],[.190,.122,.040,.024],[.188,.121,.042,.023],[.184,.116,.039,.022],[.179,.111,.008,.020],[.002,.002,.006,.0006]],gold);
   const rice=paint('#eee5cc'),white=paint('#f6edce');
   bulb(tray,.115,.035,.099,rice,-.031,.025,0,20,9);
   for(let i=0;i<90;i++){
@@ -62,8 +62,8 @@ export function createDosirak(options={}){
     const leaf=mesh(tray,ribbon,kimchi,.048+.012*Math.sin(i*3),.024+.002*(i%4),-.035+.008*i);
     leaf.rotation.y=i*.71;
   }
-  const egg=part('egg',tray,-.030,.043,.022);
-  const albumen=bulb(egg,.078,.009,.059,white,0,0,0,20,8);
+  const egg=part('egg',tray,-.012,.043,.020);
+  const albumen=bulb(egg,.090,.009,.065,white,0,0,0,20,8);
   const edge=albumen.geometry.attributes.position;
   for(let i=0;i<edge.count;i++){
     const x=edge.getX(i),z=edge.getZ(i),a=Math.atan2(z,x);
@@ -71,14 +71,14 @@ export function createDosirak(options={}){
     edge.setXYZ(i,r*x,edge.getY(i),r*z);
   }
   albumen.geometry.computeVertexNormals();
-  bulb(egg,.027,.013,.026,'#e8a12d',-.004,.005,.002,16,7);
-  const lid=part('lid',tray,.028,.047,-.054);
-  tin(lid,[[.194,.126,-.004,.019],[.194,.126,.001,.019],[.188,.120,.005,.017],[.161,.093,.005,.014],[.158,.090,.004,.014],[.155,.087,.004,.013],[.152,.084,.007,.013],[.148,.080,.007,.012],[.002,.002,.007,.0006]],gold);
-  lid.rotation.y=-.08;
+  bulb(egg,.036,.013,.034,'#e8a12d',-.004,.005,.002,16,7);
+  const lid=part('lid',tray,.017,.046,-.064);
+  tin(lid,[[.194,.126,-.004,.026],[.194,.126,.001,.026],[.188,.120,.005,.024],[.161,.093,.005,.014],[.158,.090,.004,.014],[.155,.087,.004,.013],[.152,.084,.007,.013],[.148,.080,.007,.012],[.002,.002,.007,.0006]],gold);
+  lid.rotation.y=.015;
   return finish(2,(_t,u)=>{
     const open=ease(seg(u,.08,.43))*(1-ease(seg(u,.62,.90)));
-    lid.position.set(.028+.064*open,.047+.053*open,-.054-.035*open);
-    lid.rotation.z=-.22*open;lid.rotation.y=-.08-.18*open;
+    lid.position.set(.017+.064*open,.046+.053*open,-.064-.035*open);
+    lid.rotation.z=-.22*open;lid.rotation.y=.015-.18*open;
     egg.position.y=.043+.010*hop(seg(u,.43,.61));
   });
 }
