@@ -25,7 +25,7 @@ const all=catalog.map(meta=>{const api=meta.create();scene.add(api.root);const c
 const list=$('list'),rows=new Map();let current=null,idle=true,exploded=false,selection=null,framingAction=false,actionSequence=0;
 for(const e of all){
   const b=document.createElement('button');b.className='row';b.setAttribute('aria-pressed','false');
-  const image=new Image();image.src=prefix+'references/'+e.id+'.png';image.alt='';const name=document.createElement('b');name.textContent=e.name;
+  const image=new Image();image.src=prefix+'references/'+e.ref;image.alt='';const name=document.createElement('b');name.textContent=e.name;
   const count=document.createElement('small');count.textContent=e.api.triangles.toLocaleString()+' △';b.append(image,name,count);
   b.onclick=()=>select(e);list.append(b);rows.set(e,b);
 }
@@ -55,12 +55,12 @@ function select(e){
     item.contact.position.copy(item.api.root.position);item.contact.rotation.copy(item.api.root.rotation);item.contact.visible=item.api.root.visible;
     item.api.idleEnabled=idle;item.api.update(0);rows.get(item).setAttribute('aria-pressed',String(item===e));}
   yard.visible=!e;ground.position.y=e?-.0006:-.135;scene.background=new THREE.Color(e?'#eeeee7':'#e2e2d4');ground.material.color.set(e?'#e3e3d7':'#d4d4c1');
-  $('label').textContent=e?e.name:'열 가지 소품이 놓인 마당';$('gag').textContent=e?'개그!':'모두 개그!';
+  $('label').textContent=e?e.name:'열한 가지 소품이 놓인 마당';$('gag').textContent=e?'개그!':'모두 개그!';
   $('explode').hidden=!e;$('explode').setAttribute('aria-pressed','false');$('explode').textContent='부품 펼치기';
   $('stats').textContent=e?e.api.triangles.toLocaleString()+' / '+e.budget.toLocaleString()+' △':all.reduce((n,x)=>n+x.api.triangles,0).toLocaleString()+' △';
   const details=$('detail');details.replaceChildren();
   if(e){
-    const a=document.createElement('a');a.href=prefix+'references/'+e.id+'.png';a.target='_blank';
+    const a=document.createElement('a');a.href=prefix+'references/'+e.ref;a.target='_blank';
     const im=new Image();im.src=a.href;im.alt=e.name+' 생성 레퍼런스';a.append(im);
     const text=document.createElement('div');const title=document.createElement('h2');title.textContent=e.name;
     const spec=document.createElement('p');spec.className='muted';spec.textContent=e.size;const gag=document.createElement('p');gag.textContent=e.gag;

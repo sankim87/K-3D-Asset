@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {finishMaterial} from '../surfaces.js';
-import {setup,paint,clothPattern,shell,rod,box,bevelBox,group,wire,cyl,ring,bulb,mesh,wear,wave,pulse,ease,TAU} from '../workshop.js';
+import {setup,paint,clothPattern,shell,rod,box,bevelBox,group,wire,cyl,ring,bulb,mesh,wear,wave,seg,easeOutCubic,hop,ease,TAU} from '../workshop.js';
 
 export function createMompe(options={}) {
   const {stage,parts,part,finish}=setup('mompe',options);
@@ -9,9 +9,9 @@ export function createMompe(options={}) {
   const print=clothPattern();
   print.wrapT=print.wrapS=THREE.RepeatWrapping;
   print.repeat.set(1.45,1.45);
-  const fabric=finishMaterial(paint('#ffffff',{map:print,side:THREE.DoubleSide,flatShading:false}),'textile',{normalScale:0.35});
+  const fabric=finishMaterial(paint('#ffffff',{map:print,side:THREE.DoubleSide,flatShading:false}),'textile',{normalScale:0.35,fade:.20});
   const bandMat=finishMaterial(paint('#b83e64',{side:THREE.DoubleSide,flatShading:false}),'textile',{normalScale:0.42});
-  const timber=finishMaterial('#9a7751','timber',{normalScale:0.65});
+  const timber=finishMaterial('#9a7751','timber',{normalScale:0.65,flatShading:true,age:.55,fade:.16});
   const pegWood=finishMaterial('#c49f72','timber',{normalScale:0.40});
   const ropeMat=finishMaterial('#b39a6d','canvas',{normalScale:0.55});
   const rockMat=finishMaterial('#9f937d','stone',{flatShading:true,normalScale:0.65});
@@ -20,7 +20,18 @@ export function createMompe(options={}) {
   // Two weathered timber posts with wrapped hemp rope coils, base stones, and grass tufts.
   for(const [suffix,x] of [['L',-.64],['R',.64]]) {
     const post=part('post'+suffix,stage,x);
-    const shaft=cyl(post,.072,.088,1.60,timber,0,.80,0,16);
+    const shaft=cyl(post,.072,.088,1.60,timber,0,.80,0,9);
+    const bark=shaft.geometry.attributes.position;
+    for(let i=0;i<bark.count;i++){
+      const x=bark.getX(i),z=bark.getZ(i);
+      const irregular=1+.08*Math.sin(4*Math.atan2(z,x)+bark.getY(i)*3);
+      bark.setXYZ(i,x*irregular,bark.getY(i),z*irregular);
+    }
+    shaft.geometry.computeVertexNormals();
+    for(let j=0;j<5;j++){
+      const a=j*2.4;
+      bulb(post,.045,.064,.034,'#6f7a3c',.078*Math.sin(a),.07+j*.073,.078*Math.cos(a),7,4);
+    }
     shaft.rotation.z=x*.045;
     wear(shaft,.14);
 
@@ -55,16 +66,24 @@ export function createMompe(options={}) {
 
   // Sagging twisted clothesline with tiny stray fibers
   const line=part('line',stage,0,1.51);
-  wire(line,[[-.67,0,0],[-.33,-.132,0],[0,-.172,0],[.33,-.132,0],[.67,0,0]],.011,ropeMat,32,10);
+  const sag=x=>-.133*(1-(x/.67)**2);
+  for(const phase of [0,Math.PI]){
+    const points=Array.from({length:101},(_,i)=>{
+      const x=-.67+1.34*i/100, twist=x*8*TAU+phase;
+      return [x,sag(x)+.005*Math.cos(twist),.005*Math.sin(twist)];
+    });
+    wire(line,points,.006,ropeMat,120,5);
+  }
   for(const fx of [-.42,.40]){
-    const fy=-.172*(1-(fx/.67)**2);
+    const fy=sag(fx);
     rod(line,[fx,fy,0],[fx-.014,fy-.028,.006],.0024,ropeMat,4,.0006);
     rod(line,[fx,fy,0],[fx+.016,fy-.024,-.005],.0024,ropeMat,4,.0006);
   }
 
   // Pants root and gathered elastic waistband
-  const clothes=part('pants',stage,reference?.295:.220,1.365);
-  const waist=group(clothes,'waist',-.220);
+  const gripX=reference?.240:.202, gripY=sag(gripX);
+  const clothes=part('pants',line,gripX,gripY);
+  const waist=group(clothes,'waist',-gripX/(reference?1.34:1),-.002);
   clothes.scale.set(reference?1.34:1,reference?1.36:1,1);
   parts.pants.waist=waist;
 
@@ -77,14 +96,17 @@ export function createMompe(options={}) {
   ],bandMat,40);
   // Inner cotton waistband lining ring visible when wind lifts the pants
   const liningMat=finishMaterial(paint('#e3a7b9',{side:THREE.DoubleSide}),'textile',{normalScale:0.25});
-  shell(waist,[[-.048,.230,.076],[-.002,.236,.078]],liningMat,32);
+  const innerBand=shell(waist,[[-.048,.230,.076],[-.002,.236,.078]],liningMat,32);
   const bp=bandMesh.geometry.attributes.position;
   for(let i=0;i<bp.count;i++){
     const a=Math.atan2(bp.getX(i)/.248,bp.getZ(i)/.090);
     const f=1+.042*Math.cos(a*24)+.012*Math.sin(a*9);
-    bp.setXYZ(i,bp.getX(i)*f,bp.getY(i)+.004*Math.sin(a*12),bp.getZ(i)*f);
+    bp.setXYZ(i,bp.getX(i)*f,bp.getY(i)+.004*Math.sin(a*12),bp.getZ(i)*f*(1-ease((bp.getY(i)+.052)/.056)*.94));
   }
   bandMesh.geometry.computeVertexNormals();
+  const lining=innerBand.geometry.attributes.position;
+  for(let i=0;i<lining.count;i++)lining.setZ(i,lining.getZ(i)*(1-.94*ease((lining.getY(i)+.052)/.056)));
+  innerBand.geometry.computeVertexNormals();
 
   // Smooth, voluminous A-line/balloon legs matching reference silhouette
   const chains=[],skins=[],length=.89,segments=6,sides=28;
@@ -95,15 +117,18 @@ export function createMompe(options={}) {
       const split=ease((t-.14)/.42);
       const gather=ease((t-.78)/.22);
       const bell=Math.sin(Math.PI*Math.pow(t,.92));
-      const rad=.118 + .014*bell - .044*gather;
-      const half=.114 + .042*split + .014*Math.sin(t*2.4);
+      const rad=.100 + .065*bell - .032*gather;
+      const half=.118 + .050*split + .014*Math.sin(t*2.4);
       const sin=Math.sin(a), cos=Math.cos(a);
       const drape=Math.cos(7*a+2.0*t+sign*.6);
       const pleat=(.018*(1-ease(t/.30)) + .018*gather + .010)*drape + .006*Math.cos(4*a-5*t);
-      const innerOver=sign>0 ? .248*(sin+.86)/1.86 - .015 : .248*(sin-.86)/1.86 + .015;
-      const atLeg=sign*half + sin*(rad+pleat);
+      const innerOver=sign*.125+sin*.124;
+      // Add the fullness on the outer seam. The inner seam needs clearance
+      // as the six joints flex, and the cuff retains its measured diameter.
+      const fullness=sign*sin<0?.72:1+.40*bell*split;
+      const atLeg=sign*half+sin*(rad+pleat)*fullness;
       const x=innerOver*(1-split) + atLeg*split;
-      const z=cos*(.088 + .026*bell + pleat*(.5+.5*split))*(1-.36*gather);
+      const z=cos*(.085 + .055*bell + pleat*(.5+.5*split))*(1-.36*gather);
       const hem=(.008*Math.sin(6*a+t*7+sign)*Math.sin(Math.PI*t));
       return [x,-.044-length*t+hem,z];
     }
@@ -133,20 +158,20 @@ export function createMompe(options={}) {
       panel.frustumCulled=false;
       if(i===segments-1){
         const cuff=shell(g,[
-          [0,.064,.052],
-          [-.016,.069,.056],
-          [-.034,.065,.052]
-        ],bandMat,24);
-        cuff.position.set(sign*.018,-length/segments+.018,0);
+          [0,.070,.054],
+          [-.025,.073,.056],
+          [-.050,.070,.054]
+        ],bandMat,48);
+        cuff.position.set(sign*(.030+.014*Math.sin(2.4)),-length/segments+.018,0);
         const cp=cuff.geometry.attributes.position;
         for(let n=0;n<cp.count;n++){
           const ca=Math.atan2(cp.getX(n),cp.getZ(n));
-          const cf=1+.055*Math.cos(ca*18);
+          const cf=1+.055*Math.cos(ca*22);
           cp.setXYZ(n,cp.getX(n)*cf,cp.getY(n),cp.getZ(n)*cf);
         }
         cuff.geometry.computeVertexNormals();
         // Inner ankle cuff cotton lining & stitched seam lip sealed seamlessly to leg end
-        const innerCuff=cyl(g,.060,.056,.030,liningMat,sign*.018,-length/segments+.002,0,20);
+        const innerCuff=cyl(g,.060,.056,.030,liningMat,sign*(.030+.014*Math.sin(2.4)),-length/segments+.002,0,20);
         innerCuff.scale.z=.78;
       }
       chain.push(g);
@@ -158,12 +183,15 @@ export function createMompe(options={}) {
   }
 
   // Wooden clothespins with beveled jaws, gripping notches, and coiled steel wire spring
-  for(const [k,x] of [['L',-.235],['R',.235]]){
-    const peg=part('pin'+k,stage,x*(reference?1.02:.86),1.395,.012);
+  const leftJaws=[];
+  for(const [k,x] of [['L',-gripX],['R',gripX]]){
+    const peg=part('pin'+k,line,x,gripY,0);
     for(const z of [-.009,.009]){
-      const jaw=bevelBox(peg,.030,.122,.016,.003,pegWood,0,.025,z,2);
+      const hinge=group(peg,'jaw',0,.026,0);
+      if(k==='L')leftJaws.push(hinge);
+      const jaw=bevelBox(hinge,.030,.122,.016,.003,pegWood,0,-.001,z,2);
       jaw.rotation.x=z*7.5;
-      box(peg,.026,.016,.004,'#8f6e49',0,-.016,z*.45);
+      box(hinge,.026,.016,.004,'#8f6e49',0,-.042,z*.45);
     }
     const spring=cyl(peg,.012,.012,.036,'#7a7368',0,.026,.002,14);
     spring.rotation.z=Math.PI/2;
@@ -173,14 +201,20 @@ export function createMompe(options={}) {
     }
   }
 
-  return finish(2.5,(t,u)=>{
-    const gust=pulse(u,.09,.79), release=pulse(u,.26,.85);
-    line.scale.y=1+.03*wave(t,.58)+.14*gust;
-    clothes.rotation.z=-.65*release+.014*wave(t,.55);
-    waist.scale.set(1+.18*gust,1-.05*gust,1+.38*gust);
+  function gustAt(u){
+    return easeOutCubic(seg(u,.12,.32))*(1-ease(seg(u,.40,.64)));
+  }
+  const bends=[.35,.30,.28,.25,.22,.20];
+  return finish(2.5,(t,u,active)=>{
+    const gust=gustAt(u)-.07*hop(seg(u,0,.12)), release=easeOutCubic(seg(u,.24,.34))*(1-ease(seg(u,.60,.83)));
+    const breeze=active?0:Math.min(1,t*3);
+    line.rotation.x=.12*gust+.020*breeze*wave(t,.58);
+    clothes.rotation.z=.49*release;
     chains.forEach((chain,k)=>chain.forEach((g,i)=>{
-      g.rotation.x=(i?.020:.048)*wave(t-i*.12+k*.7,.57)+(i?.14:1.48)*gust+.22*gust*wave(u*2.5-i*.09,4);
-      g.rotation.z=(k?1:-1)*.022*wave(t-i*.1,.6);
+      const local=u-.06*i;
+      const gust=gustAt(local)-.07*hop(seg(local,0,.12));
+      g.rotation.x=bends[i]*gust+(.05+.04*i)*gust*wave(u*2.5-i*.09,3)
+        +.018*breeze*wave(t-i*.12+k*.7,.57);
     }));
     const seam=new THREE.Vector3();
     skins.forEach((panels,k)=>{for(let j=0;j<panels.length-1;j++){
@@ -191,7 +225,12 @@ export function createMompe(options={}) {
         dest.setXYZ(3*(sides+1)+v,seam.x,seam.y,seam.z);
       }
       dest.needsUpdate=true;panels[j].geometry.computeVertexNormals();
+      panels[j].geometry.computeBoundingSphere();
     }});
-    parts.pinL.position.y+=.39*release;parts.pinL.position.x-=.16*release;parts.pinL.rotation.z=2*Math.PI*ease((u-.25)/.56);
+    parts.pinL.position.y=gripY+.06*release;
+    parts.pinL.rotation.z=.60*release;
+    const snap=.10*hop(seg(u,.83,.862));
+    parts.pinL.scale.set(1+snap/2,1-snap,1+snap/2);
+    leftJaws.forEach((jaw,i)=>jaw.rotation.x=(i?1:-1)*.35*release);
   });
 }

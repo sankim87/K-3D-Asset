@@ -1,6 +1,6 @@
 # Set 01 · 시골 마당 (Country Yard)
 
-시골 마당 배경과 생활 소품 **10종**을 순수 Three.js 절차적 지오메트리 및 PBR 재질로 구현한 세트입니다.
+시골 마당 배경과 생활 소품 **11종**을 순수 Three.js 절차적 지오메트리 및 PBR 재질로 구현한 세트입니다.
 
 - **라이브 마당 쇼케이스**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/
 - **레퍼런스 전후 비교표**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/compare.html
@@ -9,20 +9,20 @@
 
 ## 세트 요약 지표
 
-- **소품 수**: 10종 (총 `105,032 △`)
+- **소품 수**: 11종 (총 `107,978 △`)
 - **평균 윤곽 겹침률 (IoU)**: `77.0%` (레퍼런스 이미지 기준)
-- **물리 정합성**: 전 10종 정지·개그 프레임 지면 침하 없음 (`minY >= 0m`), 콘솔 에러 `0건`
+- **물리 정합성**: 기존 10종 정지·개그 프레임 지면 침하 없음 (`minY >= 0m`), 콘솔 에러 `0건`
 - **질감 및 셰이딩**: `surfaces.js`의 512px 절차적 PBR 맵(Albedo, Relief/Bump, Sobel Normal, Roughness, Metalness) 및 `MeshPhysicalMaterial` Clearcoat 적용
 
 ## 파일 구성
 
 - [index.html](index.html) / [gallery.js](gallery.js) / [gallery.css](gallery.css) — 마당 전체 및 개별 소품 인터랙티브 3D 뷰어 (`개그!`, `부품 펼치기`, `대기 동작`, 부품 클릭 라벨)
 - [compare.html](compare.html) — 생성 레퍼런스, 수정 전, 고도화 후 3단 비교표 및 개별 JS 다운로드 내장 리포트
-- [catalog.js](catalog.js) — 10종 메타데이터, 삼각형 예산, 마당 배치 좌표
+- [catalog.js](catalog.js) — 11종 메타데이터, 삼각형 예산, 마당 배치 좌표 (쌀통은 API 어댑터로 감싸서 등록)
 - [studio.js](studio.js) — ACES Filmic 조명 환경, 접지 그림자(`makeContactShadow`), 소품별 카메라 각도
 - [props/workshop.js](props/workshop.js) — 공통 3D 빌더(`bevelBox`, `lathe`, `shell`, `wire`, `rod`, `bulb`, `clothPattern`, `setup`)
 - [props/surfaces.js](props/surfaces.js) — 재질별 512px PBR 생성기(`finishMaterial`, `seasonedLeaf`)
-- `references/` — 레퍼런스 원화 10종 및 김치 단면 레퍼런스(`kimchi-inside.png`)
+- `references/` — 레퍼런스 원화 11종(쌀통은 JPG) 및 김치 단면 레퍼런스(`kimchi-inside.png`)
 - `renders/` — 각 소품별 `-model.webp`, `-side.webp`, `-back.webp`, `-action.webp`, `-before.webp` 및 `comparison-sheet.jpg`
 
 ## 소품 목록 (개별 사용 바로가기)
@@ -39,6 +39,7 @@
 | `crt-tv` | 브라운관 TV | 너비 0.70 m · 안테나 포함 약 1.04 m | 4,056 / 18,000 | [README](props/crt-tv/README.md) | [crt-tv.js](props/crt-tv/crt-tv.js) | [crt-tv.png](references/crt-tv.png) |
 | `rice-cooker` | 꽃무늬 보온밥솥 | 지름 약 0.32 m · 손잡이 포함 0.37 m | 6,304 / 16,000 | [README](props/rice-cooker/README.md) | [rice-cooker.js](props/rice-cooker/rice-cooker.js) | [rice-cooker.png](references/rice-cooker.png) |
 | `stand-fan` | 스탠드 선풍기 | 높이 약 1.2 m · 망 지름 0.62 m | 14,020 / 20,000 | [README](props/stand-fan/README.md) | [stand-fan.js](props/stand-fan/stand-fan.js) | [stand-fan.png](references/stand-fan.png) |
+| `rice-dispenser` | 계량 쌀통 | 가로 0.40 m · 높이 0.62 m | 2,946 / 3,000 | [README](props/rice-dispenser/README.md) | [rice-dispenser.js](props/rice-dispenser/rice-dispenser.js) | [rice-dispenser.jpg](references/rice-dispenser.jpg) |
 
 ## 공통 런타임 API
 

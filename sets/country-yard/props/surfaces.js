@@ -98,7 +98,7 @@ function fields(kind) {
       const bloom=limit((v-.66)*4.2)*limit((drip*.48+fine*.26+rand*.26-.52)*6.5);
       mask=bloom*.55+limit((rand+.34*fine-1.26)*6)*.24;
       [r,g,b]=[186,168,142];
-      rough=limit(.10+.16*medium+.55*mask);
+      rough=limit(.38+.22*medium+.35*mask);
       h=.48+rings*.03+drip*.06+mask*.14;
     }else if(kind==='rubber'){
       const drag=Math.pow(.5+.5*Math.sin(TAU*(v*48+cloud*1.4)),12)*limit((fine-.45)*3);
@@ -192,7 +192,7 @@ function asTexture(canvas,source,colour=false){
   return tex;
 }
 
-export function finishMaterial(base,kind,{metalness,depth,flatShading,clearcoat,clearcoatRoughness,normalScale}={}){
+export function finishMaterial(base,kind,{metalness,depth,flatShading,clearcoat,clearcoatRoughness,normalScale,age=0,fade=0}={}){
   const baseMat=typeof base==='string'?new THREE.MeshStandardMaterial({color:base,flatShading:flatShading??false}):base;
   let material=baseMat;
   if(flatShading!==undefined) material.flatShading=flatShading;
@@ -228,6 +228,30 @@ export function finishMaterial(base,kind,{metalness,depth,flatShading,clearcoat,
   }
   c.putImageData(rgb,0,0);c.drawImage(maps.pigment,0,0);
 
+  if(age>0 || fade>0){
+    const pixels=c.getImageData(0,0,N,N), data=pixels.data;
+    const strength=limit(age), fading=limit(fade);
+    const metal=['iron','zinc','enamel'].includes(kind);
+    const wood=kind==='veneer'||kind==='timber';
+    const substrate=wood?[200,167,122]:metal&&kind!=='enamel'?[122,111,98]:[239,230,207];
+    const chipped=metal||wood||kind==='bakelite';
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const i=(y*N+x)*4, u=x/N, v=1-y/N;
+      const stain=field(u,v,18,12,67);
+      const chip=chipped?limit((stain-1+.25*strength)*28):0;
+      const grime=.35*strength*limit(1-v/.20)*(.48+.52*stain);
+      const rust=metal?.30*strength*limit((field(u,v,56,3,92)-.60)*3):0;
+      const grey=.299*data[i]+.587*data[i+1]+.114*data[i+2];
+      const dye=fading?1+.06*(2*stain-1):1;
+      for(let k=0;k<3;k++){
+        let value=(data[i+k]*(1-fading)+grey*fading)*dye;
+        value=value*(1-chip)+substrate[k]*chip;
+        value*=1-grime*(1-[107,90,67][k]/255);
+        data[i+k]=value*(1-rust)+[138,75,42][k]*rust;
+      }
+    }
+    c.putImageData(pixels,0,0);
+  }
   material.color.set(0xffffff);
   material.map=asTexture(art,source,true);
   material.bumpMap=asTexture(maps.relief,source);
@@ -253,19 +277,18 @@ export function seasonedLeaf(seed) {
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
     const t=y/(N-1),h=x/(N-1)*2-1,u=x/N,v=y/N;
     const coarse=field(u,v,6,8,seed+22),detail=field(u,v,32,38,seed),grit=hash(x,y,seed);
-    const rib=limit(1-Math.abs(h+.08*Math.sin(t*11+seed))/(.68-.52*t));
-    const vein=Math.pow(.5+.5*Math.cos(TAU*(Math.abs(h)*2.3-t*7+.34*coarse)),8);
-    const tip=smooth(limit((t-.52)*2.7))*(1-rib*.65);
-    const stemZone=1-smooth(limit((t-.46)*2.4));
-    let amount=limit((.12+.52*t+.24*Math.abs(h)+.68*(coarse-.44)+.36*(detail-.45)-(.26+.34*stemZone)*rib)*1.55);
-    amount=smooth(amount);
-    const dots=limit((grit+.42*detail-1.08)*4.5);
-    const leafColour=[228-126*tip+14*rib,182-64*tip+24*rib,108-64*tip+40*rib];
-    const paste=[144+44*coarse+14*grit,18+22*detail,7+10*detail];
-    const creases=.5+.5*Math.sin(TAU*(h*4.4+.44*Math.sin(t*6+seed)+.28*coarse));
-    const foldShade=1-.24*Math.pow(creases,5)*(.24+.76*t);
-    const oliveEdge=limit((t-.62)*3.5)*limit((Math.abs(h)-.18)*1.9)*limit((coarse-.26)*2.8);
-    amount*=1-.80*oliveEdge;
+    const rib=Math.abs(h+.035*Math.sin(t*9+seed));
+    const tip=smooth(limit((t-.67)/.07));
+    const vein=Math.pow(.5+.5*Math.cos(TAU*(rib*3.1-t*6+.34*coarse)),8);
+    const flank=limit((rib-.35+.24*smooth(limit((t-.52)/.16)))*16);
+    const creases=.5+.5*Math.sin(TAU*(h*3.2+t*1.4+.42*coarse));
+    let amount=flank*limit((coarse*.38+detail*.24+creases*.20+.26)*2.4-.54);
+    amount*=1-tip*(.78+.2*detail);
+    const dots=amount*limit((grit+.42*detail-1.08)*4.5);
+    const green=limit((t-.7)/.3);
+    const leafColour=[239+(125+44*green-239)*tip,230+(154+30*green-230)*tip,204+(60+30*green-204)*tip];
+    const paste=[158+30*coarse,42+18*detail,23+10*detail];
+    const foldShade=1-.15*creases**5*(.24+.76*t);
     const i=4*(y*N+x);
     for(let k=0;k<3;k++){
       const base=leafColour[k]*(.88+.15*detail+.11*vein);
@@ -276,7 +299,7 @@ export function seasonedLeaf(seed) {
   c.putImageData(img,0,0);
   const source=asTexture(el,null,true);
   const mat=finishMaterial(new THREE.MeshStandardMaterial({map:source,side:THREE.DoubleSide,flatShading:false}),'cabbage',{
-    clearcoat:0.58, clearcoatRoughness:0.20, normalScale:0.78
+    clearcoat:0.35, clearcoatRoughness:0.38, normalScale:0.78
   });
   source.dispose();
   return mat;

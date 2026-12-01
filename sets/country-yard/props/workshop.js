@@ -4,6 +4,12 @@ export const TAU = Math.PI * 2;
 export const clamp = x => Math.max(0, Math.min(1, x));
 export const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 export const pulse = (t, start, end) => Math.sin(Math.PI * clamp((t-start)/(end-start)));
+export const seg = (u, start, end) => clamp((u-start)/(end-start));
+export const easeInCubic = x => x ** 3;
+export const easeOutCubic = x => 1 - (1-x) ** 3;
+export const easeOutBack = (x, s=1.70158) => 1 + (s+1)*(x-1)**3 + s*(x-1)**2;
+export const spring = (x, hz=3, damp=5) => Math.exp(-damp*x)*Math.cos(TAU*hz*x);
+export const hop = x => 4*x*(1-x);
 export const wave = (t, hz) => Math.sin(TAU * hz * t);
 export const v = a => new THREE.Vector3(...a);
 export const paint = (color, props={}) => new THREE.MeshStandardMaterial({color, roughness:.76, flatShading:false, ...props});
@@ -121,34 +127,46 @@ export function wear(object, amount=.07) {
   g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));object.material.vertexColors=true;
 }
 
+const groundSamplers = new WeakMap();
+
+// Sample the active clip without advancing the caller's clock or resolving its promise.
+export function checkGround(api, steps=90) {
+  const sample=groundSamplers.get(api);
+  if (!sample || !Number.isInteger(steps) || steps<1) throw new RangeError('Expected a live prop and positive integer steps');
+  return sample(steps);
+}
+
 export function setup(name, options={}) {
   const root=new THREE.Group();root.name=name;
   const stage=group(root,'motion');const parts={};
   function part(n,p=stage,x=0,y=0,z=0){return parts[n]=group(p,n,x,y,z);}
   function finish(seconds,animate) {
     const poses=[],geo=new Set(),mats=new Set(),textures=new Set(); let triangles=0;
-    stage.traverse(o=>{
-      if(o.isGroup)poses.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]);
+    root.traverse(o=>{
+      if(o!==root && o.isGroup)poses.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]);
       if(!o.isMesh)return;
       geo.add(o.geometry);triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;
       for(const m of [].concat(o.material)){mats.add(m);for(const value of Object.values(m))if(value?.isTexture)textures.add(value);}
     });
     let idle=0,elapsed=null,resolve=null,disposed=false,groundShift=0;
+    function pose(t,u,active){
+      for(const [o,p,q,s] of poses){o.position.copy(p);o.quaternion.copy(q);o.scale.copy(s);}
+      animate(t,u,active);
+      stage.position.y+=groundShift;
+    }
     const api={root,parts,triangles,idleEnabled:options.idle!==false,
       update(dt){
         if(disposed||!Number.isFinite(dt)||dt<0)return;
-        if(api.idleEnabled)idle+=dt;
+        if(api.idleEnabled && elapsed===null)idle+=dt;
         if(elapsed!==null){elapsed+=dt;if(elapsed>=seconds){elapsed=null;resolve?.();resolve=null;}}
-        for(const [o,p,q,s] of poses){o.position.copy(p);o.quaternion.copy(q);o.scale.copy(s);}
-        animate(api.idleEnabled?idle:0,elapsed===null?0:elapsed/seconds,elapsed!==null);
-        stage.position.y+=groundShift;
+        pose(api.idleEnabled && elapsed===null?idle:0,elapsed===null?0:elapsed/seconds,elapsed!==null);
       },
       playGag(){
         if(disposed)return Promise.resolve();
-        resolve?.();elapsed=0;
+        resolve?.();elapsed=0;idle=0;
         const task=new Promise(done=>{resolve=done;});api.update(0);return task;
       },
-      dispose(){disposed=true;resolve?.();resolve=null;root.removeFromParent();for(const x of [...geo,...mats,...textures])x.dispose();}
+      dispose(){groundSamplers.delete(api);disposed=true;resolve?.();resolve=null;root.removeFromParent();for(const x of [...geo,...mats,...textures])x.dispose();}
     };
     root.userData.sculptRuntime={parts:Object.keys(parts),front:'+Z',metersPerUnit:1};
     api.update(0);root.updateMatrixWorld(true);
@@ -159,6 +177,25 @@ export function setup(name, options={}) {
       for(let i=0;i<positions.count;i++)lowest=Math.min(lowest,vertex.fromBufferAttribute(positions,i).applyMatrix4(o.matrixWorld).y);
     });
     groundShift=Number.isFinite(lowest)?-lowest:0;
+    groundSamplers.set(api,steps=>{
+      const bounds=new THREE.Box3();
+      let minY=Infinity;
+      try{
+        for(let i=0;i<=steps;i++){
+          pose(0,i/steps,true);
+          root.updateWorldMatrix(true,true);
+          bounds.makeEmpty();
+          root.traverseVisible(o=>{
+            if(!o.isMesh)return;
+            const positions=o.geometry.attributes.position;
+            for(let j=0;j<positions.count;j++)bounds.expandByPoint(vertex.fromBufferAttribute(positions,j).applyMatrix4(o.matrixWorld));
+          });
+          minY=Math.min(minY,bounds.min.y);
+          if(bounds.min.y < -.002)console.warn(name,'below ground at',i/steps,bounds.min.y);
+        }
+      }finally{api.update(0);root.updateWorldMatrix(true,true);}
+      return minY;
+    });
     console.info(name,triangles,'triangles');api.update(0);return api;
   }
   return {root,stage,parts,part,finish};

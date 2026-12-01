@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {finishMaterial} from '../surfaces.js';
-import {setup,paint,box,cyl,bulb,lathe,ring,wire,rod,texture,wear,pulse,wave,TAU,mesh} from '../workshop.js';
+import {setup,paint,box,cyl,bulb,lathe,ring,wire,rod,texture,wear,seg,easeInCubic,easeOutCubic,hop,wave,TAU,mesh} from '../workshop.js';
 
 export function createJangdok(options={}) {
   const {stage,part,finish}=setup('jangdok',options);
   const reference=options.proportions!=='metric';
   const platform=part('platform');
-  if(reference)platform.scale.set(.95,1.25,1.02);
+  platform.scale.set(1.15,reference?1.25:1,1.15);
 
   const stones=['#847560','#92836c','#786b56','#9b8c74'].map(c=>finishMaterial(c,'stone',{flatShading:true,normalScale:0.95}));
   const mossMat=finishMaterial('#737e41','concrete',{normalScale:0.85});
@@ -27,13 +27,13 @@ export function createJangdok(options={}) {
       const pts=8, shape=new THREE.Shape();
       for(let n=0;n<pts;n++){
         const a=n*TAU/pts, rJitter=1+.11*Math.sin(n*3.1+idx*2.7+row*4.1)+.06*Math.cos(n*5.3+idx);
-        const vx=(sw/2)*rJitter*Math.cos(a), vz=(sd/2)*rJitter*Math.sin(a);
+        const vx=(sw*.56)*rJitter*Math.cos(a), vz=(sd*.68)*rJitter*Math.sin(a);
         if(n===0)shape.moveTo(vx,vz);else shape.lineTo(vx,vz);
       }
       shape.closePath();
       const geom=new THREE.ExtrudeGeometry(shape,{depth:sh,bevelEnabled:true,bevelThickness:.009,bevelSize:.007,bevelSegments:1,curveSegments:1});
       geom.rotateX(-Math.PI/2);
-      const stone=mesh(platform,geom,stones[(idx+row*2)%4],px,.014+row*.064,pz);
+      const stone=mesh(platform,geom,stones[(idx+row*2)%4],px*1.10,.014+row*.064,pz*1.60);
       stone.rotation.y=rot;
       const p=stone.geometry.attributes.position, uv=stone.geometry.attributes.uv, norm=stone.geometry.attributes.normal;
       for(let n=0;n<p.count;n++){
@@ -61,40 +61,57 @@ export function createJangdok(options={}) {
   }
 
   // Three traditional glossy brown glazed earthenware jars (onggi)
-  const lids=[], heights=reference?[.84,.62,.44]:[.75,.55,.40];
-  const locations=reference?[[-.252,-.054],[.256,-.088],[.044,.208]]:[[-.295,-.048],[.308,-.089],[.059,.177]];
-  const radii=[.265,.215,.163], keys=['L','M','S'];
+  const lids=[], heights=reference?[.62,.50,.34]:[.75,.55,.40];
+  const locations=reference?[[-.345,-.13],[.298,-.165],[.028,.275]]:[[-.30,-.125],[.285,-.15],[.020,.23]];
+  const radii=reference?[.31,.25,.18]:[.265,.215,.163], keys=['L','M','S'];
   const cordMat=finishMaterial('#9c8056','canvas',{normalScale:0.55});
-  let cloth;
+  let cloth, hemPosition, hemRest;
 
   for(let i=0;i<3;i++){
     const h=heights[i], r=radii[i], [x,z]=locations[i], jar=part('jar'+keys[i],stage,x,reference?.168:.116,z);
-    const glaze=finishMaterial(paint(['#4c2818','#563120','#4f2a1b'][i],{side:THREE.DoubleSide}),'glaze',{clearcoat:.92,clearcoatRoughness:.11,normalScale:0.18});
-    const lidMat=finishMaterial(paint(['#643d29','#6d4631','#663f2b'][i],{side:THREE.DoubleSide}),'glaze',{clearcoat:.58,clearcoatRoughness:.24,normalScale:0.22});
+    const glaze=finishMaterial(paint(['#4c2818','#563120','#4f2a1b'][i],{side:THREE.DoubleSide}),'glaze',{age:.38,fade:.16,flatShading:true,clearcoat:.55,clearcoatRoughness:.48,normalScale:0.18});
+    const lidMat=finishMaterial(paint(['#643d29','#6d4631','#663f2b'][i],{side:THREE.DoubleSide}),'glaze',{flatShading:true,clearcoat:.47,clearcoatRoughness:.38,normalScale:0.22});
 
+    const salt=glaze.map.image.getContext('2d'), n=glaze.map.image.width;
+    for(let j=0;j<14;j++){
+      const x=n*(j+.25*Math.sin(3*j))/14;
+      const top=n*.28, length=n*(.08+.10*(.5+.5*Math.cos(j*7)));
+      const drip=salt.createLinearGradient(0,top,0,top+length);
+      drip.addColorStop(0,'rgba(216,207,192,.25)');drip.addColorStop(1,'rgba(216,207,192,0)');
+      salt.fillStyle=drip;salt.fillRect(x,top,2+j%4,length);
+    }
     const profile=[
-      [.02,0],[.63,.008],[.71,.06],[.86,.22],[.96,.38],[1.0,.52],
+      [.02,0],[.55,.008],[.71,.06],[.86,.22],[.96,.38],[1.0,.60],
       [.98,.64],[.90,.76],[.77,.85],[.71,.88],[.74,.90],[.72,.92],[.61,.92],[.61,.86],[.64,.78]
     ];
-    wear(lathe(jar,profile.map(([a,b])=>[a*r,b*h]),glaze,40),.08);
+    wear(lathe(jar,profile.map(([a,b])=>[a*r,b*h]),glaze,18),.08);
 
     // Subtle potter's wheel raised bands around the belly and shoulder
     for(const frac of [.49,.53,.73]){
-      const rr=(frac>.7?.915:1.0)*r;
-      lathe(jar,[[rr,frac*h-.004],[rr+.0022,frac*h],[rr,frac*h+.005]],glaze,40);
+      const j=profile.findIndex(([,v])=>v>=frac);
+      const [r0,y0]=profile[j-1],[r1,y1]=profile[j];
+      const rr=(r0+(r1-r0)*(frac-y0)/(y1-y0))*r;
+      lathe(jar,[[rr,frac*h-.004],[rr+.0022,frac*h],[rr,frac*h+.005]],glaze,18);
     }
 
     // Smoothly sculpted lid with angled rim, tapered knob, and underside ceramic flange
     const lid=part('lid'+keys[i],jar,0,.902*h);lids.push(lid);
-    lathe(lid,[
+    const lidShell=lathe(lid,[
       [.001,-.016*h],[.56*r,-.016*h],[.58*r,-.003*h],[.77*r,0],[.85*r,.014*h],[.80*r,.046*h],[.60*r,.082*h],[.22*r,.090*h],[.001,.090*h]
-    ],lidMat,40);
+    ],lidMat,18);
+    const lip=lidShell.geometry.attributes.position;
+    for(let j=0;j<lip.count;j++){
+      const x=lip.getX(j),y=lip.getY(j),z=lip.getZ(j);
+      const notch=[1,8,14].includes(j%19) && Math.hypot(x,z)>.76*r;
+      if(notch)lip.setXYZ(j,x*.96,y-.009,z*.96);
+    }
+    lidShell.geometry.computeVertexNormals();
     cyl(lid,.17*r,.13*r,.056*h,lidMat,0,.108*h,0,24);
 
-    // Interior fermented contents revealed when lids lift & spin during playGag()
+    // Interior fermented contents revealed when lids lift during playGag()
     if(i===0){
       // Soy sauce (간장) mirror surface + floating charcoal piece & 2 dried red chilies
-      const soyMat=new THREE.MeshPhysicalMaterial({color:'#1c0d07',roughness:.08,clearcoat:.96,clearcoatRoughness:.05,ior:1.45});
+      const soyMat=new THREE.MeshPhysicalMaterial({color:'#1c0d07',roughness:.08,clearcoat:.55,clearcoatRoughness:.05,ior:1.45});
       cyl(jar,.64*r,.64*r,.022*h,soyMat,0,.76*h,0,32);
       const charMat=finishMaterial('#242220','stone',{flatShading:true,normalScale:0.7});
       const charcoal=cyl(jar,.028,.032,.11,charMat,-.03,.775*h,.02,7);
@@ -111,7 +128,7 @@ export function createJangdok(options={}) {
           c.lineWidth=14;c.beginPath();c.arc(s/2,s/2,16+k*24,0,TAU);c.stroke();
         }
       },256);
-      const gochuMat=new THREE.MeshPhysicalMaterial({map:gochuTex,roughness:.18,clearcoat:.85,clearcoatRoughness:.12});
+      const gochuMat=new THREE.MeshPhysicalMaterial({map:gochuTex,roughness:.18,clearcoat:.55,clearcoatRoughness:.12});
       cyl(jar,.64*r,.64*r,.022*h,gochuMat,0,.76*h,0,32);
     } else {
       // Coarse savory brown doenjang (된장) soybean paste surface
@@ -131,14 +148,19 @@ export function createJangdok(options={}) {
       // Soft pleated cotton cloth cover (광목천) cinched at the neck under the hemp rope
       cloth=part('cloth',jar,0,h*.894);
       const pos=[], idx=[], uv=[], segs=48, rings=7;
+      const wall=profile.slice(0,12);
       for(let level=0;level<rings;level++){
         const lv=level/(rings-1);
         for(let k=0;k<segs;k++){
           const a=k*TAU/segs;
           const pleat=.023*Math.cos(a*10)+.011*Math.sin(a*16);
           const flair=Math.max(0,(lv-.18)/.82);
-          const rr=r*(.755 + .30*flair + flair*flair*(.048*Math.cos(a*4)+pleat));
           const drop=lv===0?.008:lv<=1/6?-.010:-.014-.14*Math.pow(flair,1.15)-.062*flair*(.5+.5*Math.cos(a*4))-.016*flair*Math.sin(a*10);
+          const yFraction=.894+drop/h;
+          const j=wall.findIndex(([,y])=>y>=yFraction);
+          const [r0,y0]=wall[j-1], [r1,y1]=wall[j];
+          const wallRadius=r*(r0+(r1-r0)*(yFraction-y0)/(y1-y0));
+          const rr=Math.max(wallRadius+.010,r*(.755+.30*flair+flair**2*(.048*Math.cos(a*4)+pleat)));
           pos.push(rr*Math.sin(a), drop, rr*Math.cos(a));
           uv.push(k/segs, lv);
           if(level){
@@ -150,6 +172,8 @@ export function createJangdok(options={}) {
       const g=new THREE.BufferGeometry();
       g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
       g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+      hemPosition=g.attributes.position;
+      hemRest=hemPosition.array.slice();
       g.setIndex(idx);
       g.computeVertexNormals();
       mesh(cloth,g,finishMaterial(paint('#f2ece0',{side:THREE.DoubleSide,flatShading:false}),'canvas',{normalScale:0.35}));
@@ -166,14 +190,24 @@ export function createJangdok(options={}) {
     }
   }
 
-  return finish(2,(t,u)=>{
+  const lidY=lids.map(lid=>lid.position.y);
+  return finish(2,(t,u,active)=>{
     lids.forEach((lid,i)=>{
-      const onset=[.27,.16,.06][i],end=[.71,.81,.91][i],p=pulse(u,onset,end);
-      lid.position.y+=p*[.39,.27,.17][i]+.0018*Math.pow(Math.max(0,wave(t*.62+i,1)),16);
-      lid.rotation.y=(u>onset&&u<end)?TAU*((u-onset)/(end-onset)):0;
-      const bounce=pulse(u,end,Math.min(1,end+.085));
-      lid.scale.set(1+.076*bounce,1-.14*bounce,1+.076*bounce);
+      const start=[.27,.16,.06][i], land=[.64,.71,.78][i];
+      const rise=easeOutCubic(seg(u,start,start+.13))*(1-easeInCubic(seg(u,start+.13,land)));
+      const first=hop(seg(u,land,land+.078)), second=hop(seg(u,land+.078,land+.132));
+      lid.position.y=lidY[i]+[.18,.13,.09][i]*rise+.012*first+.004*second;
+      lid.rotation.x=.20*rise*wave(u+i*.21,2.4)+.035*first;
+      lid.rotation.z=.13*rise*wave(u+i*.31,3.2)-.02*second-.015*hop(seg(u,start-.045,start));
+      const squash=.04*hop(seg(u,land,land+.04));
+      lid.scale.set(1+squash/2,1-squash,1+squash/2);
     });
-    const puff=pulse(u,.26,.74);cloth.rotation.z=.009*wave(t,.7);cloth.scale.set(1+.035*puff,1-.08*puff,1+.035*puff);
+    const uv=cloth.children[0].geometry.attributes.uv;
+    for(let i=0;i<hemPosition.count;i++){
+      const weight=Math.max(0,2*uv.getY(i)-1);
+      const sway=active?0:.006*weight*wave(t,.2)*Math.cos(uv.getX(i)*TAU);
+      hemPosition.setX(i,hemRest[3*i]+sway);
+    }
+    hemPosition.needsUpdate=true;
   });
 }

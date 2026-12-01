@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import {finishMaterial} from '../surfaces.js';
-import {setup,paint,group,box,bevelBox,cyl,rod,lathe,wire,ring,texture,wear,pulse,wave} from '../workshop.js';
+import {setup,paint,group,box,bevelBox,cyl,rod,lathe,wire,ring,texture,wear,seg,easeOutCubic,ease} from '../workshop.js';
 
 export function createVillageSpeaker(options={}) {
   const {stage,part,finish}=setup('village-speaker',options);
   const pole=part('pole');
-  const concrete=finishMaterial('#a09682','concrete',{normalScale:0.55});
+  const concrete=finishMaterial('#a09682','concrete',{flatShading:true,age:.45,fade:.16,normalScale:.55});
   const timber=finishMaterial('#87643e','timber',{normalScale:0.62});
-  const zinc=finishMaterial('#a9a499','zinc',{metalness:.56,normalScale:0.25});
+  const zinc=finishMaterial('#a9a499','zinc',{flatShading:true,age:.5,fade:.16,metalness:.56,normalScale:0.25});
   const rust=finishMaterial('#8c5d3d','iron',{metalness:.35,normalScale:0.50});
-  const porcelain=new THREE.MeshPhysicalMaterial({color:'#efe9d8',roughness:.22,clearcoat:.75,clearcoatRoughness:.15});
+  const porcelain=new THREE.MeshPhysicalMaterial({color:'#efe9d8',roughness:.22,clearcoat:.55,clearcoatRoughness:.15});
   const reference=options.proportions!=='metric';
 
   // Smooth concrete pole with chamfered top, lifting loop, rusty iron bands, and seamless hazard band
@@ -18,7 +18,7 @@ export function createVillageSpeaker(options={}) {
   const poleRAt=y=>poleRBot+(poleRTop-poleRBot)*(y/poleH);
   wear(lathe(pole,[
     [.001,0],[poleRBot,0],[poleRAt(2.02),2.02],[poleRTop*.95,2.065],[poleRTop*.78,poleH],[.001,poleH]
-  ],concrete,24),.12);
+  ],concrete,18),.12);
 
   // Top U-shaped iron lifting hook anchored directly in the pole top
   wire(pole,[[.045,poleH-.02,-.01],[.055,poleH+.11,-.01],[0,poleH+.14,-.01],[-.055,poleH+.11,-.01],[-.045,poleH-.02,-.01]],.012,rust,16,8);
@@ -33,7 +33,7 @@ export function createVillageSpeaker(options={}) {
     }
   },512);
   stripes.wrapS=THREE.RepeatWrapping;stripes.wrapT=THREE.ClampToEdgeWrapping;
-  cyl(pole,poleRAt(.73)+.005,poleRAt(.31)+.005,.42,finishMaterial(paint('#ffffff',{map:stripes}),'concrete',{normalScale:0.65}),0,.52,0,28);
+  cyl(pole,poleRAt(.73)+.005,poleRAt(.31)+.005,.42,finishMaterial(paint('#ffffff',{map:stripes}),'concrete',{flatShading:true,age:.45,normalScale:.65}),0,.52,0,18);
 
   // Rusty iron pole bands with hex bolts
   for(const y of [.92,1.58,1.90]){
@@ -65,9 +65,11 @@ export function createVillageSpeaker(options={}) {
     c.strokeStyle='#7b5234';c.lineWidth=16;c.strokeRect(8,8,s-16,s-16);
     c.fillStyle='#2e2820';c.textAlign='center';c.textBaseline='middle';
     c.save();c.scale(1,1.88);
-    c.font='bold 104px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    c.font='bold 104px "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "NanumGothic", sans-serif';
     c.fillText('마을방송',s/2,s/3.7,s*.86);
     c.restore();
+    c.fillStyle='#efe8d6';
+    for(let i=0;i<8;i++)c.fillRect(18+(i*67)%(s-40),i%2?10:s-17,4+i%5,3+i%3);
   },512);
   box(sign,.415,.21,.004,finishMaterial(paint('#ffffff',{map:label}),'enamel',{normalScale:0.45}),0,0,.012);
   for(const sx of [-.185,.185])for(const sy of [-.085,.085])cyl(sign,.010,.010,.008,rust,sx,sy,.015,6).rotation.x=Math.PI/2;
@@ -87,20 +89,23 @@ export function createVillageSpeaker(options={}) {
     const body=lathe(bell,[
       [.034,-.105],[.064,-.082],[.060,.025],[.076,.098],[.120,.168],
       [.160,.216],[.166,.232],[.154,.234],[.108,.165],[.062,.092],[.034,.050]
-    ],zinc,28);
+    ],zinc,8);
     body.material.side=THREE.DoubleSide;body.rotation.x=Math.PI/2;
-    const driver=cyl(bell,.034,.048,.138,zinc,0,0,.115,16);driver.rotation.x=Math.PI/2;
+    const driver=cyl(bell,.062,.065,.166,zinc,0,0,-.105,16);driver.rotation.x=Math.PI/2;
+    ring(bell,.160,.006,zinc,0,0,.232,8,6);
     cyl(bell,.026,.042,.075,zinc,0,0,.12,14).rotation.x=Math.PI/2;
     ring(bell,.046,.007,paint('#2c2924',{roughness:.85}),0,0,.045,20,8);
     cyl(bell,.030,.030,.025,paint('#3b3730',{roughness:.7}),0,0,.025,16).rotation.x=Math.PI/2;
-    cyl(bell,.014,.017,.026,rust,0,0,-.098,10).rotation.x=Math.PI/2;
+
 
     // Exact world-in-cross coordinate of the rear cable gland tip so cable plugs right into it
     const bScale=reference?1.68:1.20;
-    const localZ=-.110*bScale;
+    const localZ=-.20*bScale;
+    cyl(horn,.016,.019,.046*bScale,rust,0,.138,localZ+.012*bScale,10).rotation.x=Math.PI/2;
+    bell.scale.set(reference?1.95:1.48,reference?1.84:1.48,bScale);
     glandPoints.push([s, hx + localZ*Math.sin(ry), hy + .138, localZ*Math.cos(ry)]);
 
-    for(let i=0;i<3;i++){
+    for(let i=0;i<4;i++){
       const g=group(bell,'soundRing'+i);
       const m=paint('#d9c27f',{transparent:true,opacity:0,depthWrite:false});
       ring(g,.159,.005,m,0,0,0,24,6);rings.push([g,m,i]);
@@ -149,19 +154,21 @@ export function createVillageSpeaker(options={}) {
     clamp.rotation.y=theta;
   }
 
-  return finish(2,(t,u)=>{
-    const blast=pulse(u,.07,.86);
-    pole.rotation.z=.054*blast*wave(u,4);
-    pole.position.y=Math.abs(Math.sin(pole.rotation.z))*poleRBot;
-    cross.rotation.z=.045*blast*wave(u,3);
-    cables.rotation.z=.006*wave(t,.6);
-    horns.forEach((b,i)=>{
-      const k=.004*wave(t+i,8)+.40*blast*Math.abs(wave(u,3));
-      b.scale.set((reference?1.95:1.48)*(1+k),(reference?1.84:1.48)*(1+k),(reference?1.68:1.20)*(1-.28*k));
-    });
+  const beats=[.10,.22,.34,.50];
+  return finish(2,(_t,u)=>{
+    const kick=beats.reduce((sum,start)=>sum+easeOutCubic(seg(u,start,start+.018))*(1-ease(seg(u,start+.018,start+.11))),0);
+    cross.rotation.z=.005*kick;
+    for(const bell of horns){
+      bell.position.z=-.012*kick+.001*ease(seg(u,.04,.08))*(1-ease(seg(u,.08,.10)));
+      bell.scale.x=(reference?1.95:1.48)*(1+.08*kick);
+      bell.scale.y=(reference?1.84:1.48)*(1+.08*kick);
+    }
     rings.forEach(([g,m,i])=>{
-      const q=(u-.12-i*.17)/.45;g.visible=q>0&&q<1;
-      if(g.visible){g.position.z=.22+q*.50;g.scale.setScalar(1+q*1.55);m.opacity=.66*(1-q);}
+      const q=seg(u,beats[i],beats[i]+.39);
+      g.visible=q>0 && q<1;m.opacity=g.visible?.66*(1-q):0;
+      if(!g.visible)return;
+      g.position.z=.236+q*.50;
+      g.scale.setScalar(1+q*1.55);
     });
   });
 }

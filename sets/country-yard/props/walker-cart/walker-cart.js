@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {finishMaterial} from '../surfaces.js';
-import {setup,group,paint,box,bevelBox,bulb,cyl,lathe,rod,ring,wire,texture,wave,pulse,ease,TAU} from '../workshop.js';
+import {setup,group,paint,box,bevelBox,bulb,cyl,lathe,rod,ring,wire,texture,wave,ease,seg,hop,spring,easeInCubic,easeOutCubic,TAU} from '../workshop.js';
 
 export function createWalkerCart(options={}) {
   const {stage,parts,part,finish}=setup('walker-cart',options);
   const body=part('body',stage,0,.155);
-  const frame=finishMaterial('#a9a8a0','zinc',{metalness:.46,normalScale:0.30});
-  const clampMat=finishMaterial('#8f8e86','iron',{metalness:.50,normalScale:0.35});
+  const frame=finishMaterial('#a9a8a0','zinc',{age:.6,fade:.16,metalness:.46,normalScale:0.30});
+  const clampMat=finishMaterial('#8f8e86','iron',{age:.6,metalness:.50,normalScale:0.35});
   const rubber=finishMaterial('#433f3a','rubber',{normalScale:0.40});
   const leather=finishMaterial('#855e42','rubber',{normalScale:0.35});
   const brass=finishMaterial('#ad905e','zinc',{metalness:.65,normalScale:0.25});
@@ -30,13 +30,13 @@ export function createWalkerCart(options={}) {
     const sc=s/256;
     for(const [x,y,r,ang] of [[60,82,34,.18],[180,162,36,1.05],[220,44,24,.75],[46,214,28,1.45]]){
       c.save();c.translate(x*sc,y*sc);c.rotate(ang);
-      const R=r*sc;
+      const R=1.2*r*sc;
       c.strokeStyle='#7a8656';c.lineWidth=3.2*sc;
       c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(R*.65,R*.65,R*1.15,R*1.05);c.stroke();
       c.fillStyle='#7c8856';
-      c.beginPath();c.ellipse(R*.92,R*.74,10*sc,24*sc,-.75,0,TAU);c.fill();
-      c.beginPath();c.ellipse(R*.45,R*1.04,9*sc,20*sc,.35,0,TAU);c.fill();
-      c.fillStyle='#cfc1a0';
+      c.beginPath();c.ellipse(R*.92,R*.74,13*sc,31*sc,-.75,0,TAU);c.fill();
+      c.beginPath();c.ellipse(R*.45,R*1.04,12*sc,26*sc,.35,0,TAU);c.fill();
+      c.fillStyle='#b9ab8a';
       for(let i=0;i<5;i++){
         c.rotate(TAU/5);
         c.beginPath();c.ellipse(0,-R*.50,R*.42,R*.48,0,0,TAU);c.fill();
@@ -45,7 +45,7 @@ export function createWalkerCart(options={}) {
       c.restore();
     }
   },512);
-  const cloth=finishMaterial(paint('#ffffff',{map:print}),'canvas',{normalScale:0.42});
+  const cloth=finishMaterial(paint('#ffffff',{map:print}),'canvas',{normalScale:0.42,fade:.2});
   const lining=finishMaterial('#2b334f','canvas',{normalScale:0.35});
 
   // Main fabric basket walls (wider/lower-slung matching reference), dark navy interior lining & floorboard
@@ -123,9 +123,10 @@ export function createWalkerCart(options={}) {
   }
 
   // Wheels: chunky front swivel caster forks + larger rear spoked wheels
+  const tread=finishMaterial('#6a655c','rubber',{age:.32});
   const wheels=[];
   for(const [label,x,z,front] of [['FL',-.244,.224,true],['FR',.244,.224,true],['BL',-.248,-.214,false],['BR',.248,-.214,false]]){
-    const R=front?.072:.090;
+    const R=front?.080:.105;
     const swivel=part('wheel'+label,stage,x,R,z);
     const axle=group(swivel,'spin');swivel.spin=axle;
     if(front){
@@ -135,7 +136,8 @@ export function createWalkerCart(options={}) {
     }else{
       for(const side of [-1,1])rod(swivel,[side*.027,0,0],[side*.023,.082,0],.0095,frame,8);
     }
-    const tyre=cyl(axle,R,R,front?.044:.050,rubber,0,0,0,28);tyre.rotation.z=Math.PI/2;
+    const tyre=cyl(axle,R,R,front?.044:.050,tread,0,0,0,28);
+    tyre.material=[tread,rubber,rubber];tyre.rotation.z=Math.PI/2;
     const rim=cyl(axle,R*.56,R*.56,front?.048:.054,'#635f56',0,0,0,20);rim.rotation.z=Math.PI/2;
     cyl(axle,.019,.019,front?.056:.062,brass,0,0,0,14).rotation.z=Math.PI/2;
     const spokes=front?4:5;
@@ -143,56 +145,54 @@ export function createWalkerCart(options={}) {
       const a=i*TAU/spokes;
       for(const s of [-1,1])rod(axle,[s*.025,0,0],[s*.025,R*.56*Math.cos(a),R*.56*Math.sin(a)],.0058,'#7f796d',6);
     }
-    wheels.push(swivel);
+    wheels.push({swivel,R});
   }
 
   // Smooth woven tan-linen bojagi (cloth bundle) with soft olive stripes, tight knot & wide flat ears
   const bundle=part('bundle',lid,0,.030,.215);
   const bojagiTex=texture((c,s)=>{
-    c.fillStyle='#ceb993';c.fillRect(0,0,s,s);
-    // Distinct soft-edged woven olive stripes sweeping across + delicate linen weave cross-lines
-    for(let i=0;i<6;i++){
-      const cx=(i+.5)*s/6, g=c.createLinearGradient(cx-s/14,0,cx+s/14,0);
-      g.addColorStop(0,'rgba(82,94,52,0)');
-      g.addColorStop(.5,'rgba(82,94,52,.72)');
-      g.addColorStop(1,'rgba(82,94,52,0)');
-      c.fillStyle=g;c.fillRect(cx-s/14,0,s/7,s);
+    c.fillStyle='#b08f63';c.fillRect(0,0,s,s);
+    c.fillStyle='#6f6a3a';
+    for(let i=0;i<s;i+=s/7){
+      c.fillRect(i,0,3,s);c.fillRect(0,i,s,3);
+      c.fillRect(i+7,0,1,s);c.fillRect(0,i+7,s,1);
     }
     c.fillStyle='rgba(155,134,98,.18)';
     for(let y=0;y<s;y+=4)c.fillRect(0,y,s,1.3);
   },512);
   bojagiTex.center.set(.5,.5);bojagiTex.rotation=.36;
-  const wrap=finishMaterial(paint('#ffffff',{map:bojagiTex}),'canvas',{normalScale:0.35});
+  const wrap=finishMaterial(paint('#ffffff',{map:bojagiTex}),'canvas',{normalScale:.35,flatShading:true,fade:.16});
 
-  const bag=bulb(bundle,.365,.156,.278,wrap,0,.068,0,32,16);
+  const bundleWidth=options.proportions==='metric'?.345:.365;
+  const bag=bulb(bundle,bundleWidth,.190,.278,wrap,0,.084,0,14,9);
   const vertices=bag.geometry.attributes.position;
   for(let k=0;k<vertices.count;k++){
     const x=vertices.getX(k),y=vertices.getY(k),z=vertices.getZ(k),angle=Math.atan2(z,x);
     const fold=.10*Math.cos(7*angle+y*2.8)+.045*Math.sin(11*angle);
-    const f=1+fold*(.42+.58*y);
+    const f=1+fold*(.42+.58*y)+.075*Math.sin(x*17+y*11+z*5);
     vertices.setXYZ(k,x*f,y*(1-.08*Math.max(0,y)),z*f);
   }
   bag.geometry.computeVertexNormals();
 
-  const knot=bulb(bundle,.076,.052,.068,wrap,0,.145,.004,16,10);knot.rotation.y=.22;
+  const knot=bulb(bundle,.076,.052,.068,wrap,0,.165,.004,16,10);knot.rotation.y=.22;
   for(const s of [-1,1]){
-    const ear=bulb(bundle,.158,.024,.092,wrap,s*.072,.146,-.010,18,10);
+    const ear=bulb(bundle,.090,.024,.070,wrap,s*.051,.170,-.010,18,10);
     ear.rotation.z=s*.16;ear.rotation.y=-s*.34;ear.rotation.x=-.08;
     wire(bundle,[[s*.018,.142,.016],[s*.062,.122,.052],[s*.104,.088,.076]],.008,wrap,10,6);
   }
 
   // Complete whole green scallions (통대파): white root bulb + slender rootlets + white stalk + forked green leaves.
   // At rest, root bulb & white stalk stay tucked inside the bojagi folds while green tips emerge on the right.
-  // During playGag(), the whole scallions spring out cleanly with intact white stalks and dangling roots.
+  // Each root stays inside the knot during the braking recoil.
   const onions=parts.onions=[];
   const bulbMat=paint('#f3efd8',{roughness:.58}), stalkMat=paint('#e8e7c5',{roughness:.55});
   const sheathMat=paint('#8fb053',{roughness:.50}), leafMat=paint('#486830',{roughness:.48});
   const rootMat=paint('#d8ceb0',{roughness:.75});
 
   for(let i=0;i<3;i++){
-    const g=group(bundle,'onion'+i,.018,.078,.026-i*.024);
+    const g=group(bundle,'onion'+i,.009,.159,.012-i*.012);
     // Swollen white root bulb tucked inside bag at rest
-    const base=[-0.045, -0.022, 0];
+    const base=[0,0,0];
     const bulbObj=bulb(g,.030,.024,.024,bulbMat,base[0],base[1],base[2],12,8);
     bulbObj.rotation.z=.45;
     // 7 slender dangling rootlets at bottom of white bulb
@@ -219,16 +219,35 @@ export function createWalkerCart(options={}) {
     onions.push(g);
   }
 
-  return finish(2,(t,u)=>{
-    const dash=ease((u-.09)/.32)*(1-ease((u-.56)/.42)), bumps=Math.abs(wave(u,4))*pulse(u,.09,.94);
-    stage.position.z=dash-.035*pulse(u,0,.1);body.position.y+=.048*bumps;
-    body.rotation.z=.008*wave(t,.7)+.045*bumps;lid.rotation.x=-.36*bumps;
-    bundle.position.y+=.042*bumps;
-    groceries.position.y=.018*bumps;groceries.rotation.z=.04*bumps;
-    wheels.forEach((w,i)=>{if(i<2)w.rotation.y=.037*wave(t+i*.12,1.3)+.18*bumps;w.spin.rotation.x=dash/.071;});
-    onions.forEach((g,i)=>{
-      const jump=pulse(u,.23+i*.036,.69+i*.032);
-      g.position.y+=.24*jump;g.position.x+=.055*jump;g.rotation.z=.026*wave(t+i*.2,.8)+.48*jump;
+  // A near-linear return with short eased ends keeps its peak below half
+  // the forward peak while preserving the one-metre run and two-second clip.
+  function rollHome(x){
+    const ramp=.10;
+    if(x<ramp)return x*x/(2*ramp*(1-ramp));
+    if(x>1-ramp)return 1-(1-x)**2/(2*ramp*(1-ramp));
+    return (x-ramp/2)/(1-ramp);
+  }
+  return finish(2,(_t,u)=>{
+    const dash=-.03*ease(seg(u,0,.10))+1.03*easeInCubic(seg(u,.10,.40))-rollHome(seg(u,.70,.95));
+    const stop=easeOutCubic(seg(u,.40,.43))*(1-ease(seg(u,.45,.57)));
+    const rattle=hop(seg(u,.22,.31))+.55*hop(seg(u,.31,.40));
+    const lean=.025*rattle, pivotX=-.248;
+    stage.rotation.order='ZXY';
+    stage.rotation.z=lean;stage.rotation.x=.08*stop;
+    const pitch=stage.rotation.x, pivotZ=.224;
+    const lift=pivotZ*Math.sin(pitch);
+    stage.position.set(pivotX*(1-Math.cos(lean))-lift*Math.sin(lean),
+      -pivotX*Math.sin(lean)+lift*Math.cos(lean)+.008*rattle,
+      dash+pivotZ*(1-Math.cos(pitch)));
+    const rebound=seg(u,.43,.69);
+    wheels.forEach(({swivel,R},i)=>{
+      swivel.spin.rotation.x=dash/R;
+      if(i<2)swivel.rotation.y=(i?1:-1)*.25*easeOutCubic(seg(u,.40,.43))*spring(rebound,3,4)*(1-ease(rebound));
     });
+    const open=easeOutCubic(seg(u,.40,.44))*(1-ease(seg(u,.44,.51)));
+    lid.rotation.x=-.45*open-.12*hop(seg(u,.51,.57))-.04*hop(seg(u,.57,.62));
+    groceries.rotation.z=.035*rattle;
+    const whip=easeOutCubic(seg(u,.40,.43))*spring(rebound,2.5,4)*(1-ease(rebound));
+    onions.forEach(g=>{g.rotation.y=-.90*whip;});
   });
 }

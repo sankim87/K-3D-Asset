@@ -22,7 +22,7 @@ export function lightStudio(scene,renderer) {
 export const referenceAngles={
   mompe:[-3,7], 'walker-cart':[24,18], kimchi:[-58,21], tiller:[40,17],
   'village-speaker':[-10,8], jangdok:[18,18], darai:[17,32],
-  'crt-tv':[15,13], 'rice-cooker':[-8,16], 'stand-fan':[40,16],
+  'crt-tv':[15,13], 'rice-cooker':[-8,16], 'stand-fan':[40,16], 'rice-dispenser':[24,16],
 };
 export function cameraDirection(id){
   const [a,b]=referenceAngles[id].map(THREE.MathUtils.degToRad);

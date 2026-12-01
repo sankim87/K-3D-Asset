@@ -18,12 +18,12 @@ K-3D-Asset/
 ├── index.html                        # GitHub Pages 루트 포털 (세트·에셋 탐색 및 Import 복사)
 ├── .github/workflows/pages.yml       # main 푸시 시 GitHub Pages 자동 배포 워크플로
 └── sets/
-    └── country-yard/                 # [Set 01] 시골 마당 세트 (10종)
+    └── country-yard/                 # [Set 01] 시골 마당 세트 (11종)
         ├── index.html                # 마당 전체 & 소품별 인터랙티브 3D 쇼케이스
         ├── compare.html              # 레퍼런스·수정 전후 비교 리포트
-        ├── catalog.js                # 10종 카탈로그·배치 좌표·예산 정의
+        ├── catalog.js                # 11종 카탈로그·배치 좌표·예산 정의
         ├── studio.js                 # 스튜디오 조명·접지 그림자·카메라 프리셋
-        ├── references/               # 생성 레퍼런스 원화 PNG (10종 + kimchi-inside.png)
+        ├── references/               # 생성 레퍼런스 원화 (PNG 10종 + 쌀통 JPG + kimchi-inside.png)
         ├── renders/                  # 360°(-model/-side/-back)·개그(-action) 렌더 및 비교 시트
         ├── vendor/                   # 오프라인(file://) 및 독립 실행용 Three.js / 번들
         └── props/
@@ -37,7 +37,7 @@ K-3D-Asset/
 
 ---
 
-## Set 01 · 시골 마당 (Country Yard · 10종)
+## Set 01 · 시골 마당 (Country Yard · 11종)
 
 | 레퍼런스 | 3D 모델 | 소품명 (`id`) | 특징 및 상호작용 (`playGag`) | 삼각형 | 문서 · 미리보기 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
@@ -51,6 +51,7 @@ K-3D-Asset/
 | <img src="sets/country-yard/references/crt-tv.png" width="84"> | <img src="sets/country-yard/renders/crt-tv-model.webp" width="84"> | **브라운관 TV**<br>`crt-tv` | 새틴 월넛 캐비닛, 고광택 청록 CRT, 3단 안테나, 내부 CRT·편향코일·PCB. 덜컹거리며 컬러바 전환. | 4,056 △ | [개별 문서](sets/country-yard/props/crt-tv/README.md) · [모듈](sets/country-yard/props/crt-tv/crt-tv.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/crt-tv/crt-tv.preview.html) |
 | <img src="sets/country-yard/references/rice-cooker.png" width="84"> | <img src="sets/country-yard/renders/rice-cooker-model.webp" width="84"> | **꽃무늬 보온밥솥**<br>`rice-cooker` | 주황 꽃무늬 띠, 볼록 돔 뚜껑, 나무 그립 손잡이, 눈금 내솥과 흰쌀밥. 압력 김 분출 및 뚜껑 개방. | 6,304 △ | [개별 문서](sets/country-yard/props/rice-cooker/README.md) · [모듈](sets/country-yard/props/rice-cooker/rice-cooker.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/rice-cooker/rice-cooker.preview.html) |
 | <img src="sets/country-yard/references/stand-fan.png" width="84"> | <img src="sets/country-yard/renders/stand-fan-model.webp" width="84"> | **스탠드 선풍기**<br>`stand-fan` | 민트 돔 받침과 4건반 버튼, 넥 소켓–U자 요크 동축 기둥, 반투명 3엽 날개. 터보 버튼·받침 2단 점프. | 14,020 △ | [개별 문서](sets/country-yard/props/stand-fan/README.md) · [모듈](sets/country-yard/props/stand-fan/stand-fan.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/stand-fan/stand-fan.preview.html) |
+| <img src="sets/country-yard/references/rice-dispenser.jpg" width="84"> | <img src="sets/country-yard/renders/rice-dispenser-model.webp" width="84"> | **계량 쌀통**<br>`rice-dispenser` | 모서리를 깎은 크림색 2단 몸통, 금속 띠·리벳, 하늘색 레버·꽃무늬 띠, 쌀 창 수위, 계량 다이얼, 200알 쌀알 물리. 레버를 누르면 쌀이 쏟아지고 뚜껑이 퐁 열림. | 2,946 △ | [개별 문서](sets/country-yard/props/rice-dispenser/README.md) · [모듈](sets/country-yard/props/rice-dispenser/rice-dispenser.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/rice-dispenser/rice-dispenser.preview.html) |
 
 더 자세한 세트 기술 사양과 비교 시트는 [시골 마당 세트 문서](sets/country-yard/README.md)를 참고하세요.
 
