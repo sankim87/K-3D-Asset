@@ -1,0 +1,60 @@
+# Set 01 · 시골 마당 (Country Yard)
+
+시골 마당 배경과 생활 소품 **10종**을 순수 Three.js 절차적 지오메트리 및 PBR 재질로 구현한 세트입니다.
+
+- **라이브 마당 쇼케이스**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/
+- **레퍼런스 전후 비교표**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/compare.html
+
+![시골 마당 비교 시트](renders/comparison-sheet.jpg)
+
+## 세트 요약 지표
+
+- **소품 수**: 10종 (총 `105,032 △`)
+- **평균 윤곽 겹침률 (IoU)**: `77.0%` (레퍼런스 이미지 기준)
+- **물리 정합성**: 전 10종 정지·개그 프레임 지면 침하 없음 (`minY >= 0m`), 콘솔 에러 `0건`
+- **질감 및 셰이딩**: `surfaces.js`의 512px 절차적 PBR 맵(Albedo, Relief/Bump, Sobel Normal, Roughness, Metalness) 및 `MeshPhysicalMaterial` Clearcoat 적용
+
+## 파일 구성
+
+- [index.html](index.html) / [gallery.js](gallery.js) / [gallery.css](gallery.css) — 마당 전체 및 개별 소품 인터랙티브 3D 뷰어 (`개그!`, `부품 펼치기`, `대기 동작`, 부품 클릭 라벨)
+- [compare.html](compare.html) — 생성 레퍼런스, 수정 전, 고도화 후 3단 비교표 및 개별 JS 다운로드 내장 리포트
+- [catalog.js](catalog.js) — 10종 메타데이터, 삼각형 예산, 마당 배치 좌표
+- [studio.js](studio.js) — ACES Filmic 조명 환경, 접지 그림자(`makeContactShadow`), 소품별 카메라 각도
+- [props/workshop.js](props/workshop.js) — 공통 3D 빌더(`bevelBox`, `lathe`, `shell`, `wire`, `rod`, `bulb`, `clothPattern`, `setup`)
+- [props/surfaces.js](props/surfaces.js) — 재질별 512px PBR 생성기(`finishMaterial`, `seasonedLeaf`)
+- `references/` — 레퍼런스 원화 10종 및 김치 단면 레퍼런스(`kimchi-inside.png`)
+- `renders/` — 각 소품별 `-model.webp`, `-side.webp`, `-back.webp`, `-action.webp`, `-before.webp` 및 `comparison-sheet.jpg`
+
+## 소품 목록 (개별 사용 바로가기)
+
+| ID | 이름 | 규격 | 삼각형 / 예산 | 개별 문서 | JS 모듈 | 레퍼런스 |
+| :--- | :--- | :--- | :---: | :--- | :--- | :--- |
+| `mompe` | 꽃무늬 몸빼 | 기둥 1.6 m · 바지 약 1.3 m | 9,632 / 14,000 | [README](props/mompe/README.md) | [mompe.js](props/mompe/mompe.js) | [mompe.png](references/mompe.png) |
+| `walker-cart` | 할머니 유모차 | 너비 0.55 m · 높이 0.85 m | 13,220 / 18,000 | [README](props/walker-cart/README.md) | [walker-cart.js](props/walker-cart/walker-cart.js) | [walker-cart.png](references/walker-cart.png) |
+| `kimchi` | 포기김치 | 길이 약 0.35 m | 20,784 / 28,000 | [README](props/kimchi/README.md) | [kimchi.js](props/kimchi/kimchi.js) | [kimchi.png](references/kimchi.png) · [kimchi-inside.png](references/kimchi-inside.png) |
+| `tiller` | 경운기 | 참조형 길이 약 2.3 m | 13,952 / 24,000 | [README](props/tiller/README.md) | [tiller.js](props/tiller/tiller.js) | [tiller.png](references/tiller.png) |
+| `village-speaker` | 마을 방송 확성기 | 전봇대 2.2 m · 가로대 1.55 m | 7,100 / 16,000 | [README](props/village-speaker/README.md) | [village-speaker.js](props/village-speaker/village-speaker.js) | [village-speaker.png](references/village-speaker.png) |
+| `jangdok` | 장독대 | 참조형 큰 독 약 0.84 m | 11,340 / 20,000 | [README](props/jangdok/README.md) | [jangdok.js](props/jangdok/jangdok.js) | [jangdok.png](references/jangdok.png) |
+| `darai` | 빨간 고무 다라이 | 지름 0.80 m · 깊이 0.30 m | 4,624 / 12,000 | [README](props/darai/README.md) | [darai.js](props/darai/darai.js) | [darai.png](references/darai.png) |
+| `crt-tv` | 브라운관 TV | 너비 0.70 m · 안테나 포함 약 1.04 m | 4,056 / 18,000 | [README](props/crt-tv/README.md) | [crt-tv.js](props/crt-tv/crt-tv.js) | [crt-tv.png](references/crt-tv.png) |
+| `rice-cooker` | 꽃무늬 보온밥솥 | 지름 약 0.32 m · 손잡이 포함 0.37 m | 6,304 / 16,000 | [README](props/rice-cooker/README.md) | [rice-cooker.js](props/rice-cooker/rice-cooker.js) | [rice-cooker.png](references/rice-cooker.png) |
+| `stand-fan` | 스탠드 선풍기 | 높이 약 1.2 m · 망 지름 0.62 m | 14,020 / 20,000 | [README](props/stand-fan/README.md) | [stand-fan.js](props/stand-fan/stand-fan.js) | [stand-fan.png](references/stand-fan.png) |
+
+## 공통 런타임 API
+
+모든 `create*` 함수는 아래 공통 인터페이스를 반환합니다.
+
+```js
+const prop = createJangdok({
+  proportions: 'reference', // 'reference'(기본값) | 'metric'(게임용 실측 비율)
+  idle: true                // 대기 애니메이션 활성화 여부
+});
+
+prop.root;          // THREE.Group — 씬에 추가할 최상위 노드
+prop.parts;         // 부품별 하위 그룹 맵 (레이캐스트/분해/커스터마이징용)
+prop.triangles;     // 생성된 총 삼각형 수
+prop.idleEnabled;   // boolean — 대기 동작 on/off 전환
+prop.update(dt);    // 매 프레임(초 단위 dt) 호출
+prop.playGag();     // 개그/상호작용 1회 재생 (Promise 반환)
+prop.dispose();     // geometry, material, texture GPU 자원 해제
+```

@@ -1,0 +1,100 @@
+# K-3D-Asset
+
+한국적 정서와 생활 소품을 **순수 Three.js ES Module + 절차적 PBR(512·1024px)** 로 구현한 3D 에셋 저장소입니다.  
+외부 `.glb` 모델이나 이미지 텍스처 파일 없이 코드만으로 형태·질감·대기 동작·상호작용(`playGag()`)·내부 구조(`부품 펼치기`)를 생성하며, 세트 전체 쇼케이스와 개별 소품 단위 재사용을 모두 지원합니다.
+
+## 라이브 웹 쇼케이스 (GitHub Pages)
+
+- **전체 컬렉션 포털**: https://sankim87.github.io/K-3D-Asset/
+- **시골 마당 세트 3D 쇼케이스**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/
+- **레퍼런스 전후 비교표**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/compare.html
+
+---
+
+## 저장소 구조
+
+```text
+K-3D-Asset/
+├── index.html                        # GitHub Pages 루트 포털 (세트·에셋 탐색 및 Import 복사)
+├── .github/workflows/pages.yml       # main 푸시 시 GitHub Pages 자동 배포 워크플로
+└── sets/
+    └── country-yard/                 # [Set 01] 시골 마당 세트 (10종)
+        ├── index.html                # 마당 전체 & 소품별 인터랙티브 3D 쇼케이스
+        ├── compare.html              # 레퍼런스·수정 전후 비교 리포트
+        ├── catalog.js                # 10종 카탈로그·배치 좌표·예산 정의
+        ├── studio.js                 # 스튜디오 조명·접지 그림자·카메라 프리셋
+        ├── references/               # 생성 레퍼런스 원화 PNG (10종 + kimchi-inside.png)
+        ├── renders/                  # 360°(-model/-side/-back)·개그(-action) 렌더 및 비교 시트
+        ├── vendor/                   # 오프라인(file://) 및 독립 실행용 Three.js / 번들
+        └── props/
+            ├── workshop.js           # 공통 지오메트리 빌더 (bevelBox, lathe, wire 등)
+            ├── surfaces.js           # 512px 절차적 PBR 맵 생성기 (노멀·거칠기·금속성)
+            └── <asset-id>/
+                ├── <asset-id>.js           # 개별 3D 에셋 모듈 (create*)
+                ├── <asset-id>.preview.html # 해당 소품 단독 3D 미리보기 HTML
+                └── README.md               # 개별 소품 설명·레퍼런스 연계·사용 예제
+```
+
+---
+
+## Set 01 · 시골 마당 (Country Yard · 10종)
+
+| 레퍼런스 | 3D 모델 | 소품명 (`id`) | 특징 및 상호작용 (`playGag`) | 삼각형 | 문서 · 미리보기 |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| <img src="sets/country-yard/references/mompe.png" width="84"> | <img src="sets/country-yard/renders/mompe-model.webp" width="84"> | **꽃무늬 몸빼**<br>`mompe` | 512px 날염·직조 노멀, 28각 곡면 다리통, 입체 빨래집게. 바람이 불면 다리가 치솟고 집게가 튐. | 9,632 △ | [개별 문서](sets/country-yard/props/mompe/README.md) · [모듈](sets/country-yard/props/mompe/mompe.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/mompe/mompe.preview.html) |
+| <img src="sets/country-yard/references/walker-cart.png" width="84"> | <img src="sets/country-yard/renders/walker-cart-model.webp" width="84"> | **할머니 유모차**<br>`walker-cart` | 꽃무늬 캔버스, 연속 강관 프레임, 줄무늬 보자기 속 통대파·바구니 장바구니. 1 m 주행 및 뚜껑 개방. | 13,220 △ | [개별 문서](sets/country-yard/props/walker-cart/README.md) · [모듈](sets/country-yard/props/walker-cart/walker-cart.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/walker-cart/walker-cart.preview.html) |
+| <img src="sets/country-yard/references/kimchi.png" width="84"> | <img src="sets/country-yard/renders/kimchi-model.webp" width="84"> | **포기김치**<br>`kimchi` | [속 레퍼런스](sets/country-yard/references/kimchi-inside.png) 기반 4단 동심원 배추 + 무채·쪽파·양념. 원심력 펼침·탄도 방울. | 20,784 △ | [개별 문서](sets/country-yard/props/kimchi/README.md) · [모듈](sets/country-yard/props/kimchi/kimchi.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/kimchi/kimchi.preview.html) |
+| <img src="sets/country-yard/references/tiller.png" width="84"> | <img src="sets/country-yard/renders/tiller-model.webp" width="84"> | **경운기**<br>`tiller` | 진흙 쉐브론 타이어, 6스포크 플라이휠, 이중 V벨트, 속빈 배기관. 시동 시 5회 링 매연 후 폭발 연기. | 13,952 △ | [개별 문서](sets/country-yard/props/tiller/README.md) · [모듈](sets/country-yard/props/tiller/tiller.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/tiller/tiller.preview.html) |
+| <img src="sets/country-yard/references/village-speaker.png" width="84"> | <img src="sets/country-yard/renders/village-speaker-model.webp" width="84"> | **마을 방송 확성기**<br>`village-speaker` | 콘크리트 전봇대, 도자기 애자, 마을방송 명판, 아연 나팔, 무간섭 전선 배선. 음파 고리 3중 발사. | 7,100 △ | [개별 문서](sets/country-yard/props/village-speaker/README.md) · [모듈](sets/country-yard/props/village-speaker/village-speaker.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/village-speaker/village-speaker.preview.html) |
+| <img src="sets/country-yard/references/jangdok.png" width="84"> | <img src="sets/country-yard/renders/jangdok-model.webp" width="84"> | **장독대**<br>`jangdok` | 2단 자연석 위 3종 유약 옹기, 광목천·삼베 리본 매듭, 내부 간장·고추장·된장. 뚜껑 릴레이 상승·회전. | 11,340 △ | [개별 문서](sets/country-yard/props/jangdok/README.md) · [모듈](sets/country-yard/props/jangdok/jangdok.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/jangdok/jangdok.preview.html) |
+| <img src="sets/country-yard/references/darai.png" width="84"> | <img src="sets/country-yard/renders/darai-model.webp" width="84"> | **빨간 고무 다라이**<br>`darai` | 48각 고무 몸체, 내벽 수위선 물때·스크래치, 밑바닥 8갈래 보강 리브. 모서리로 서서 3회전 후 착지. | 4,624 △ | [개별 문서](sets/country-yard/props/darai/README.md) · [모듈](sets/country-yard/props/darai/darai.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/darai/darai.preview.html) |
+| <img src="sets/country-yard/references/crt-tv.png" width="84"> | <img src="sets/country-yard/renders/crt-tv-model.webp" width="84"> | **브라운관 TV**<br>`crt-tv` | 새틴 월넛 캐비닛, 고광택 청록 CRT, 3단 안테나, 내부 CRT·편향코일·PCB. 덜컹거리며 컬러바 전환. | 4,056 △ | [개별 문서](sets/country-yard/props/crt-tv/README.md) · [모듈](sets/country-yard/props/crt-tv/crt-tv.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/crt-tv/crt-tv.preview.html) |
+| <img src="sets/country-yard/references/rice-cooker.png" width="84"> | <img src="sets/country-yard/renders/rice-cooker-model.webp" width="84"> | **꽃무늬 보온밥솥**<br>`rice-cooker` | 주황 꽃무늬 띠, 볼록 돔 뚜껑, 나무 그립 손잡이, 눈금 내솥과 흰쌀밥. 압력 김 분출 및 뚜껑 개방. | 6,304 △ | [개별 문서](sets/country-yard/props/rice-cooker/README.md) · [모듈](sets/country-yard/props/rice-cooker/rice-cooker.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/rice-cooker/rice-cooker.preview.html) |
+| <img src="sets/country-yard/references/stand-fan.png" width="84"> | <img src="sets/country-yard/renders/stand-fan-model.webp" width="84"> | **스탠드 선풍기**<br>`stand-fan` | 민트 돔 받침과 4건반 버튼, 넥 소켓–U자 요크 동축 기둥, 반투명 3엽 날개. 터보 버튼·받침 2단 점프. | 14,020 △ | [개별 문서](sets/country-yard/props/stand-fan/README.md) · [모듈](sets/country-yard/props/stand-fan/stand-fan.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/stand-fan/stand-fan.preview.html) |
+
+더 자세한 세트 기술 사양과 비교 시트는 [시골 마당 세트 문서](sets/country-yard/README.md)를 참고하세요.
+
+---
+
+## 빠른 시작 (원하는 소품 하나만 사용하기)
+
+각 소품은 `sets/country-yard/props/<id>/<id>.js`를 import하여 바로 장면에 올릴 수 있습니다. (내부에서 같은 폴더 계층의 `../workshop.js`, `../surfaces.js`, `three`만 참조합니다.)
+
+```js
+import * as THREE from 'three';
+import { createKimchi } from './sets/country-yard/props/kimchi/kimchi.js';
+
+// 기본값: 레퍼런스 비율 / 게임 실측 미터 비율은 { proportions: 'metric' }
+const kimchi = createKimchi();
+scene.add(kimchi.root);
+
+// 매 프레임 호출 (대기 동작 및 개그 애니메이션 갱신)
+function animate(dt) {
+  kimchi.update(dt);
+}
+
+// 상호작용(개그) 트리거 — 완료 시 Promise 반환
+await kimchi.playGag();
+
+// 메모리 정리
+kimchi.dispose();
+```
+
+### 로컬에서 웹사이트 열기
+
+```bash
+# 저장소 루트에서 아무 정적 서버나 실행
+npx serve .
+# 또는
+python -m http.server 8000
+```
+
+브라우저에서 `http://localhost:8000/`을 열면 전체 포털, 마당 3D 쇼케이스, 레퍼런스 전후 비교표, 개별 소품 3D 미리보기를 모두 확인할 수 있습니다.  
+(`sets/country-yard/index.html`과 `*.preview.html`, `compare.html`은 `vendor/local-preview.js` 번들을 포함하고 있어 로컬 폴더에서 `file://`로 직접 열어도 동작합니다.)
+
+---
+
+## GitHub Pages 설정 안내
+
+이 저장소에는 [.github/workflows/pages.yml](.github/workflows/pages.yml)과 `.nojekyll`이 포함되어 있어 `main` 브랜치에 push하면 GitHub Pages로 자동 배포됩니다.  
+최초 1회만 GitHub 저장소 **Settings → Pages → Build and deployment → Source**가 **GitHub Actions**로 설정되어 있는지 확인해 주세요.
