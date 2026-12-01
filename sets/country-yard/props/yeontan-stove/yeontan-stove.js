@@ -107,7 +107,7 @@ export function createYeontanStove(options = {}) {
     c.fillStyle = 'rgba(165,132,96,0.12)';
     c.fillRect(0, s * 0.42, s, s * 0.25);
   }, 512);
-  const kettleMat = finishMaterial(paint('#ffffff', { map: kettleTex, flatShading: true }), 'zinc', {
+  const kettleMat = finishMaterial(paint('#cfc9bb', { map: kettleTex, flatShading: true }), 'zinc', {
     age: 0.35, fade: 0.14, flatShading: true, metalness: 0.64, normalScale: 0.28
   });
   const bakeliteMat = finishMaterial('#3a332d', 'bakelite', { age: 0.25, flatShading: true, normalScale: 0.22 });
@@ -274,7 +274,7 @@ export function createYeontanStove(options = {}) {
 
   // 6) rolling spent ash briquette (separate part so it animates without disturbing stack)
   const ROLL_START_X = -0.17;
-  const ROLL_Z = 0.21;
+  const ROLL_Z = 0.37; // in front of the stove and the coal stack so the roll path never crosses them
   const rollAsh = part('rollAsh', stage, ROLL_START_X, 0.07, ROLL_Z);
   buildAshBriquette(rollAsh, 0.075, 0.14, 0.4);
 
@@ -337,9 +337,13 @@ export function createYeontanStove(options = {}) {
     ashDust.push({ mesh, mat: m, frames, baseR: 0.022 + rand() * 0.012, dieT: IMPACT_T + 0.62 + rand() * 0.25 });
   }
 
+  // Per-wisp sideways drift so the plume does not read as a string of beads.
+  const wispJitter = Array.from({ length: 8 }, () => [(rand() - 0.5) * 0.08, (rand() - 0.5) * 0.06]);
+
   const GAG_SEC = 2.6;
 
-  return finish(GAG_SEC, (t, u, active) => {
+  return finish(GAG_SEC, (t, u, active, idleWeight = 1) => {
+    const idleW = active ? idleWeight : 1;
     const ts = u * GAG_SEC;
 
     // Stove squash at ~0.40s
@@ -407,7 +411,7 @@ export function createYeontanStove(options = {}) {
     // Steam wisps (idle: 4 wisps if t>0; gag: 8 puffs 0.30-1.95s; u=0 or u>=0.95 hidden)
     steamWisps.forEach(([mMesh, mMat, sizeMul], i) => {
       const gagBurst = active && u >= 0.115 && u <= 0.78;
-      const idleLive = !active && t > 0 && i < 4;
+      const idleLive = !gagBurst && idleW > 0 && t > 0 && i < 4;
       if (!gagBurst && !idleLive) {
         mMesh.visible = false;
         mMesh.position.set(SPOUT_WORLD[0], SPOUT_WORLD[1], SPOUT_WORLD[2]);
@@ -425,13 +429,13 @@ export function createYeontanStove(options = {}) {
       const maxH = gagBurst ? 0.70 : 0.40;
       const drift = gagBurst ? 0.06 : 0.028;
       mMesh.position.set(
-        SPOUT_WORLD[0] - q * drift + Math.sin(q * 6 + i) * 0.025,
+        SPOUT_WORLD[0] - q * drift + Math.sin(q * 6 + i * 2.3) * 0.03 + wispJitter[i][0] * q,
         SPOUT_WORLD[1] + 0.015 + q * maxH,
-        SPOUT_WORLD[2] + Math.cos(q * 5 + i * 1.3) * 0.022
+        SPOUT_WORLD[2] + Math.cos(q * 5 + i * 1.3) * 0.026 + wispJitter[i][1] * q
       );
-      const rad = (gagBurst ? 0.028 : 0.016) * sizeMul * (0.65 + 1.45 * q);
+      const rad = (gagBurst ? 0.036 : 0.018) * sizeMul * (0.65 + 1.6 * q);
       mMesh.scale.setScalar(rad);
-      mMat.opacity = (gagBurst ? 0.52 : 0.28) * Math.sin(Math.PI * q) * (1 - 0.35 * q);
+      mMat.opacity = (gagBurst ? 0.52 : 0.28 * idleW) * Math.sin(Math.PI * q) * (1 - 0.35 * q);
     });
 
     // Ash dust burst on rollAsh touchdown

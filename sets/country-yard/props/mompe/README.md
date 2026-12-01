@@ -2,7 +2,7 @@
 
 - **세트**: [시골 마당 (Country Yard)](../../README.md)
 - **규격**: 기둥 1.6 m · 바지 약 1.3 m
-- **삼각형 / 예산**: `9,632 / 14,000 △`
+- **삼각형 / 예산**: `11,948 / 14,000 △`
 - **윤곽 겹침률 (IoU)**: `70.3%` · **지면 침하**: 없음 (`minY >= 0m`)
 - **라이브 3D 미리보기**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/mompe/mompe.preview.html
 

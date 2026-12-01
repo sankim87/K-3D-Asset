@@ -44,10 +44,10 @@ export function createHandcart(options = {}) {
   const tireTex = texture((c, s) => {
     c.fillStyle = '#3a3632';
     c.fillRect(0, 0, s, s);
-    for (let i = 0; i < 240; i++) {
+    for (let i = 0; i < 110; i++) {
       const y = ((i * 131) % 509) / 509 * s;
       const x = ((i * 73) % 499) / 499 * s;
-      c.fillStyle = i % 2 ? 'rgba(136,114,88,0.28)' : 'rgba(164,142,110,0.22)';
+      c.fillStyle = i % 2 ? 'rgba(136,114,88,0.16)' : 'rgba(164,142,110,0.12)';
       c.beginPath();
       c.ellipse(x, y, 10 + (i % 6) * 4, 4 + (i % 3) * 2, 0.2, 0, TAU);
       c.fill();
@@ -78,8 +78,13 @@ export function createHandcart(options = {}) {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillStyle = 'rgba(156,50,40,0.82)';
-    c.fillText('백 미', s * 0.28, s * 0.48);
-    c.fillText('백 미', s * 0.78, s * 0.48);
+    // The sack lies on its side with v running along its length, so the label is drawn
+    // turned 90 degrees to read along the top of the sack.
+    for (const x of [0.28, 0.78]) {
+      c.save(); c.translate(s * x, s * 0.48); c.rotate(Math.PI / 2);
+      c.fillText('백 미', 0, 0);
+      c.restore();
+    }
   }, 512);
   const sackPrintMat = finishMaterial(paint('#ffffff', { map: sackPrintTex, flatShading: false }), 'canvas', {
     age: 0.36, fade: 0.14, flatShading: false, normalScale: 0.26
@@ -89,7 +94,7 @@ export function createHandcart(options = {}) {
   const AXLE_Y = 0.275; // wheel d = 0.55m
   const WHEEL_X = 0.475;
   const TIRE_R = 0.240;
-  const TIRE_TUBE = 0.035;
+  const TIRE_TUBE = 0.042;
 
   // 1) Wheels (wheelL, wheelR) + axle bar (in wheel axis)
   function buildWheel(name, xPos) {
@@ -129,9 +134,22 @@ export function createHandcart(options = {}) {
     wear(m, 0.06);
   }
   // Left, right, rear side boards
-  wear(bevelBox(bed, 0.024, 0.18, BED_LEN, 0.005, plankMats[1], -BED_W / 2 + 0.012, BED_Y + 0.095, 0, 1), 0.06);
-  wear(bevelBox(bed, 0.024, 0.18, BED_LEN, 0.005, plankMats[3], BED_W / 2 - 0.012, BED_Y + 0.095, 0, 1), 0.06);
-  wear(bevelBox(bed, BED_W, 0.18, 0.024, 0.005, plankMats[0], 0, BED_Y + 0.095, -BED_LEN / 2 + 0.012, 1), 0.06);
+  // Each side is two planks built lying flat (grain runs along the plank's long axis on the
+  // top face) and then stood on edge, so the grain never gets squeezed into zigzags.
+  for (const [side, mat] of [[-1, plankMats[1]], [1, plankMats[3]]]) {
+    for (const [py, ph] of [[BED_Y + 0.05, 0.088], [BED_Y + 0.141, 0.088]]) {
+      const b = bevelBox(bed, ph, 0.024, BED_LEN, 0.005, mat, side * (BED_W / 2 - 0.012), py, 0, 1);
+      b.rotation.z = Math.PI / 2;
+      wear(b, 0.06);
+    }
+  }
+  for (const py of [BED_Y + 0.05, BED_Y + 0.141]) {
+    const b = bevelBox(bed, 0.088, 0.024, BED_W, 0.005, plankMats[0], 0, py, -BED_LEN / 2 + 0.012, 1);
+    // local x (plank height) -> up, local y (thickness) -> +z, local z (length) -> x
+    b.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)));
+    wear(b, 0.06);
+  }
 
   // Steel frame rails, crossbars, handle poles extending forward (+Z to +1.50)
   const HANDLE_TIP_Z = 1.50; // total length ~0.60 + 1.50 = 2.10m
@@ -173,33 +191,40 @@ export function createHandcart(options = {}) {
   function createRiceSack(parent, mat, x, y, z, ry = 0) {
     const g = group(parent, 'sack_' + parent.children.length, x, y, z);
     g.rotation.y = ry;
-    const body = bulb(g, 0.32, 0.34, 0.24, mat, 0, 0.16, 0, 14, 10);
-    // Flatten bottom & waist pinch slightly
+    // 20 kg rice sack lying flat like a pillow (0.52 x 0.17 x 0.34 m). The sphere's poles
+    // point along x so the printed band wraps over the top of the sack.
+    const body = bulb(g, 0.52, 0.17, 0.34, mat, 0, 0.085, 0, 16, 10);
+    body.geometry.rotateZ(Math.PI / 2);
     const pos = body.geometry.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
-      const pinch = Math.exp(-((py - 0.65) ** 2 / 0.18)) * 0.36;
-      const flat = py < -0.55 ? -0.55 + (py + 0.55) * 0.25 : py;
-      pos.setXYZ(i, px * (1 - pinch), flat, pz * (1 - pinch * 0.8));
+      const end = Math.max(0, (Math.abs(px) - 0.62) / 0.38);
+      const pinch = 1 - 0.5 * end * end;
+      const flat = py < -0.45 ? -0.45 + (py + 0.45) * 0.3 : py;
+      // Square the sack off a little so it reads as a filled sack, not a ball.
+      const fill = 1 + 0.12 * (1 - Math.abs(px));
+      pos.setXYZ(i, px, flat * pinch, pz * pinch * fill);
     }
     body.geometry.computeVertexNormals();
     wear(body, 0.06);
-    // Tied neck & flared top ruff + rope tie
-    cyl(g, 0.062, 0.034, 0.065, mat, 0, 0.345, 0, 10);
-    ring(g, 0.034, 0.008, ironMat, 0, 0.315, 0, 12, 5).rotation.x = Math.PI / 2;
+    // Gathered corner ears
+    for (const sx of [-1, 1]) bulb(g, 0.05, 0.035, 0.07, mat, sx * 0.262, 0.07, 0, 8, 5);
     return g;
   }
 
   // 3) Load: 2 main sacks + 1 folded empty sack + 1 gag extraSack (hidden at u=0 & u=1)
   const BED_SURFACE_Y = BED_Y + 0.013;
-  const sack1 = createRiceSack(load, sackPrintMat, -0.17, BED_SURFACE_Y, -0.18, 0.25);
-  const sack2 = createRiceSack(load, sackPlainMat, 0.16, BED_SURFACE_Y, -0.22, -0.32);
+  const sack1 = createRiceSack(load, sackPrintMat, -0.04, BED_SURFACE_Y, -0.36, 0.06);
+  const sack2 = createRiceSack(load, sackPlainMat, 0.03, BED_SURFACE_Y, -0.01, -0.08);
   // Folded empty burlap sack in front-right bed
-  const folded = bevelBox(load, 0.28, 0.048, 0.25, 0.015, sackPlainMat, 0.14, BED_SURFACE_Y + 0.024, 0.22, 2);
+  // Folded empty sack: two soft cloth layers with sagging edges
+  const folded = bulb(load, 0.34, 0.03, 0.28, sackPlainMat, 0.12, BED_SURFACE_Y + 0.012, 0.36, 12, 6);
   folded.rotation.y = 0.12;
   wear(folded, 0.06);
+  const fold2 = bulb(load, 0.30, 0.024, 0.20, sackPlainMat, 0.10, BED_SURFACE_Y + 0.032, 0.33, 12, 6);
+  fold2.rotation.y = -0.1;
 
-  const extraSack = part('extraSack', load, -0.02, BED_SURFACE_Y + 0.19, 0.02);
+  const extraSack = part('extraSack', load, -0.01, BED_SURFACE_Y + 0.165, -0.19);
   createRiceSack(extraSack, sackPrintMat, 0, 0, 0, -0.18);
   extraSack.scale.setScalar(0.0001);
   extraSack.visible = false;
@@ -283,7 +308,7 @@ export function createHandcart(options = {}) {
       const landSq = 0.10 * hop(seg(u, 0.118, 0.150));
       const slamHop = 0.055 * hop(seg(u, 0.375, 0.455));
       const shrink = 1 - ease(fadeT);
-      extraSack.position.y = BED_SURFACE_Y + 0.185 + yDrop + slamHop;
+      extraSack.position.y = BED_SURFACE_Y + 0.165 + yDrop + slamHop;
       extraSack.scale.set(
         shrink * (1 + landSq * 0.5),
         shrink * (1 - landSq),

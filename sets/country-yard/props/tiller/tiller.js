@@ -156,11 +156,9 @@ export function createTiller(options={}) {
   for(let i=0;i<6;i++){
     const g=group(exhaust,'puff'+i,0,.35);
     const m=paint(['#2e2b27','#47433c','#605b53','#787369','#8f8a80','#3a3631'][i],{transparent:true,depthWrite:false});
-    if(i<5){const r=ring(g,.059,.015,m,0,0,0,16,6);r.rotation.x=Math.PI/2;}
-    else{
-      for(const [ox,oy,oz,sr] of [[0,0,0,.13],[.06,.04,.02,.095],[-.05,.03,-.02,.09],[.01,-.03,.05,.085]]){
-        bulb(g,sr,sr*.9,sr,m,ox,oy,oz,12,8);
-      }
+    const size=i===5?.105:.040+i*.002;
+    for(const [x,y,z,k] of [[0,0,0,1],[.32,.21,.09,.82],[-.25,.18,-.18,.74],[.04,.34,.23,.68]]){
+      bulb(g,size*k,size*k,size*k,m,x*size,y*size,z*size,10,7);
     }
     puffs.push([g,m]);
   }
@@ -180,11 +178,11 @@ export function createTiller(options={}) {
     chassis.rotation.x=.05*ease(seg(u,.68,.69))*spring(bang,2,5)*(1-ease(bang));
     cap.rotation.x=-.50*kick;
     puffs.forEach(([g,m],i)=>{
-      const q=seg(u,sparks[i],sparks[i]+(i===5?.26:.18));
-      g.visible=q>0 && q<1;m.opacity=g.visible?.68*(1-q):0;
+      const q=seg(u,sparks[i],sparks[i]+.24);
+      g.visible=q>0 && q<1;m.opacity=g.visible?.70*(1-q):0;
       if(!g.visible)return;
-      g.position.set(.12*q,.35+q*(i===5?.49:.31),0);
-      g.scale.setScalar((.45+q*(i===5?2.8:1.4))*(i===5?1:.8+i*.1));
+      g.position.set(.12*q,.344+q*(i===5?.49:.31),-.01);
+      g.scale.setScalar((.6+.4*Math.min(1,q/.2))*(1+1.5*q));
     });
   });
 }

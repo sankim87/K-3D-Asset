@@ -12,7 +12,7 @@
 | --- | --- |
 | 세트 / 구역 | Set 02 · 시골 동네·읍내 시장 (`시골 마당`) |
 | 규격 (W × H × D) | `4.4 × 3.25 × 3.4 m` |
-| 삼각형 수 / 예산 | `2,682 / 6,000 △` |
+| 삼각형 수 / 예산 | `2,994 / 6,000 △` |
 | 접지 | `y = 0` 접지 (`checkGround` 검증 완료) |
 | 팩토리 함수 | `createVillagePump(options?)` |
 | 주요 파트 (`api.parts`) | `apron`, `pumpBody`, `pumpHandle`, `pyeongsang`, `trellisTree` |

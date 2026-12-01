@@ -3,7 +3,7 @@ import {
   setup, group, paint, box, cyl, cone, bulb, rod, lathe,
   corrugatedRoof, signBoard, grassTuft, wear, contactShadow,
   plasterPbr, woodPbr, galvMetalPbr, stripedTex,
-  PALETTE, pulse, wave, ease
+  PALETTE, pulse, wave, ease, texture, SIGN_FONT, TAU
 } from '../workshop.js';
 
 export function createGeneralStore(options = {}) {
@@ -15,7 +15,7 @@ export function createGeneralStore(options = {}) {
   const wood = woodPbr('#895C3A', '#623E25', { planks: 6 });
   const darkWood = woodPbr('#533723', '#352214', { planks: 4 });
   const galvMat = galvMetalPbr('#969C9F');
-  const awningMat = paint('#ffffff', { map: stripedTex('#D45D2A', '#EFE7D2', 10), roughness: 0.84, side: THREE.DoubleSide });
+  const awningMat = paint('#ffffff', { map: stripedTex('#C8743F', '#E6DCC4', 10), roughness: 0.84, side: THREE.DoubleSide });
 
   // 1. Concrete curb base + downspout + grass tufts
   const base = part('base');
@@ -50,7 +50,7 @@ export function createGeneralStore(options = {}) {
   signBoard(body, '얼음과자', 0.46, 0.72, 0.025, {
     bg: '#EFE7D2',
     fg: '#2B5B84',
-    border: '#D45D2A',
+    border: '#C8743F',
     vertical: true
   }, -1.98, 1.42, 1.68);
 
@@ -63,7 +63,7 @@ export function createGeneralStore(options = {}) {
   signBoard(signboard, '만물상회', 2.72, 0.68, 0.08, {
     bg: '#EFE7D2',
     fg: '#33261C',
-    border: '#D45D2A',
+    border: '#C8743F',
     sub: '과자 · 문방구 · 잡화'
   }, 0, 0, 0);
   for (const sx of [-0.92, 0.92]) {
@@ -81,7 +81,7 @@ export function createGeneralStore(options = {}) {
   const valance = group(awning, 'valance', 0, -0.32, 0.98);
   for (let i = 0; i < 8; i++) {
     const fx = -1.94 + i * 0.555;
-    box(valance, 0.54, 0.18, 0.024, i % 2 === 0 ? '#D45D2A' : '#EFE7D2', fx, -0.09, 0);
+    box(valance, 0.54, 0.18, 0.024, i % 2 === 0 ? '#C8743F' : '#EFE7D2', fx, -0.09, 0);
   }
   for (const sx of [-2.12, 2.12]) {
     rod(awning, [sx, -0.45, 0.02], [sx, -0.30, 0.92], 0.015, '#595753', 5);
@@ -94,19 +94,68 @@ export function createGeneralStore(options = {}) {
   box(body, 2.14, 1.88, 0.14, shopGlow, -0.58, 0.98, 1.61);
   box(body, 2.26, 1.96, 0.10, darkWood, -0.58, 0.98, 1.65);
 
-  const glassMat = paint('#6f8388', { roughness: 0.22, metalness: 0.1, transparent: true, opacity: 0.65 });
+  const glassMat = paint('#9FB4B8', { roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.45 });
   addLight(glassMat, '#ffd68a', 0.65, '#000000', 0);
+  // 80s aluminium sash sliding doors with a red vinyl lettering sheet on the glass
+  const sashMat = galvMetalPbr('#B8B6AE', { metalness: 0.45 });
+  const letterMat = paint('#ffffff', {
+    map: texture((c, s) => {
+      c.clearRect(0, 0, s, s);
+      c.fillStyle = 'rgba(176, 52, 40, 0.92)';
+      c.font = `900 ${Math.round(s * 0.2)}px ${SIGN_FONT}`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      const words = ['과자', '라면', '담배'];
+      words.forEach((w, i) => c.fillText(w, s * 0.5, s * (0.22 + i * 0.28)));
+    }, 256),
+    transparent: true,
+    depthWrite: false,
+    roughness: 0.6
+  });
 
-  const makeDoor = (name, x, z) => {
+  const makeDoor = (name, x, z, lettered) => {
     const d = part(name, stage, x, 1.16, z);
-    box(d, 1.08, 1.88, 0.05, darkWood, 0, 0, 0);
-    box(d, 0.88, 1.02, 0.025, glassMat, 0, 0.30, 0.004);
-    box(d, 0.88, 0.62, 0.025, wood, 0, -0.55, 0.004);
-    box(d, 0.04, 0.18, 0.04, '#B58E4E', -0.40, 0, 0.036);
+    for (const sx of [-0.51, 0.51]) box(d, 0.06, 1.88, 0.06, sashMat, sx, 0, 0);
+    box(d, 1.08, 0.07, 0.06, sashMat, 0, 0.905, 0);
+    box(d, 1.08, 0.07, 0.06, sashMat, 0, 0.12, 0);
+    box(d, 0.96, 0.98, 0.02, glassMat, 0, 0.55, 0.004);
+    box(d, 0.96, 0.74, 0.03, sashMat, 0, -0.52, 0.004);
+    box(d, 1.08, 0.08, 0.06, sashMat, 0, -0.9, 0);
+    box(d, 0.04, 0.18, 0.04, '#7F7C74', -0.40, 0.1, 0.036);
+    if (lettered) box(d, 0.62, 0.62, 0.004, letterMat, 0.05, 0.55, 0.018);
     return d;
   };
-  makeDoor('doorL', -1.08, 1.56);
-  const doorR = makeDoor('doorR', -0.06, 1.59);
+  makeDoor('doorL', -1.08, 1.56, true);
+  const doorR = makeDoor('doorR', -0.06, 1.59, false);
+
+  // Round red "담배" tobacco sign sticking out at the right corner (80s corner-shop staple)
+  const tobacco = group(body, 'tobaccoSign', 2.36, 2.62, 1.70);
+  rod(tobacco, [-0.06, 0, 0], [0.18, 0, 0], 0.014, '#4C4A46', 5);
+  const tobaccoFace = paint('#ffffff', {
+    map: texture((c, s) => {
+      c.fillStyle = '#B23B2E';
+      c.beginPath(); c.arc(s / 2, s / 2, s * 0.48, 0, TAU); c.fill();
+      c.strokeStyle = '#E6DCC4'; c.lineWidth = s * 0.04;
+      c.beginPath(); c.arc(s / 2, s / 2, s * 0.4, 0, TAU); c.stroke();
+      c.fillStyle = '#F1E8D2';
+      c.font = `900 ${Math.round(s * 0.3)}px ${SIGN_FONT}`;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('담배', s / 2, s / 2 + 4);
+    }, 256),
+    roughness: 0.7
+  });
+  const disc = cyl(tobacco, 0.24, 0.24, 0.04, tobaccoFace, 0.32, 0, 0, 16);
+  disc.rotation.z = Math.PI / 2;
+  wear(disc, 0.12);
+
+  // Stacked yellow plastic beer crates against the right side wall
+  const sideStack = group(base, 'beerCrates', 2.62, 0.18, -0.6);
+  for (const [cx, cy, cz, ry] of [[0, 0, 0, 0.04], [0, 0, 0.44, -0.06], [0.02, 0.3, 0.2, 0.1]]) {
+    const cr = box(sideStack, 0.36, 0.28, 0.42, '#C9A63C', cx, cy + 0.14, cz);
+    cr.rotation.y = ry;
+    wear(cr, 0.12);
+    for (let k = 0; k < 3; k++) cyl(sideStack, 0.03, 0.03, 0.1, '#6E4B2A', cx - 0.1 + k * 0.1, cy + 0.31, cz, 6);
+  }
 
   // 6. Display counter + lathe candy jars + bottle crate + coin gacha dispenser (뽑기)
   const stallDisplay = part('stallDisplay', stage, 1.38, 0.18, 1.84);
@@ -169,7 +218,7 @@ export function createGeneralStore(options = {}) {
 
     jars.forEach((j, i) => {
       const h = pulse(u, 0.14 + i * 0.08, 0.58 + i * 0.08);
-      j.position.y = 0.78 + h * 0.24;
+      j.position.y = 0.78 + h * 0.40;
       j.scale.set(1 - h * 0.1, 1 + h * 0.18, 1 - h * 0.1);
     });
     crates.forEach((c, i) => {

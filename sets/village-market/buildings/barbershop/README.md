@@ -12,7 +12,7 @@
 | --- | --- |
 | 세트 / 구역 | Set 02 · 시골 동네·읍내 시장 (`읍내 시장`) |
 | 규격 (W × H × D) | `4.4 × 3.85 × 3.8 m` |
-| 삼각형 수 / 예산 | `2,532 / 7,000 △` |
+| 삼각형 수 / 예산 | `3,684 / 7,000 △` |
 | 접지 | `y = 0` 자동 접지 (`checkGround` 검증 완료) |
 | 팩토리 함수 | `createBarbershop(options?)` |
 | 주요 파트 (`api.parts`) | `base`, `body`, `signMain`, `signVert`, `barberPole`, `windowFront`, `door` |

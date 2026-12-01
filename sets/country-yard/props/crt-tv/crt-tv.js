@@ -4,7 +4,7 @@ import {setup,group,paint,texture,wear,bevelBox,box,cyl,bulb,rod,mesh,seg,ease,e
 
 export function createCrtTv(options={}) {
   const {stage,parts,part,finish}=setup('crt-tv',options);
-  const wood=finishMaterial('#966443','veneer',{age:.5,fade:.16,flatShading:true,normalScale:.24});
+  const wood=finishMaterial('#966443','veneer',{age:.62,fade:.16,flatShading:true,normalScale:.24});
   for(const map of [wood.map,wood.normalMap,wood.bumpMap,wood.roughnessMap]){
     map.center.set(.5,.5);map.rotation=Math.PI/2;map.repeat.set(3,3);
   }

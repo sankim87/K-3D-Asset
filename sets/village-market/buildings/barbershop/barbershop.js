@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import {
   setup, group, paint, box, cyl, cone, bulb, rod, lathe,
-  corrugatedRoof, signBoard, grassTuft, wear, contactShadow,
+  corrugatedRoof, signBoard, ring, grassTuft, wear, contactShadow,
   tilePbr, plasterPbr, woodPbr, galvMetalPbr, barberTex,
-  PALETTE, pulse, wave, TAU
+  PALETTE, pulse, wave, TAU, texture, SIGN_FONT
 } from '../workshop.js';
 
 export function createBarbershop(options = {}) {
@@ -26,7 +26,7 @@ export function createBarbershop(options = {}) {
     grassTuft(base, gx, 0, gz, 0.9);
   }
   // Terracotta potted plant beside door step
-  const pot = group(base, 'pottedPlant', 1.74, 0.16, 1.66);
+  const pot = group(base, 'pottedPlant', 0.40, 0.16, 1.70);
   lathe(pot, [[0.01, 0], [0.11, 0], [0.15, 0.24], [0.16, 0.26], [0.13, 0.26]], '#B26444', 10);
   cyl(pot, 0.13, 0.13, 0.03, '#574231', 0, 0.22, 0, 8);
   for (const [dx, h, dz] of [[-0.04, 0.36, 0.02], [0.05, 0.38, -0.02], [0, 0.42, 0.04], [-0.02, 0.32, -0.04]]) {
@@ -50,7 +50,10 @@ export function createBarbershop(options = {}) {
   wear(box(body, 3.80, 2.94, 3.08, stucco, 0, 1.47, 0), 0.06);
   wear(box(body, 3.84, 1.04, 3.12, tileMat, 0, 0.52, 0), 0.04);
   // Concrete cornice trim & retro parapet
-  box(body, 3.92, 0.08, 3.16, '#8F8778', 0, 1.05, 0);
+  // Cornice band stops at the doorway so no strip crosses the open door
+  box(body, 2.54, 0.08, 3.16, '#8F8778', -0.69, 1.05, 0);
+  box(body, 0.40, 0.08, 3.16, '#8F8778', 1.76, 1.05, 0);
+  box(body, 0.92, 0.08, 3.02, '#8F8778', 1.08, 1.05, -0.07);
   wear(box(body, 3.88, 0.68, 0.24, '#D2C8B2', 0, 3.24, 1.44), 0.08);
   box(body, 2.38, 0.24, 0.24, '#C8BDA4', 0, 3.66, 1.44);
   box(body, 3.98, 0.09, 0.30, '#8C8373', 0, 3.58, 1.44);
@@ -77,21 +80,25 @@ export function createBarbershop(options = {}) {
     vertical: true
   }, 0.10, 0, 0);
 
-  // 4. Spinning tricolor barber pole inside glossy glass cylinder + chrome caps
-  const barberPole = part('barberPole', stage, -1.78, 1.88, 1.56);
-  box(barberPole, 0.08, 0.64, 0.14, '#7E7970', 0, 0, -0.10);
-  rod(barberPole, [0, 0.28, -0.06], [0, 0.32, 0.02], 0.016, chromeMat, 6);
-  rod(barberPole, [0, -0.28, -0.06], [0, -0.32, 0.02], 0.016, chromeMat, 6);
-  cyl(barberPole, 0.115, 0.125, 0.07, chromeMat, 0, 0.32, 0.02, 10);
-  cyl(barberPole, 0.125, 0.115, 0.07, chromeMat, 0, -0.32, 0.02, 10);
-  bulb(barberPole, 0.15, 0.12, 0.15, chromeMat, 0, 0.38, 0.02, 8, 4);
+  // 4. Free-standing tricolor barber pole on the step beside the door (0.6 m drum)
+  const barberPole = part('barberPole', stage, 1.86, 0.16, 1.64);
+  cyl(barberPole, 0.17, 0.19, 0.06, '#5E5A54', 0, 0.03, 0, 12);
+  cyl(barberPole, 0.05, 0.06, 0.32, chromeMat, 0, 0.22, 0, 8);
+  cyl(barberPole, 0.135, 0.145, 0.08, chromeMat, 0, 0.42, 0, 12);
+  cyl(barberPole, 0.145, 0.135, 0.08, chromeMat, 0, 1.12, 0, 12);
+  const capTop = paint('#F4E6C8', { roughness: 0.3 });
+  addLight(capTop, '#ffe2a0', 0.9, '#000000', 0);
+  bulb(barberPole, 0.20, 0.16, 0.20, capTop, 0, 1.22, 0, 10, 5);
+  const capBottom = paint('#F4E6C8', { roughness: 0.3 });
+  addLight(capBottom, '#ffe2a0', 0.6, '#000000', 0);
+  cyl(barberPole, 0.12, 0.12, 0.03, capBottom, 0, 0.475, 0, 12);
 
-  const poleDrum = group(barberPole, 'poleDrum', 0, 0, 0.02);
+  const poleDrum = group(barberPole, 'poleDrum', 0, 0.77, 0);
   const poleMat = paint('#ffffff', { map: barberTex(), roughness: 0.35 });
   addLight(poleMat, '#ff9a76', 0.72, '#000000', 0);
-  cyl(poleDrum, 0.078, 0.078, 0.58, poleMat, 0, 0, 0, 14);
-  const glassSleeve = paint('#E8F1F4', { roughness: 0.14, metalness: 0.1, transparent: true, opacity: 0.36 });
-  cyl(barberPole, 0.102, 0.102, 0.58, glassSleeve, 0, 0, 0.02, 12);
+  cyl(poleDrum, 0.10, 0.10, 0.60, poleMat, 0, 0, 0, 16);
+  const glassSleeve = paint('#E8F1F4', { roughness: 0.14, metalness: 0.1, transparent: true, opacity: 0.32 });
+  cyl(barberPole, 0.125, 0.125, 0.62, glassSleeve, 0, 0.77, 0, 14);
 
   // 5. Cozy barbershop interior + wide gridded window + pleated cream half-curtain
   const windowFront = part('windowFront', stage, -0.56, 1.72, 1.47);
@@ -124,7 +131,7 @@ export function createBarbershop(options = {}) {
   addLight(roomGlow, '#ffca78', 1.15, '#2b241d', 0.04);
   box(body, 0.92, 1.92, 0.12, roomGlow, 1.08, 0.96, 1.52);
 
-  const door = part('door', stage, 0.62, 0.16, 1.48);
+  const door = part('door', stage, 0.62, 0.16, 1.535);
   // Perimeter frame + middle rail + lower wood panel
   box(door, 0.92, 0.09, 0.055, darkWood, 0.46, 1.895, 0);
   box(door, 0.92, 0.16, 0.055, darkWood, 0.46, 0.84, 0);
@@ -132,9 +139,23 @@ export function createBarbershop(options = {}) {
   box(door, 0.11, 1.94, 0.055, darkWood, 0.865, 0.97, 0);
   box(door, 0.72, 0.78, 0.048, wood, 0.46, 0.39, 0);
   box(door, 0.48, 0.48, 0.058, '#6A452A', 0.46, 0.40, 0);
-  const frostGlass = paint('#d8e2e4', { roughness: 0.28, metalness: 0.08 });
-  addLight(frostGlass, '#ffd480', 0.95, '#000000', 0);
-  box(door, 0.70, 0.94, 0.022, frostGlass, 0.46, 1.38, 0);
+  const doorGlass = paint('#a9c3c9', { roughness: 0.16, metalness: 0.1, transparent: true, opacity: 0.55 });
+  addLight(doorGlass, '#ffd480', 0.55, '#000000', 0);
+  box(door, 0.70, 0.94, 0.022, doorGlass, 0.46, 1.38, 0);
+  const doorLetters = paint('#ffffff', {
+    map: texture((c, sz) => {
+      c.clearRect(0, 0, sz, sz);
+      c.fillStyle = 'rgba(250, 248, 240, 0.95)';
+      c.font = `900 ${Math.round(sz * 0.34)}px ${SIGN_FONT}`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('이발', sz * 0.5, sz * 0.5);
+    }, 256),
+    alphaTest: 0.5,
+    roughness: 0.6
+  });
+  const letters = box(door, 0.52, 0.52, 0.002, doorLetters, 0.46, 1.52, 0.016);
+  letters.castShadow = false;
   box(door, 0.04, 0.18, 0.04, chromeMat, 0.82, 0.94, 0.036);
   signBoard(door, '영업중', 0.34, 0.16, 0.02, {
     bg: '#EFE7D2',
@@ -146,9 +167,12 @@ export function createBarbershop(options = {}) {
   const bubbles = [];
   for (let i = 0; i < 6; i++) {
     const g = group(stage, 'bubble' + i, 1.08, 1.10, 1.72);
-    const m = paint('#F4F8FA', { roughness: 0.18, transparent: true, opacity: 0.78 });
-    bulb(g, 0.18, 0.18, 0.18, m, 0, 0, 0, 8, 5);
-    bubbles.push([g, m]);
+    const m = paint('#EAF4F8', { roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.25, depthWrite: false });
+    bulb(g, 0.18, 0.18, 0.18, m, 0, 0, 0, 10, 6);
+    const rimMat = paint('#cfe6f0', { roughness: 0.1, transparent: true, opacity: 0.9, depthWrite: false });
+    addLight(rimMat, '#cfe6f0', 0.4, '#cfe6f0', 0.25);
+    ring(g, 0.088, 0.006, rimMat, 0, 0, 0, 16, 4);
+    bubbles.push([g, m, rimMat]);
   }
 
   return finish(2.2, (t, u, playing) => {
@@ -157,18 +181,24 @@ export function createBarbershop(options = {}) {
       poleDrum.rotation.y = t * 2.4;
       bubbles.forEach(([g]) => { g.visible = false; });
     } else {
-      poleDrum.rotation.y = t * 2.4 + TAU * 6 * u;
+      poleDrum.rotation.y = t * 2.4 + TAU * 9 * u;
+      const blink = (Math.sin(TAU * 6 * u) > 0 ? 1 : 0.25) * pulse(u, 0.05, 0.9);
+      capTop.emissiveIntensity += 1.4 * blink;
+      capBottom.emissiveIntensity += 1.2 * blink;
       const stretch = pulse(u, 0.08, 0.85);
       poleDrum.scale.set(1 - stretch * 0.08, 1 + stretch * 0.16, 1 - stretch * 0.08);
       door.rotation.y = -0.95 * pulse(u, 0.08, 0.78);
 
-      bubbles.forEach(([g, m], i) => {
+      bubbles.forEach(([g, m, rim], i) => {
         const q = (u - 0.12 - i * 0.08) / 0.52;
         g.visible = q > 0 && q < 1;
         if (g.visible) {
-          g.position.set(1.08 + Math.sin(q * 6 + i) * 0.22, 1.05 + q * 1.55, 1.70 + q * 0.42);
+          // spawn 0.3 m in front of the door face and drift up
+          g.position.set(1.08 + Math.sin(q * 6 + i) * 0.22, 1.05 + q * 1.55, 1.80 + q * 0.30);
           g.scale.setScalar(0.5 + q * 1.25);
-          m.opacity = 0.78 * (1 - q);
+          g.rotation.y = q * 2 + i;
+          m.opacity = 0.25 * (1 - q);
+          rim.opacity = 0.9 * (1 - q);
         }
       });
     }

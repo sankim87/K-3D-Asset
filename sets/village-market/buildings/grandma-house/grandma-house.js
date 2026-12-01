@@ -11,7 +11,7 @@ export function createGrandmaHouse(options = {}) {
 
   contactShadow(stage, 7.2, 5.3, 0, -0.08, 0.24);
 
-  const roofBlue = slateRoofPbr('#2E6896', '#8C5234');
+  const roofBlue = slateRoofPbr('#4D6F88', '#8C5234');
   const plaster = plasterPbr('#DED0B2', '#B5A37D');
   const wood = woodPbr('#855836', '#56361F', { planks: 6 });
   const darkWood = woodPbr('#4D3422', '#2E1E13', { planks: 4 });
@@ -130,7 +130,7 @@ export function createGrandmaHouse(options = {}) {
   roofPitchB.rotation.x = -slopeAngle;
   wear(corrugatedRoof(roofPitchB, 6.48, 2.60, 0.048, 15, roofBlue, 0, 0, 0), 0.09);
 
-  wear(box(roof, 6.54, 0.11, 0.24, '#245278', 0, 1.05, 0), 0.08);
+  wear(box(roof, 6.54, 0.11, 0.24, '#3D5A70', 0, 1.05, 0), 0.08);
   // Gable bargeboards (박공널) on left and right sides
   for (const bx of [-3.16, 3.16]) {
     const bf = box(roof, 0.06, 0.11, 2.52, darkWood, bx, 0.48, 1.04);
@@ -148,6 +148,8 @@ export function createGrandmaHouse(options = {}) {
 
   // 7. Hanging eaves props (dried red chili string + corn cobs)
   const eavesProps = part('eavesProps', stage, -1.75, 2.18, 1.98);
+  // Strings are drawn at 1/1.8 scale below; scaling the group makes them read from the yard.
+  const EAVES_SCALE = 1.8;
   rod(eavesProps, [-0.52, 0, 0], [0.52, 0, 0], 0.012, '#8F7B58', 5);
   for (let i = 0; i < 5; i++) {
     const px = -0.44 + i * 0.14;
@@ -161,7 +163,8 @@ export function createGrandmaHouse(options = {}) {
   }
 
   // 8. Side brick chimney + furnace mouth (아궁이) + stacked firewood (장작더미) + smoke pool
-  const chimney = part('chimney', stage, -3.04, 0, -0.58);
+  // Right gable side, so the 3/4 front camera sees the chimney and its smoke
+  const chimney = part('chimney', stage, 3.04, 0, -0.58);
   wear(box(chimney, 0.56, 0.76, 0.62, stoneMat, 0, 0.38, 0), 0.14);
   // Agungi furnace mouth + soot stain + iron fire door on front of chimney base
   box(chimney, 0.32, 0.34, 0.08, '#3B3631', 0, 0.24, 0.30);
@@ -185,11 +188,12 @@ export function createGrandmaHouse(options = {}) {
   for (let i = 0; i < 6; i++) {
     const g = group(chimney, 'smoke' + i, 0, 3.38, 0);
     const m = paint('#DDD8CE', { transparent: true, depthWrite: false, opacity: 0.4 });
-    bulb(g, 0.22, 0.18, 0.22, m, 0, 0, 0, 7, 4);
+    bulb(g, 0.40, 0.32, 0.40, m, 0, 0, 0, 7, 4);
     puffs.push([g, m]);
   }
 
   return finish(2.5, (t, u, playing) => {
+    eavesProps.scale.setScalar(EAVES_SCALE);
     eavesProps.rotation.z = 0.035 * wave(t, 0.45) + 0.14 * pulse(u, 0.12, 0.85) * wave(u, 2.6);
     eavesProps.rotation.x = 0.025 * wave(t + 0.4, 0.38);
 

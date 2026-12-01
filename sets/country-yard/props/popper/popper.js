@@ -32,19 +32,19 @@ export function createPopper(options = {}) {
     // Rust streaks around band seams
     for (const bx of [0.30, 0.70]) {
       for (let i = 0; i < 16; i++) {
-        c.fillStyle = 'rgba(136,72,40,0.42)';
-        c.fillRect(s * bx + (i % 3 - 1) * 4, (i / 16) * s, 5, s * 0.045);
+        c.fillStyle = 'rgba(120,70,44,0.28)';
+        c.fillRect(s * bx + (i % 3 - 1) * 3, (i / 16) * s, 3, s * 0.03);
       }
     }
   }, 512);
   const drumMat = finishMaterial(paint('#ffffff', { map: drumTex, flatShading: true }), 'iron', {
-    age: 0.70, fade: 0.14, flatShading: true, metalness: 0.56, normalScale: 0.44
+    age: 0.36, fade: 0.14, flatShading: true, metalness: 0.56, normalScale: 0.44
   });
   const ironMat = finishMaterial('#58534b', 'iron', {
     age: 0.60, fade: 0.14, flatShading: true, metalness: 0.55, normalScale: 0.40
   });
-  const tankMat = finishMaterial('#c9663b', 'enamel', {
-    age: 0.55, fade: 0.16, flatShading: true, metalness: 0.32, normalScale: 0.34
+  const tankMat = finishMaterial('#b9673f', 'enamel', {
+    age: 0.55, fade: 0.20, flatShading: true, metalness: 0.32, normalScale: 0.34
   });
   const yellowRimMat = finishMaterial('#d4a43a', 'enamel', {
     age: 0.35, fade: 0.15, flatShading: true, normalScale: 0.28
@@ -282,9 +282,10 @@ export function createPopper(options = {}) {
     let px = STAND_X + 0.275 + (rand() - 0.5) * 0.02;
     let py = DRUM_Y + (rand() - 0.5) * 0.08;
     let pz = (rand() - 0.5) * 0.08;
-    let vx = 1.8 + rand() * 2.1;
-    let vy = 0.9 + rand() * 1.9;
-    let vz = (rand() - 0.5) * 2.1;
+    // Most grains land inside the catch cage (x 0.10-0.90 m, |z| < 0.165 m).
+    let vx = 1.2 + rand() * 1.0;
+    let vy = 0.5 + rand() * 1.1;
+    let vz = (rand() - 0.5) * 0.5;
     const yaw = rand() * TAU;
     const pitch = rand() * TAU;
     const spin = (rand() - 0.5) * 14;
@@ -302,6 +303,11 @@ export function createPopper(options = {}) {
       px += vx * SIM_DT;
       py += vy * SIM_DT;
       pz += vz * SIM_DT;
+      // Closed far end of the catch cage: grains bounce back instead of rolling out.
+      if (px > CAGE_X1 - 0.03 && px - vx * SIM_DT <= CAGE_X1 - 0.03 && py < CAGE_Y + CAGE_R) {
+        px = CAGE_X1 - 0.03;
+        vx = -Math.abs(vx) * 0.3;
+      }
 
       // Catch cage floor (height ~0.10m) if inside cage bounds
       const inCageXZ = px >= CAGE_X0 && px <= CAGE_X1 && Math.abs(pz) <= 0.165;
@@ -313,11 +319,12 @@ export function createPopper(options = {}) {
           vz *= 0.65;
         } else {
           vy = 0;
-          vx *= 0.85;
-          vz *= 0.85;
+          vx *= 0.6;
+          vz *= 0.6;
         }
-      } else if (py < 0.015) {
-        py = 0.015;
+      } else if (py < 0.024) {
+        // grain radius is up to ~0.022 m once scaled and tumbled
+        py = 0.024;
         if (-vy > 0.35) {
           vy *= -0.28;
           vx *= 0.58;
@@ -357,12 +364,15 @@ export function createPopper(options = {}) {
 
   const GAG_SEC = 2.9;
 
-  return finish(GAG_SEC, (t, u, active) => {
+  return finish(GAG_SEC, (t, u, active, idleWeight = 1) => {
+    // The idle clock slows to a stop over the first 0.15 s of the gag and ramps
+    // back over the last 0.15 s, so the drum stops where it was and restarts from there.
+    const spinAngle = TAU * 0.25 * t;
+    drum.rotation.x = spinAngle;
+    crank.rotation.x = spinAngle;
+    const idleW = active ? idleWeight : 1;
     if (!active) {
       // Idle behavior: barrel + crank spin 0.25 Hz, flames flicker, needle trembles
-      const spinAngle = TAU * 0.25 * t;
-      drum.rotation.x = spinAngle;
-      crank.rotation.x = spinAngle;
       needle.rotation.z = 0.72 + 0.03 * wave(t, 4.5);
       flames.forEach(([fc, fh], idx) => {
         const sc = 1.0 + 0.10 * wave(t + idx * 0.21, 5.2);
@@ -386,14 +396,14 @@ export function createPopper(options = {}) {
 
     // 1) Pressure needle rises to danger zone (0.00-0.45s), slams to 0 & bounces twice at 0.55-1.15s
     if (ts < 0.55) {
-      needle.rotation.z = 0.72 - 1.60 * easeOutCubic(seg(ts, 0.0, 0.45));
+      needle.rotation.z = 0.72 + 0.03 * wave(t, 4.5) * idleW - 1.60 * easeOutCubic(seg(ts, 0.0, 0.45));
     } else if (ts < 1.35) {
       const drop = seg(ts, 0.55, 0.68);
       const bounce = seg(ts, 0.68, 1.35);
       const bWave = Math.abs(Math.sin(TAU * 1.4 * bounce)) * Math.exp(-3.8 * bounce) * 0.25;
       needle.rotation.z = (0.72 - 1.60) * (1 - ease(drop)) + 0.72 * ease(drop) - bWave;
     } else {
-      needle.rotation.z = 0.72;
+      needle.rotation.z = 0.72 + 0.03 * wave(t, 4.5) * idleW;
     }
 
     // 2) Stand & barrel tremble before pop (0.00-0.45s), pre-anticipation -X 0.01m (0.45-0.55s),
@@ -408,11 +418,7 @@ export function createPopper(options = {}) {
     stand.scale.set(1 + sq * 0.5, 1 - sq, 1 + sq * 0.5);
     stand.position.set(STAND_X + preVib + ant + recoil, Math.abs(preVib) * 0.25, preVib * 0.4);
 
-    // 3) Drum & crank rotation ease out cleanly near u=1
-    const spinStop = ts < 0.55 ? 0 : ease(seg(ts, 1.85, 2.75)) * (1 - ease(seg(u, 0.94, 0.99)));
-    const drumAng = spinStop * TAU * 0.4;
-    drum.rotation.x = drumAng;
-    crank.rotation.x = drumAng;
+    // 3) Drum & crank keep the idle angle (set above); no extra spin that would unwind.
 
     // 4) Drum lid pops open 1.9 rad in 0.12s, bounces via spring, rests half-open, smoothly closes by 2.75s
     if (ts >= 0.55 && ts < 2.75) {
@@ -477,7 +483,7 @@ export function createPopper(options = {}) {
       g.mesh.visible = true;
       g.mesh.position.set(fx, fy, fz);
       g.mesh.rotation.set(g.pitch + relT * g.spin, g.yaw + relT * g.spin * 0.7, 0);
-      g.mesh.scale.set(0.011 * s, 0.006 * s, 0.0065 * s);
+      g.mesh.scale.set(0.0176 * s, 0.0096 * s, 0.0104 * s);
     });
   });
 }
