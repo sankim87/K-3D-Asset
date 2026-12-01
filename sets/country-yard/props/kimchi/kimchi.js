@@ -167,7 +167,7 @@ export function createKimchi(options={}) {
     }
     else bulb(bits,.0065,.0045,.0055,chiliMat,t*.31+.020,y*1.02,z*1.02,6,4);
   }
-  const juice=paint('#8a3b1f',{roughness:.72,transparent:true,opacity:.45,depthWrite:false});
+  const juice=paint('#6e2a14',{roughness:.72,transparent:true,opacity:.6,depthWrite:false});
   for(const [x,z,r] of [[.025,.040,.036],[.072,-.043,.044],[-.010,-.012,.032]]){
     const puddle=cyl(stage,r,r,.002,juice,x,.001,z,18);
     const rim=puddle.geometry.attributes.position;

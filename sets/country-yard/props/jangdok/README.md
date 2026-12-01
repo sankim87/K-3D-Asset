@@ -2,7 +2,7 @@
 
 - **세트**: [시골 마당 (Country Yard)](../../README.md)
 - **규격**: 참조형 큰 독 약 0.84 m
-- **삼각형 / 예산**: `11,340 / 20,000 △`
+- **삼각형 / 예산**: `7,644 / 20,000 △`
 - **윤곽 겹침률 (IoU)**: `85.5%` · **지면 침하**: 없음 (`minY >= 0m`)
 - **라이브 3D 미리보기**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/jangdok/jangdok.preview.html
 

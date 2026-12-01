@@ -156,7 +156,7 @@ export function createTiller(options={}) {
   for(let i=0;i<6;i++){
     const g=group(exhaust,'puff'+i,0,.35);
     const m=paint(['#2e2b27','#47433c','#605b53','#787369','#8f8a80','#3a3631'][i],{transparent:true,depthWrite:false});
-    const size=i===5?.085:.040+i*.002;
+    const size=i===5?.105:.040+i*.002;
     for(const [x,y,z,k] of [[0,0,0,1],[.32,.21,.09,.82],[-.25,.18,-.18,.74],[.04,.34,.23,.68]]){
       bulb(g,size*k,size*k,size*k,m,x*size,y*size,z*size,10,7);
     }
@@ -182,7 +182,7 @@ export function createTiller(options={}) {
       g.visible=q>0 && q<1;m.opacity=g.visible?.70*(1-q):0;
       if(!g.visible)return;
       g.position.set(.12*q,.344+q*(i===5?.49:.31),-.01);
-      g.scale.setScalar(1+1.5*q);
+      g.scale.setScalar((.6+.4*Math.min(1,q/.2))*(1+1.5*q));
     });
   });
 }

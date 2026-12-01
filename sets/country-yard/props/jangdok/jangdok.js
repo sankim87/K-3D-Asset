@@ -154,8 +154,8 @@ export function createJangdok(options={}) {
           const a=k*TAU/segs;
           const pleat=.023*Math.cos(a*10)+.011*Math.sin(a*16);
           // Trace the knob, crown and lip before dropping 5 cm below the mouth.
-          const radius=[.001,.18,.23,.60,.80,.86,.86][level];
-          const crown=[.14,.14,.095,.086,.051,.019,0][level];
+          const radius=[.001,.18,.23,.60,.80,.87,.895][level];
+          const crown=[.075,.075,.06,.052,.032,.012,0][level];
           const drop=level===rings-1?.018*h-.05+.003*Math.sin(6*a):crown*h+.002;
           const rr=r*(radius+(level===rings-1?.35*pleat:0));
           pos.push(rr*Math.sin(a), drop, rr*Math.cos(a));

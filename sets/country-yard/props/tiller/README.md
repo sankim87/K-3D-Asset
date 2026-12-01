@@ -2,7 +2,7 @@
 
 - **세트**: [시골 마당 (Country Yard)](../../README.md)
 - **규격**: 참조형 길이 약 2.3 m
-- **삼각형 / 예산**: `13,952 / 24,000 △`
+- **삼각형 / 예산**: `16,180 / 24,000 △`
 - **윤곽 겹침률 (IoU)**: `65.2%` · **지면 침하**: 없음 (`minY >= 0m`)
 - **라이브 3D 미리보기**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/tiller/tiller.preview.html
 

@@ -2,7 +2,7 @@
 
 - **세트**: [시골 마당 (Country Yard)](../../README.md)
 - **규격**: 지름 약 0.32 m · 손잡이 포함 약 0.37 m
-- **삼각형 / 예산**: `6,304 / 16,000 △`
+- **삼각형 / 예산**: `5,496 / 16,000 △`
 - **윤곽 겹침률 (IoU)**: `83.7%` · **지면 침하**: 없음 (`minY >= 0m`)
 - **라이브 3D 미리보기**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/rice-cooker/rice-cooker.preview.html
 

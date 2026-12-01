@@ -9,7 +9,7 @@
 
 ## 세트 요약 지표
 
-- **소품 수**: 14종 (총 `123,250 △`)
+- **소품 수**: 14종 (총 `124,790 △`)
 - **평균 윤곽 겹침률 (IoU)**: `77.0%` (초기 10종 레퍼런스 이미지 기준)
 - **물리 정합성**: 전 소품 정지·개그 프레임 지면 침하 없음 (`minY >= -0.002m`), 콘솔 에러 `0건`
 - **질감 및 셰이딩**: `surfaces.js`의 512px 절차적 PBR 맵(Albedo, Relief/Bump, Sobel Normal, Roughness, Metalness) 및 `MeshPhysicalMaterial` Clearcoat 적용
@@ -29,19 +29,19 @@
 
 | ID | 이름 | 규격 | 삼각형 / 예산 | 개별 문서 | JS 모듈 | 레퍼런스 |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
-| `mompe` | 꽃무늬 몸빼 | 기둥 1.6 m · 바지 약 1.3 m | 9,632 / 14,000 | [README](props/mompe/README.md) | [mompe.js](props/mompe/mompe.js) | [mompe.png](references/mompe.png) |
-| `walker-cart` | 할머니 유모차 | 너비 0.55 m · 높이 0.85 m | 13,220 / 18,000 | [README](props/walker-cart/README.md) | [walker-cart.js](props/walker-cart/walker-cart.js) | [walker-cart.png](references/walker-cart.png) |
-| `kimchi` | 포기김치 | 길이 약 0.35 m | 20,784 / 28,000 | [README](props/kimchi/README.md) | [kimchi.js](props/kimchi/kimchi.js) | [kimchi.png](references/kimchi.png) · [kimchi-inside.png](references/kimchi-inside.png) |
-| `tiller` | 경운기 | 참조형 길이 약 2.3 m | 13,952 / 24,000 | [README](props/tiller/README.md) | [tiller.js](props/tiller/tiller.js) | [tiller.png](references/tiller.png) |
-| `village-speaker` | 마을 방송 확성기 | 전봇대 2.2 m · 가로대 1.55 m | 7,100 / 16,000 | [README](props/village-speaker/README.md) | [village-speaker.js](props/village-speaker/village-speaker.js) | [village-speaker.png](references/village-speaker.png) |
-| `jangdok` | 장독대 | 참조형 큰 독 약 0.84 m | 11,340 / 20,000 | [README](props/jangdok/README.md) | [jangdok.js](props/jangdok/jangdok.js) | [jangdok.png](references/jangdok.png) |
+| `mompe` | 꽃무늬 몸빼 | 기둥 1.6 m · 바지 약 1.3 m | 11,948 / 14,000 | [README](props/mompe/README.md) | [mompe.js](props/mompe/mompe.js) | [mompe.png](references/mompe.png) |
+| `walker-cart` | 할머니 유모차 | 너비 0.55 m · 높이 0.85 m | 12,484 / 18,000 | [README](props/walker-cart/README.md) | [walker-cart.js](props/walker-cart/walker-cart.js) | [walker-cart.png](references/walker-cart.png) |
+| `kimchi` | 포기김치 | 길이 약 0.35 m | 22,684 / 28,000 | [README](props/kimchi/README.md) | [kimchi.js](props/kimchi/kimchi.js) | [kimchi.png](references/kimchi.png) · [kimchi-inside.png](references/kimchi-inside.png) |
+| `tiller` | 경운기 | 참조형 길이 약 2.3 m | 16,180 / 24,000 | [README](props/tiller/README.md) | [tiller.js](props/tiller/tiller.js) | [tiller.png](references/tiller.png) |
+| `village-speaker` | 마을 방송 확성기 | 전봇대 2.2 m · 가로대 1.55 m | 6,968 / 16,000 | [README](props/village-speaker/README.md) | [village-speaker.js](props/village-speaker/village-speaker.js) | [village-speaker.png](references/village-speaker.png) |
+| `jangdok` | 장독대 | 참조형 큰 독 약 0.84 m | 7,644 / 20,000 | [README](props/jangdok/README.md) | [jangdok.js](props/jangdok/jangdok.js) | [jangdok.png](references/jangdok.png) |
 | `darai` | 빨간 고무 다라이 | 지름 0.80 m · 깊이 0.30 m | 4,624 / 12,000 | [README](props/darai/README.md) | [darai.js](props/darai/darai.js) | [darai.png](references/darai.png) |
 | `crt-tv` | 브라운관 TV | 너비 0.70 m · 안테나 포함 약 1.04 m | 4,056 / 18,000 | [README](props/crt-tv/README.md) | [crt-tv.js](props/crt-tv/crt-tv.js) | [crt-tv.png](references/crt-tv.png) |
-| `rice-cooker` | 꽃무늬 보온밥솥 | 지름 약 0.32 m · 손잡이 포함 0.37 m | 6,304 / 16,000 | [README](props/rice-cooker/README.md) | [rice-cooker.js](props/rice-cooker/rice-cooker.js) | [rice-cooker.png](references/rice-cooker.png) |
-| `stand-fan` | 스탠드 선풍기 | 높이 약 1.2 m · 망 지름 0.62 m | 14,020 / 20,000 | [README](props/stand-fan/README.md) | [stand-fan.js](props/stand-fan/stand-fan.js) | [stand-fan.png](references/stand-fan.png) |
+| `rice-cooker` | 꽃무늬 보온밥솥 | 지름 약 0.32 m · 손잡이 포함 0.37 m | 5,496 / 16,000 | [README](props/rice-cooker/README.md) | [rice-cooker.js](props/rice-cooker/rice-cooker.js) | [rice-cooker.png](references/rice-cooker.png) |
+| `stand-fan` | 스탠드 선풍기 | 높이 약 1.2 m · 망 지름 0.62 m | 11,136 / 20,000 | [README](props/stand-fan/README.md) | [stand-fan.js](props/stand-fan/stand-fan.js) | [stand-fan.png](references/stand-fan.png) |
 | `rice-dispenser` | 계량 쌀통 | 가로 0.40 m · 높이 0.62 m | 2,946 / 3,000 | [README](props/rice-dispenser/README.md) | [rice-dispenser.js](props/rice-dispenser/rice-dispenser.js) | [rice-dispenser.jpg](references/rice-dispenser.jpg) |
 | `yeontan-stove` | 연탄 화덕 | 화덕 높이 0.38 m · 주전자 포함 0.62 m | 4,496 / 8,000 | [README](props/yeontan-stove/README.md) | [yeontan-stove.js](props/yeontan-stove/yeontan-stove.js) | [yeontan-stove.png](references/yeontan-stove.png) |
-| `handcart` | 리어카 | 길이 2.1 m · 너비 1.0 m | 5,448 / 9,000 | [README](props/handcart/README.md) | [handcart.js](props/handcart/handcart.js) | [handcart.png](references/handcart.png) |
+| `handcart` | 리어카 | 길이 2.1 m · 너비 1.0 m | 5,740 / 9,000 | [README](props/handcart/README.md) | [handcart.js](props/handcart/handcart.js) | [handcart.png](references/handcart.png) |
 | `popper` | 뻥튀기 기계 | 가로 1.6 m · 높이 0.95 m | 8,388 / 10,000 | [README](props/popper/README.md) | [popper.js](props/popper/popper.js) | [popper.png](references/popper.png) |
 
 ## 공통 런타임 API

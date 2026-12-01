@@ -2,7 +2,7 @@
 
 - **세트**: [시골 마당 (Country Yard)](../../README.md)
 - **규격**: 높이 약 1.2 m · 망 지름 0.62 m
-- **삼각형 / 예산**: `14,020 / 20,000 △`
+- **삼각형 / 예산**: `11,136 / 20,000 △`
 - **윤곽 겹침률 (IoU)**: `72.1%` · **지면 침하**: 없음 (`minY >= 0m`)
 - **라이브 3D 미리보기**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/stand-fan/stand-fan.preview.html
 
