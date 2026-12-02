@@ -6,6 +6,7 @@ import { createRiceMill } from './buildings/rice-mill/rice-mill.js';
 import { createMarketStall } from './buildings/market-stall/market-stall.js';
 import { createMarketArch } from './buildings/market-arch/market-arch.js';
 import { createVillagePump } from './buildings/village-pump/village-pump.js';
+import { createBusStop } from './buildings/bus-stop/bus-stop.js';
 
 import { createVideoRental } from './buildings/video-rental/video-rental.js';
 
@@ -126,5 +127,18 @@ export const catalog = [
     note: '콘크리트 주춧돌 위 철제 트러스 기둥, 주홍빛 읍내시장 아치 간판, 줄에 매단 오일장 깃발을 구성했습니다.',
     position: [4.5, 0, 5.4],
     rotationY: -0.18
+  },
+  {
+    id: 'bus-stop',
+    name: '시골 버스 정류장',
+    zone: '읍내 시장',
+    accent: '#5F8A5A',
+    create: createBusStop,
+    budget: 5000,
+    size: '너비 2.85 m · 높이 2.40 m · 깊이 1.35 m',
+    gag: '표지판이 팽이처럼 빙글 돌고 처마 알전구가 깜빡이며, 벤치 밑에 숨어 있던 시골 닭이 푸드덕 튀어나와 깃털을 날리며 도망칩니다.',
+    note: '나무 기둥과 골함석 차양·세월 탄 나무 벤치·초록 원형 정류장 표지판·비닐 느낌의 버스 시간표·전단지·노을 처마 알전구를 구현했습니다.',
+    position: [-10.2, 0, 6.4],
+    rotationY: 0.38
   }
 ];

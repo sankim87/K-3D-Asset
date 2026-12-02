@@ -233,7 +233,8 @@ const PROP_LAYOUT = {
   'gomusin': { pos: [-5.2, 0, -1.7], rotY: 0.14 },
   'dosirak': { pos: [3.35, 0, 2.35], rotY: 0.14 },
   'phone-booth': { pos: [-1.9, 0, 2.9], rotY: 0.3 },
-  'cargo-bike': { pos: [-4.6, 0, 3.25], rotY: 0 }
+  'cargo-bike': { pos: [-4.6, 0, 3.25], rotY: 0 },
+  'nureongi': { pos: [-7.5, 0, 3.8], rotY: 0.25 }
 };
 
 function makeBuildingIconSvg(accent) {

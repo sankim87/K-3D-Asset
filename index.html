@@ -384,7 +384,7 @@
         <h2>한국 정서 Three.js 절차적 3D 에셋 모음</h2>
         <p>
           외부 텍스처나 <code>.glb</code> 없이 순수 Three.js ES Module과 512·1024px 절차적 PBR 재질로 구현한 3D 소품 아카이브입니다.
-          첫 번째 테마 <b>시골 마당 세트 23종</b>은 레퍼런스 원화, 정면·측면·후면·개그 렌더, 개별 미리보기 HTML, 그리고 필요한 소품 하나만 바로 꺼내 쓸 수 있는 독립 모듈과 문서를 포함합니다.
+          첫 번째 테마 <b>시골 마당 세트 24종</b>은 레퍼런스 원화, 정면·측면·후면·개그 렌더, 개별 미리보기 HTML, 그리고 필요한 소품 하나만 바로 꺼내 쓸 수 있는 독립 모듈과 문서를 포함합니다.
         </p>
         <div class="cta-row">
           <a class="btn primary" href="./sets/country-yard/index.html">시골 마당 3D 쇼케이스 열기</a>
@@ -400,10 +400,10 @@
 
     <div class="section-head">
       <div>
-        <h2>시골 마당 세트 (23종)</h2>
+        <h2>시골 마당 세트 (24종)</h2>
       </div>
       <div class="metrics-bar">
-        <span>총 153,154 △</span>
+        <span>총 159,110 △</span>
         <span>평균 윤곽 IoU 77.0%</span>
         <span>전 에셋 minY ≥ -0.002m</span>
         <span>런타임 콘솔 에러 0</span>
@@ -418,7 +418,7 @@
       </div>
     </div>
 
-    <section id="asset-grid" class="grid" aria-label="시골 마당 3D 에셋 23종 목록"></section>
+    <section id="asset-grid" class="grid" aria-label="시골 마당 3D 에셋 24종 목록"></section>
 
     <style>
       .set02-band {
@@ -652,10 +652,10 @@
       <div class="set02-hero">
         <div>
           <span class="set02-badge">SET 02 · VILLAGE &amp; MARKET</span>
-          <h2>시골 동네·읍내 시장 장소 에셋 9종</h2>
+          <h2>시골 동네·읍내 시장 장소 에셋 10종</h2>
           <p>
-            할머니 슬레이트집과 돌담 철대문, 마을 작두펌프 평상에서 만물상회·삼거리 이발관·떡방앗간·오일장 좌판·읍내시장 아치까지 1980~90년대 정서를 담은 건축·장소 세트입니다.
-            Set 01 소품 23종을 마당과 장터 앞에 바로 배치해 통합 씬을 연출할 수 있습니다.
+            할머니 슬레이트집과 돌담 철대문, 마을 작두펌프 평상에서 만물상회·삼거리 이발관·떡방앗간·오일장 좌판·읍내시장 아치·시골 버스 정류장까지 1980~90년대 정서를 담은 건축·장소 세트입니다.
+            Set 01 소품 24종을 마당과 장터 앞에 바로 배치해 통합 씬을 연출할 수 있습니다.
           </p>
           <div class="set02-actions">
             <a class="set02-btn set02-btn-primary" href="./sets/village-market/index.html">시골 동네·읍내 시장 3D 쇼케이스 열기 →</a>
@@ -668,21 +668,21 @@
       </div>
 
       <div class="set02-metrics">
-        <div class="set02-metric"><strong>총 28,988 △</strong><span>9개 건물·장소 합산 폴리곤</span></div>
-        <div class="set02-metric"><strong>9개 장소</strong><span>시골 마당 3종 · 읍내 시장 6종</span></div>
+        <div class="set02-metric"><strong>총 30,590 △</strong><span>10개 건물·장소 합산 폴리곤</span></div>
+        <div class="set02-metric"><strong>10개 장소</strong><span>시골 마당 3종 · 읍내 시장 7종</span></div>
         <div class="set02-metric"><strong>전 에셋 y=0 접지</strong><span>checkGround 자동 검증 통과</span></div>
         <div class="set02-metric"><strong>노을 점등 · Set 01 합동 배치</strong><span>Sobel 노멀맵 + 개그 연출</span></div>
       </div>
 
       <div class="set02-bar">
-        <h3>장소별 개별 에셋 9종</h3>
+        <h3>장소별 개별 에셋 10종</h3>
         <div class="set02-toggle" role="group" aria-label="Set 02 썸네일 보기 전환">
           <button id="v-show-model" type="button" aria-pressed="true">3D 모델 보기</button>
           <button id="v-show-action" type="button" aria-pressed="false">연출 동작 보기</button>
         </div>
       </div>
 
-      <div id="village-grid" class="grid" aria-label="시골 동네·읍내 시장 3D 에셋 9종 목록"></div>
+      <div id="village-grid" class="grid" aria-label="시골 동네·읍내 시장 3D 에셋 10종 목록"></div>
     </section>
 
     <section class="usage-box">
@@ -907,18 +907,27 @@ await fan.playGag();</code></pre>
         fn: 'createPhoneBooth',
         name: '공중전화 부스',
         size: '높이 2.25 m · 가로 0.95 m',
-        tris: '2,856 / 6,000 △',
-        desc: '은회색 알루미늄 틀, 진청 지붕판, 3면 유리와 여닫이문, 상아색 다이얼 공중전화, 전화번호부 선반, 노을 점등.',
-        gag: '개그: 아무도 없는데 벨이 울리고, 수화기가 튀어 오르며 반환구에서 동전이 쏟아집니다.'
+        tris: '3,520 / 6,000 △',
+        desc: '차가운 은회색 알루미늄 틀, 진청 오버행 지붕판, 3면 통유리(빗살 반사)와 여닫이문, 장착기둥 위 다이얼 공중전화, 반원형 선반, 노을 점등.',
+        gag: '개그: 아무도 없는데 벨이 울리고(음파 고리), 수화기가 튀어 오르며 반환구에서 동전이 쏟아집니다.'
       },
       {
         id: 'cargo-bike',
         fn: 'createCargoBike',
         name: '짐자전거',
         size: '길이 1.85 m · 핸들 높이 1.10 m',
-        tris: '5,068 / 9,000 △',
-        desc: '검정 다이아몬드 프레임, 28인치 18스포크 바퀴, 양발 받침대, 평판 짐받이, 막걸리 말통 2개와 버건디 안장.',
+        tris: '5,684 / 9,000 △',
+        desc: '검정 다이아몬드 프레임, 28인치 두툼한 타이어와 크롬 18스포크, 양발 받침대, 5단 철제 짐받이, 큰 막걸리 말통 2개와 진갈색 버건디 안장.',
         gag: '개그: 따르릉 벨이 울리자 받침대가 풀려 자전거가 휘청거리다 겨우 다시 섭니다.'
+      },
+      {
+        id: 'nureongi',
+        fn: 'createNureongi',
+        name: '누렁이와 나무 개집',
+        size: '개집 가로 0.68 m · 깊이 0.54 m',
+        tris: '4,676 / 8,000 △',
+        desc: '아치형 출입구 나무 판자 개집과 녹슨 골판 함석 지붕, 누렁이 명패, 스컬프팅 각면 로우폴리 누렁이(반접힘 귀·크림 가슴/양말·C자 꼬리), 모서리 13단 U자 쇠사슬과 사다리꼴 양은 밥그릇.',
+        gag: '개그: 귓바퀴를 쫑긋하고 꼬리를 프로펠러처럼 돌리며 세 번 왈왈 짖어 개집과 밥그릇이 들썩입니다.'
       }
     ];
 
@@ -1141,6 +1150,16 @@ await fan.playGag();</code></pre>
         tris: '3,306 / 5,000 △',
         size: '6.8 × 4.65 × 1.15 m',
         desc: '콘크리트 주춧돌 위 철제 트러스 기둥, 주홍빛 읍내시장 아치 간판, 줄에 매단 오일장 깃발을 구성했습니다.'
+      },
+      {
+        id: 'bus-stop',
+        name: '시골 버스 정류장',
+        zone: '읍내 시장',
+        accent: '#5F8A5A',
+        fn: 'createBusStop',
+        tris: '1,602 / 5,000 △',
+        size: '2.85 × 2.40 × 1.35 m',
+        desc: '나무 기둥과 골함석 차양, 세월 탄 나무 벤치, 초록 원형 정류장 표지판, 버스 시간표·전단지, 노을 처마 알전구를 구현했습니다.'
       }
     ];
 
