@@ -8,9 +8,9 @@ export function createMompe(options={}) {
 
   const print=clothPattern();
   print.wrapT=print.wrapS=THREE.RepeatWrapping;
-  print.repeat.set(1.45,1.45);
-  const fabric=finishMaterial(paint('#ffffff',{map:print,side:THREE.DoubleSide,flatShading:false}),'textile',{normalScale:0.35,fade:.20});
-  const bandMat=finishMaterial(paint('#b83e64',{side:THREE.DoubleSide,flatShading:false}),'textile',{normalScale:0.42});
+  print.repeat.set(1.32,1.32);
+  const fabric=finishMaterial(paint('#ffffff',{map:print,side:THREE.DoubleSide,flatShading:false}),'textile',{normalScale:0.35,fade:.05});
+  const bandMat=finishMaterial(paint('#cc2257',{side:THREE.DoubleSide,flatShading:false}),'textile',{normalScale:0.42});
   const timber=finishMaterial('#9a7751','timber',{normalScale:0.65,flatShading:true,age:.55,fade:.16});
   const pegWood=finishMaterial('#c49f72','timber',{normalScale:0.40});
   const ropeMat=finishMaterial('#b39a6d','canvas',{normalScale:0.55});
@@ -88,18 +88,18 @@ export function createMompe(options={}) {
   parts.pants.waist=waist;
 
   const bandMesh=shell(waist,[
-    [-.052,.250,.086],
-    [-.038,.258,.092],
-    [-.022,.254,.088],
-    [-.006,.260,.091],
-    [.004,.248,.084]
+    [-.052,.216,.090],
+    [-.038,.223,.095],
+    [-.022,.219,.091],
+    [-.006,.224,.094],
+    [.004,.214,.086]
   ],bandMat,40);
   // Inner cotton waistband lining ring visible when wind lifts the pants
-  const liningMat=finishMaterial(paint('#e3a7b9',{side:THREE.DoubleSide}),'textile',{normalScale:0.25});
-  const innerBand=shell(waist,[[-.048,.230,.076],[-.002,.236,.078]],liningMat,32);
+  const liningMat=finishMaterial(paint('#f07d9f',{side:THREE.DoubleSide}),'textile',{normalScale:0.25});
+  const innerBand=shell(waist,[[-.048,.199,.080],[-.002,.204,.082]],liningMat,32);
   const bp=bandMesh.geometry.attributes.position;
   for(let i=0;i<bp.count;i++){
-    const a=Math.atan2(bp.getX(i)/.248,bp.getZ(i)/.090);
+    const a=Math.atan2(bp.getX(i)/.214,bp.getZ(i)/.090);
     const f=1+.042*Math.cos(a*24)+.012*Math.sin(a*9);
     bp.setXYZ(i,bp.getX(i)*f,bp.getY(i)+.004*Math.sin(a*12),bp.getZ(i)*f*(1-ease((bp.getY(i)+.052)/.056)*.94));
   }
@@ -108,32 +108,41 @@ export function createMompe(options={}) {
   for(let i=0;i<lining.count;i++)lining.setZ(i,lining.getZ(i)*(1-.94*ease((lining.getY(i)+.052)/.056)));
   innerBand.geometry.computeVertexNormals();
 
-  // Smooth, voluminous A-line/balloon legs matching reference silhouette
-  const chains=[],skins=[],length=.89,segments=6,sides=28;
+  // One body from the waist to the crotch (rise), then two gathered balloon
+  // legs. Each leg owns half of the rise: its inner half is squared off into a
+  // flat wall on the centre seam, so the two halves read as a single front panel
+  // until the crotch, where the walls peel apart into the inseam.
+  const chains=[],skins=[],length=.89,segments=6,sides=28,crotch=.40;
+  const smoothMax=(p,q,k)=>(p+q+Math.sqrt((p-q)*(p-q)+k*k))/2;
+  function profile(t){
+    const gather=ease((t-.84)/.16);
+    const outer=.204+.128*ease(t/.80)-.058*gather;
+    const inner=-.004+.072*ease((t-crotch)/.48)+.064*gather;
+    const depth=(.090+.040*Math.sin(Math.PI*Math.min(1,t/.86)**.9))*(1-.46*gather);
+    return {outer,inner,depth,gather,square:1-ease((t-crotch+.06)/.30)};
+  }
+  const cuffProfile=profile(1),cuffCenter=(cuffProfile.outer+cuffProfile.inner)/2;
   for(const [side,sign] of [['L',-1],['R',1]]){
     const chain=[],panels=[];let parent=waist;
     function ringPoint(t,a){
-      // Keep top 28% joined cleanly at center crotch seam before separating cleanly into left/right legs
-      const split=ease((t-.14)/.42);
-      const gather=ease((t-.78)/.22);
-      const bell=Math.sin(Math.PI*Math.pow(t,.92));
-      const rad=.100 + .065*bell - .032*gather;
-      const half=.118 + .050*split + .014*Math.sin(t*2.4);
-      const sin=Math.sin(a), cos=Math.cos(a);
+      const {outer,inner,depth,gather,square}=profile(t);
+      // Work in leg-local space where +sin always points away from the centre seam.
+      const sin=sign*Math.sin(a), cos=Math.cos(a), out=sin>0;
+      // Vertical elastic folds at the waist and cuff, a few soft drapes between.
       const drape=Math.cos(7*a+2.0*t+sign*.6);
-      const pleat=(.018*(1-ease(t/.30)) + .018*gather + .010)*drape + .006*Math.cos(4*a-5*t);
-      const innerOver=sign*.125+sin*.124;
-      // Add the fullness on the outer seam. The inner seam needs clearance
-      // as the six joints flex, and the cuff retains its measured diameter.
-      const fullness=sign*sin<0?.72:1+.40*bell*split;
-      const atLeg=sign*half+sin*(rad+pleat)*fullness;
-      const x=innerOver*(1-split) + atLeg*split;
-      const z=cos*(.085 + .055*bell + pleat*(.5+.5*split))*(1-.36*gather);
-      const hem=(.008*Math.sin(6*a+t*7+sign)*Math.sin(Math.PI*t));
-      return [x,-.044-length*t+hem,z];
+      const pleat=(.10*(1-ease(t/.26))+.12*gather+.035)*drape*(out?1:.5);
+      const cx=(outer+inner)/2, rx=(outer-inner)/2;
+      // The inner half squares off (p<1) so its front stays full depth up to the seam.
+      const p=out?1:.28+.72*(1-square);
+      const sx=Math.sign(sin)*Math.abs(sin)**p, sz=Math.sign(cos)*Math.abs(cos)**(out?1:p);
+      let x=cx+rx*sx*(1+pleat*.35);
+      if(!out)x=-smoothMax(-x,-inner,.010*(1-square)+.002);
+      const z=depth*sz*(1+pleat*.5);
+      const hem=.008*Math.sin(6*a+t*7+sign)*Math.sin(Math.PI*t);
+      return [sign*x,-.044-length*t+hem,z];
     }
     for(let i=0;i<segments;i++){
-      const centerX=sign*.138;
+      const centerX=sign*.150;
       const g=group(parent,'leg'+side+i,i?0:centerX,i?-length/segments:-.044,0);
       const pos=[],uv=[],ind=[];
       for(let row=0;row<4;row++){
@@ -158,11 +167,11 @@ export function createMompe(options={}) {
       panel.frustumCulled=false;
       if(i===segments-1){
         const cuff=shell(g,[
-          [0,.070,.054],
-          [-.025,.073,.056],
-          [-.050,.070,.054]
+          [0,.078,.054],
+          [-.025,.082,.057],
+          [-.050,.078,.054]
         ],bandMat,48);
-        cuff.position.set(sign*(.030+.014*Math.sin(2.4)),-length/segments+.018,0);
+        cuff.position.set(sign*cuffCenter-centerX,-length/segments+.018,0);
         const cp=cuff.geometry.attributes.position;
         for(let n=0;n<cp.count;n++){
           const ca=Math.atan2(cp.getX(n),cp.getZ(n));
@@ -171,8 +180,8 @@ export function createMompe(options={}) {
         }
         cuff.geometry.computeVertexNormals();
         // Inner ankle cuff cotton lining & stitched seam lip sealed seamlessly to leg end
-        const innerCuff=cyl(g,.060,.056,.030,liningMat,sign*(.030+.014*Math.sin(2.4)),-length/segments+.002,0,20);
-        innerCuff.scale.z=.78;
+        const innerCuff=cyl(g,.071,.067,.030,liningMat,sign*cuffCenter-centerX,-length/segments+.002,0,20);
+        innerCuff.scale.z=.70;
       }
       chain.push(g);
       parent=g;

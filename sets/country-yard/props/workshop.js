@@ -78,25 +78,26 @@ export function texture(draw,size=512) {
 
 export function clothPattern() {
   return texture((c,s)=>{
-    c.fillStyle='#c94a71';c.fillRect(0,0,s,s);
+    // Saturated raspberry cotton: 80s market-stall mompe prints were loud, not pastel.
+    c.fillStyle='#d8285e';c.fillRect(0,0,s,s);
     // Subtle mottled dye variation across the printed cotton
     for(let i=0;i<160;i++){
       const fx=((i*193)%499)/499*s, fy=((i*317)%503)/503*s, rad=16+(i%5)*9;
-      c.fillStyle=i%2?'rgba(235,112,148,.07)':'rgba(145,35,72,.06)';
+      c.fillStyle=i%2?'rgba(244,70,120,.08)':'rgba(140,16,56,.07)';
       c.beginPath();c.arc(fx,fy,rad,0,TAU);c.fill();
     }
     const sc=s/256;
-    for(const [x,y,r,ang] of [[42,56,33,.3],[164,144,37,1.2],[214,34,25,.7],[48,205,29,1.5]]) {
+    for(const [x,y,r,ang] of [[46,58,38,.3],[170,146,41,1.2],[218,30,28,.7],[50,206,33,1.5]]) {
       c.save();c.translate(x*sc,y*sc);c.rotate(ang);
       const R=r*sc;
       for(const [dx,dy,a] of [[R*.94,R*.75,-.7],[-R*.90,-R*.73,-.6]]) {
-        c.fillStyle='#6c8c5e';c.beginPath();c.ellipse(dx,dy,R*.32,R*.72,a,0,TAU);c.fill();
+        c.fillStyle='#3f9a48';c.beginPath();c.ellipse(dx,dy,R*.32,R*.72,a,0,TAU);c.fill();
       }
       for(let i=0;i<5;i++){
         c.rotate(TAU/5);
-        c.fillStyle='#f0e9d6';c.beginPath();c.ellipse(0,-R*.54,R*.40,R*.58,0,0,TAU);c.fill();
+        c.fillStyle='#fffaf0';c.beginPath();c.ellipse(0,-R*.54,R*.40,R*.58,0,0,TAU);c.fill();
       }
-      c.fillStyle='#deb442';c.beginPath();c.arc(0,0,R*.26,0,TAU);c.fill();
+      c.fillStyle='#ffbf1a';c.beginPath();c.arc(0,0,R*.26,0,TAU);c.fill();
       c.restore();
     }
   },512);
