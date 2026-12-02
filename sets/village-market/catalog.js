@@ -7,7 +7,22 @@ import { createMarketStall } from './buildings/market-stall/market-stall.js';
 import { createMarketArch } from './buildings/market-arch/market-arch.js';
 import { createVillagePump } from './buildings/village-pump/village-pump.js';
 
+import { createVideoRental } from './buildings/video-rental/video-rental.js';
+
 export const catalog = [
+  {
+    id: 'video-rental',
+    name: '은하비디오',
+    zone: '읍내 시장',
+    accent: '#35645c',
+    create: createVideoRental,
+    budget: 8000,
+    size: '정면 폭 4.2 m · 지붕 높이 3.2 m',
+    gag: '반납구가 VHS를 삼켰다가 도로 밀어내고 덮개가 닫힙니다.',
+    note: '청록 간판 아래 유리문과 세 줄의 VHS 진열창, 금속 반납구와 노을 형광등을 구성했습니다.',
+    position: [10.6, 0, -5.9],
+    rotationY: 0
+  },
   {
     id: 'grandma-house',
     name: '할머니 슬레이트집',

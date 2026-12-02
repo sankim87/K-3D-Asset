@@ -30,10 +30,10 @@ K-3D-Asset/
 │       ├── vendor/addons/            # three.js r183 GLTFLoader·BufferGeometryUtils·SkeletonUtils
 │       └── README.md                 # 캐릭터 사양·API·라이선스
 └── sets/
-    ├── country-yard/                 # [Set 01] 시골 마당 세트 (21종)
+    ├── country-yard/                 # [Set 01] 시골 마당 세트 (23종)
     │   ├── index.html                # 마당 전체 & 소품별 인터랙티브 3D 쇼케이스
     │   ├── compare.html              # 레퍼런스·수정 전후 비교 리포트
-    │   ├── catalog.js                # 21종 카탈로그·배치 좌표·예산 정의
+    │   ├── catalog.js                # 23종 카탈로그·배치 좌표·예산 정의
     │   ├── studio.js                 # 스튜디오 조명·접지 그림자·카메라 프리셋
     │   ├── references/               # 생성 레퍼런스 원화 (PNG 20종 + 쌀통 JPG + kimchi-inside.png)
     │   ├── renders/                  # 360°(-model/-side/-back)·개그(-action) 렌더 및 비교 시트
@@ -45,13 +45,13 @@ K-3D-Asset/
     │           ├── <asset-id>.js           # 개별 3D 에셋 모듈 (create*)
     │           ├── <asset-id>.preview.html # 해당 소품 단독 3D 미리보기 HTML
     │           └── README.md               # 개별 소품 설명·레퍼런스 연계·사용 예제
-    └── village-market/               # [Set 02] 시골 동네·읍내 시장 세트 (8종)
+    └── village-market/               # [Set 02] 시골 동네·읍내 시장 세트 (9종)
         ├── index.html                # 동네·시장 전체 & 개별 건물 3D 쇼케이스 (Set 01 합동 배치 지원)
         ├── README.md                 # Set 02 세트 사양·구획·개그 연출·합동 배치 문서
-        ├── catalog.js                # 8종 카탈로그·배치 좌표·예산·연출 정의
+        ├── catalog.js                # 9종 카탈로그·배치 좌표·예산·연출 정의
         ├── studio.js                 # 스튜디오 3점 조명·RoomEnvironment·노을 모드·접지 그림자
         ├── gallery.js / gallery.css  # 인터랙티브 뷰어·HUD·Set 01 동적 합동 로더
-        ├── renders/                  # 통합 3종 + 건물별(-model/-action) WebP 렌더 19종
+        ├── renders/                  # 마을 전경 3종, 건물별 모델·동작 및 은하비디오 대여대 WebP 렌더
         ├── vendor/                   # 오프라인(file://) 실행용 Three.js & local-preview.js 번들
         └── buildings/
             ├── workshop.js           # 공통 건축 빌더·Sobel 노멀 연동·autoGround·checkGround
@@ -64,7 +64,7 @@ K-3D-Asset/
 
 ---
 
-## Set 01 · 시골 마당 (Country Yard · 21종)
+## Set 01 · 시골 마당 (Country Yard · 23종)
 
 | 레퍼런스 | 3D 모델 | 소품명 (`id`) | 특징 및 상호작용 (`playGag`) | 삼각형 | 문서 · 미리보기 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
@@ -89,6 +89,8 @@ K-3D-Asset/
 | <img src="sets/country-yard/references/dosirak.png" width="84"> | <img src="sets/country-yard/renders/dosirak-model.webp" width="84"> | **난롯가 양은 도시락**<br>`dosirak` | 덮개가 옆으로 들리고 흰밥 위 달걀프라이가 한 번 들썩입니다. | 5,088 △ | [개별 문서](sets/country-yard/props/dosirak/README.md) · [모듈](sets/country-yard/props/dosirak/dosirak.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/dosirak/dosirak.preview.html) |
 | <img src="sets/country-yard/references/phone-booth.png" width="84"> | <img src="sets/country-yard/renders/phone-booth-model.webp" width="84"> | **공중전화 부스**<br>`phone-booth` | 은회색 알루미늄 틀·진청 지붕판·3면 유리와 여닫이문·다이얼 공중전화·전화번호부·노을 점등. 벨이 울리며 수화기가 튀고 동전 8개가 쏟아짐. | 2,856 △ | [개별 문서](sets/country-yard/props/phone-booth/README.md) · [모듈](sets/country-yard/props/phone-booth/phone-booth.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/phone-booth/phone-booth.preview.html) |
 | <img src="sets/country-yard/references/cargo-bike.png" width="84"> | <img src="sets/country-yard/renders/cargo-bike-model.webp" width="84"> | **짐자전거**<br>`cargo-bike` | 검정 다이아몬드 프레임·28인치 18스포크 바퀴·양발 받침대·평판 짐받이·막걸리 말통 2개·버건디 안장. 벨이 울리며 받침대가 접혀 휘청거림. | 5,068 △ | [개별 문서](sets/country-yard/props/cargo-bike/README.md) · [모듈](sets/country-yard/props/cargo-bike/cargo-bike.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/cargo-bike/cargo-bike.preview.html) |
+| <img src="sets/country-yard/references/numeric-pager.png" width="84"> | <img src="sets/country-yard/renders/numeric-pager-model.webp" width="84"> | **숫자 삐삐**<br>`numeric-pager` | 두 번 짧게 떨린 뒤 액정에 8282가 나타납니다. | 1,406 △ | [개별 문서](sets/country-yard/props/numeric-pager/README.md) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/numeric-pager/numeric-pager.preview.html) |
+| <img src="sets/country-yard/references/portable-cassette.png" width="84"> | <img src="sets/country-yard/renders/portable-cassette-model.webp" width="84"> | **휴대용 카세트와 헤드폰**<br>`portable-cassette` | 재생 키가 눌리면 두 릴이 감기고 정지 키가 내려옵니다. | 3,880 △ | [개별 문서](sets/country-yard/props/portable-cassette/README.md) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/portable-cassette/portable-cassette.preview.html) |
 
 더 자세한 세트 기술 사양과 비교 시트는 [시골 마당 세트 문서](sets/country-yard/README.md)를 참고하세요.
 
@@ -102,10 +104,10 @@ K-3D-Asset/
 
 ---
 
-## Set 02 · 시골 동네·읍내 시장 (Village & Market · 8종)
+## Set 02 · 시골 동네·읍내 시장 (Village & Market · 9종)
 
-1980~90년대 한국 시골 마을 어귀와 읍내 오일장 골목을 연출하기 위한 **Three.js 절차적 건축·장소 에셋 8종**입니다.  
-Set 01(시골 마당 소품 21종)을 건물 마당과 장터 앞에 바로 올려 합동 씬으로 연출할 수 있으며, `y = 0` 자동 접지(`checkGround`), Sobel 탄젠트 스페이스 노멀맵·러프니스 PBR 텍스처(`surfaces.js`), 노을/야간 점등(`setSunset`), 개그/연출 애니메이션(`playGag()`)을 모두 지원합니다.
+1980~90년대 한국 시골 마을 어귀와 읍내 오일장 골목을 연출하기 위한 **Three.js 절차적 건축·장소 에셋 9종**입니다.
+Set 01(시골 마당 소품 23종)을 건물 마당과 장터 앞에 바로 올려 합동 씬으로 연출할 수 있으며, `y = 0` 자동 접지(`checkGround`), Sobel 탄젠트 스페이스 노멀맵·러프니스 PBR 텍스처(`surfaces.js`), 노을/야간 점등(`setSunset`), 개그/연출 애니메이션(`playGag()`)을 모두 지원합니다.
 
 | ID | 이름 | 구역 | 삼각형 수 | 기본 모델 | 연출 동작 (`playGag`) |
 | --- | --- | --- | :---: | :---: | :---: |
@@ -117,6 +119,9 @@ Set 01(시골 마당 소품 21종)을 건물 마당과 장터 앞에 바로 올�
 | [`rice-mill`](sets/village-market/buildings/rice-mill/README.md) | 떡방앗간 | 읍내 시장 | `3,160 △` | ![model](sets/village-market/renders/rice-mill-model.webp) | ![action](sets/village-market/renders/rice-mill-action.webp) |
 | [`market-stall`](sets/village-market/buildings/market-stall/README.md) | 오일장 좌판 천막 | 읍내 시장 | `3,622 △` | ![model](sets/village-market/renders/market-stall-model.webp) | ![action](sets/village-market/renders/market-stall-action.webp) |
 | [`market-arch`](sets/village-market/buildings/market-arch/README.md) | 읍내시장 입구 아치 | 읍내 시장 | `3,306 △` | ![model](sets/village-market/renders/market-arch-model.webp) | ![action](sets/village-market/renders/market-arch-action.webp) |
+| [`video-rental`](sets/village-market/buildings/video-rental/README.md) | [은하비디오](https://sankim87.github.io/K-3D-Asset/sets/village-market/buildings/video-rental/video-rental.preview.html) | 읍내 시장 | `1,654 △` | ![모델](sets/village-market/renders/video-rental-model.webp) | ![동작](sets/village-market/renders/video-rental-action.webp) |
+
+[은하비디오 대여대에 놓인 삐삐와 휴대용 카세트](sets/village-market/renders/saturday-counter.webp) · [원화와 제작 기획](concepts/saturday-street/README.md)
 
 ### Set 02 통합 쇼케이스 프리뷰
 

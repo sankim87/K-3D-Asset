@@ -1,3 +1,5 @@
+import {createNumericPager} from './props/numeric-pager/numeric-pager.js';
+import {createPortableCassette} from './props/portable-cassette/portable-cassette.js';
 import {createHojokban} from './props/hojokban/hojokban.js';
 import {createNajeonBox} from './props/najeon-box/najeon-box.js';
 import {createYugiSetting} from './props/yugi-setting/yugi-setting.js';
@@ -40,6 +42,9 @@ function createRiceDispenserProp(options={}) {
 }
 
 export const catalog=[
+  ['numeric-pager','숫자 삐삐',createNumericPager,1800,'너비 0.065 m · 높이 0.044 m','두 번 짧게 떨린 뒤 액정에 8282가 나타납니다.','자주색 케이스 뒤에 벨트 클립을 달고 녹회색 숫자창과 두 개의 키를 구성했습니다.',[-0.76, 0, 1.56]],
+  ['portable-cassette','휴대용 카세트와 헤드폰',createPortableCassette,4500,'본체 너비 0.12 m · 높이 0.10 m','재생 키가 눌리면 두 릴이 감기고 정지 키가 내려옵니다.','은색 앞문과 남색 몸체 옆에 주황 스펀지 헤드폰과 플러그를 선으로 연결했습니다.',[-0.49, 0, 1.64]],
+
   ['mompe','꽃무늬 몸빼',createMompe,14000,'기둥 1.6 m · 바지 약 1.3 m','바람이 불면 허리에 고정된 바짓단이 아래로 갈수록 크게 휘고 왼쪽 집게가 벌어집니다.','채도를 높인 진분홍 512px 날염·직조 노멀맵, 허리에서 밑위까지 한 몸판으로 이어지다 가랑이에서 두 다리로 갈라지는 28각 곡면 실루엣, 발목 고무줄로 오므린 풍선형 다리통, 겉감을 안으로 접어 박은 허리 고무줄 접단과 열린 허리 입구, 기둥 밧줄·돌·풀잎과 함께 들릴 때 보이는 허리·발목 안감 테두리와 물림 홈·스프링이 있는 입체 빨래집게를 구현했습니다.',[-2.20,0,-1.25]],
   ['walker-cart','할머니 유모차',createWalkerCart,18000,'너비 0.55 m · 높이 0.85 m','유모차가 1 m를 내달려 급정거한 뒤 천천히 제자리로 돌아옵니다.','쿠션 등받이·캐스터 포크·5스포크 바퀴와 함께 보자기 속 흰 뿌리·잔뿌리·흰 대까지 이어진 통대파, 뚜껑이 열릴 때 드러나는 바구니 안쪽 배추·무·사과·보따리를 채웠습니다.',[-1.52,0,.35]],
   ['kimchi','포기김치',createKimchi,28000,'길이 약 0.35 m','밑동을 축으로 김치를 휘두르면 배춧잎이 벌어지고 양념 방울이 바닥에 튑니다.','내부 레퍼런스(kimchi-inside)에 맞춘 4단 동심원 구조(속대·버터옐로우 속심 봉오리·내/중/겉잎)와 초승달형 양념 패드·무채·쪽파·마늘·참깨 소를 채우고, 원심력·감쇠 탄성·포물선 낙하 물리 동작을 적용했습니다.',[.22,0,1.39]],

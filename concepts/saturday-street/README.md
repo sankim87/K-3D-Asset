@@ -16,6 +16,14 @@
 
 GitHub의 시골 마당 소품 21종, 마을·장터 장소 8종, 캐릭터와 원격 브랜치의 개별 모델 목록을 대조했어요. 기존 공중전화 부스는 삐삐를 받은 뒤 회신하는 장소로 다시 쓸 수 있어요. [검토한 저장소 버전](https://github.com/sankim87/K-3D-Asset/tree/7324fd84a803fb7f4418818482676ce15ea3e4f9)
 
+## 3D로 제작한 에셋
+
+[은하비디오](../../sets/village-market/buildings/video-rental/video-rental.preview.html) · [숫자 삐삐](../../sets/country-yard/props/numeric-pager/numeric-pager.preview.html) · [휴대용 카세트와 헤드폰](../../sets/country-yard/props/portable-cassette/portable-cassette.preview.html)
+
+![제작 원화와 실제 모델 비교](three-assets.jpg)
+
+마을 전체 보기에서 ‘시골마당 소품 불러오기’를 누르면 은하비디오 창가 대여대에 삐삐와 카세트가 함께 놓여요. [대여대 근접 렌더](../../sets/village-market/renders/saturday-counter.webp)
+
 ## 학생 시내버스 회수권 · student-bus-tickets
 
 ![다섯 칸이 이어진 살구색 회수권과 접은 묶음, 낱장](references/student-bus-tickets.webp)
