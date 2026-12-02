@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>할매 캐릭터 · K-3D-Asset</title>
+<script type="importmap">{"imports":{"three":"../../sets/country-yard/vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<style>
+  :root{--paper:#f5f2e9;--card:#fffdf6;--ink:#273b32;--muted:#586a5c;--line:#ccc9b8;--soft:#e7e6d7;--accent:#2c5846;--accent-soft:#dce5d8;
+    font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);line-height:1.5}
+  header{max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 16px 14px;border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-family:"AppleMyungjo","Batang",Georgia,serif;font-size:clamp(20px,2.6vw,30px)}
+  header a{font-size:13px;text-decoration:none;padding:6px 10px;border-radius:4px;background:var(--soft);color:inherit}
+  main{max-width:1200px;margin:auto;padding:18px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+  @media (max-width:820px){main{grid-template-columns:1fr}}
+  .stage{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;aspect-ratio:4/3}
+  canvas{display:block;width:100%;height:100%}
+  .toast{position:absolute;left:12px;bottom:12px;font:700 13px ui-monospace,monospace;background:var(--ink);color:#fbf3d9;padding:4px 10px;border-radius:3px;opacity:0;transition:opacity .2s}
+  .toast.on{opacity:1}
+  aside{display:flex;flex-direction:column;gap:14px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px}
+  .panel h2{margin:0 0 10px;font-size:15px}
+  .row{display:flex;flex-wrap:wrap;gap:8px}
+  button,select{font:inherit;font-size:14px;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:7px 12px;cursor:pointer}
+  button[aria-pressed="true"]{background:var(--accent);color:#fbf3d9;border-color:var(--accent)}
+  button.primary{background:var(--accent);color:#fbf3d9;border-color:var(--accent)}
+  select{width:100%}
+  p.hint{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>할매 캐릭터 · 동네 대소동</h1>
+  <a href="../../index.html">← K-3D-Asset</a>
+</header>
+<main>
+  <div class="stage"><canvas id="scene" aria-label="회전하고 확대할 수 있는 할매 3D 모델"></canvas><span class="toast" id="toast"></span></div>
+  <aside>
+    <div class="panel">
+      <h2>할매 고르기</h2>
+      <div class="row">
+        <button id="vA" aria-pressed="true">A 시장 패셔니스타</button>
+        <button id="vC" aria-pressed="false">C 로큰롤 농사 할매</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>동작</h2>
+      <div class="row">
+        <button id="nap">낮잠</button>
+        <button id="stir">뒤척임</button>
+        <button id="oing">오잉?</button>
+        <button id="gag" class="primary">벌떡 깨기</button>
+        <button id="idle">서 있기</button>
+      </div>
+      <p class="hint">드래그로 회전 · 휠 또는 두 손가락으로 확대</p>
+    </div>
+    <div class="panel">
+      <h2>표정</h2>
+      <select id="expr" aria-label="표정 고르기">
+        <option value="neutral">neutral · 평소</option>
+        <option value="sleep">sleep · 깊은 잠</option>
+        <option value="stir">stir · 뒤척임</option>
+        <option value="oing">oing · 오잉?</option>
+        <option value="shock">shock · 깨는 순간</option>
+        <option value="angry">angry · 호통</option>
+        <option value="grumble">grumble · 투덜거림</option>
+        <option value="pleased">pleased · 칭찬</option>
+        <option value="smug">smug · 의기양양</option>
+      </select>
+    </div>
+  </aside>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from '../../sets/country-yard/vendor/OrbitControls.js';
+import {createHalmae} from './halmae.js';
+
+const canvas=document.getElementById('scene');
+const r=new THREE.WebGLRenderer({canvas,antialias:true});
+r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;
+r.toneMapping=THREE.NeutralToneMapping;r.toneMappingExposure=1.05;
+const s=new THREE.Scene();s.background=new THREE.Color(0xe9e2d4);
+s.add(new THREE.HemisphereLight(0xffffff,0xc8bca8,2.8));
+const sun=new THREE.DirectionalLight(0xfff8ee,2.4);sun.position.set(3,6,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);s.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0xd9cdb5}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;s.add(floor);
+
+// 평상
+const wood=new THREE.MeshStandardMaterial({color:0xa87442,roughness:.8,flatShading:true});
+const pyeongsang=new THREE.Group();
+const top=new THREE.Mesh(new THREE.BoxGeometry(1.5,.08,1.0),wood);top.position.y=.38;top.castShadow=top.receiveShadow=true;pyeongsang.add(top);
+for(const [x,z] of [[-.68,-.42],[.68,-.42],[-.68,.42],[.68,.42]]){const l=new THREE.Mesh(new THREE.BoxGeometry(.08,.34,.08),wood);l.position.set(x,.17,z);l.castShadow=true;pyeongsang.add(l);}
+s.add(pyeongsang);
+
+const cam=new THREE.PerspectiveCamera(32,1,.1,100);cam.position.set(2.4,2.0,5.2);
+const ctl=new OrbitControls(cam,canvas);ctl.target.set(0,.95,0);ctl.enableDamping=true;ctl.update();
+
+const toast=document.getElementById('toast');let toastT=0;
+const SFX={stir:'음…?',oing:'오잉?',wake:'번쩍!'};
+const onSfx=n=>{toast.textContent='효과음: '+(SFX[n]||n);toast.classList.add('on');toastT=1.2;};
+
+const cache={};let h=null,variant='A',yaw=0;
+async function show(v){
+  variant=v;
+  for(const k of ['A','C'])document.getElementById('v'+k).setAttribute('aria-pressed',String(k===v));
+  if(h)s.remove(h.root);
+  h=cache[v]||(cache[v]=await createHalmae({variant:v,onSfx}));
+  s.add(h.root);nap();
+}
+function nap(){h.root.position.y=.42;h.root.rotation.y=yaw=-Math.PI/2;h.nap();h.say(variant==='C'?'드르렁… 퓨우…':'음냐… 우리 강새이…');}
+document.getElementById('vA').onclick=()=>show('A');
+document.getElementById('vC').onclick=()=>show('C');
+document.getElementById('nap').onclick=nap;
+document.getElementById('stir').onclick=()=>{nap();h.react(1);};
+document.getElementById('oing').onclick=()=>{nap();h.react(2);};
+document.getElementById('gag').onclick=()=>{nap();yaw=0;h.playGag(variant==='C'?'니 거 딱 서래이!\n오늘 호미 맛 좀 볼래?':undefined);};
+document.getElementById('idle').onclick=()=>{yaw=0;h.stand();h.say('');};
+document.getElementById('expr').onchange=e=>h.expr(e.target.value,.3);
+
+function resize(){const w=canvas.clientWidth,hh=canvas.clientHeight;r.setSize(w,hh,false);cam.aspect=w/hh;cam.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(canvas);resize();
+const clock=new THREE.Clock();
+r.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);if(h){h.root.rotation.y+=(yaw-h.root.rotation.y)*Math.min(1,dt*4);h.update(dt);}
+  if(toastT>0){toastT-=dt;if(toastT<=0)toast.classList.remove('on');}
+  ctl.update();r.render(s,cam);});
+await show('A');
+</script>
+</body>
+</html>
