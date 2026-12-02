@@ -58,6 +58,10 @@ halmae.update(dt);
 
 ![두 할매의 눈꺼풀과 사선 얼굴](renders/halmae-lids.webp)
 
+평소 홍조와 웃는 입의 전후 비교예요. 위는 A, 아래는 C이고, 각 표정에서 왼쪽이 수정 전이에요.
+
+![평소 홍조와 기쁜 표정 비교](renders/halmae-smile.webp)
+
 ## 표정 9종
 
 <img src="renders/halmae-expressions.webp" width="720" alt="할매 표정 9종">
