@@ -11,7 +11,7 @@
 
 ## 세트 요약 지표
 
-- **소품 수**: 22종 (총 `153,046 △`)
+- **소품 수**: 22종 (총 `153,824 △`)
 - **평균 윤곽 겹침률 (IoU)**: `77.0%` (초기 10종 레퍼런스 이미지 기준)
 - **물리 정합성**: 전 소품 정지·개그 프레임 지면 침하 없음 (`minY >= -0.002m`), 콘솔 에러 `0건`
 - **질감 및 셰이딩**: `surfaces.js`의 512px 절차적 PBR 맵(Albedo, Relief/Bump, Sobel Normal, Roughness, Metalness) 및 `MeshPhysicalMaterial` Clearcoat 적용
@@ -52,7 +52,7 @@
 | `dosirak` | [난롯가 양은 도시락](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/dosirak/dosirak.preview.html) | 몸통 너비 약 0.19 m | 5,088 / 8,000 | [README](props/dosirak/README.md) | [dosirak.js](props/dosirak/dosirak.js) | [dosirak.png](references/dosirak.png) |
 | `phone-booth` | [공중전화 부스](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/phone-booth/phone-booth.preview.html) | 높이 2.25 m · 가로 0.95 m | 3,520 / 6,000 | [README](props/phone-booth/README.md) | [phone-booth.js](props/phone-booth/phone-booth.js) | [phone-booth.png](references/phone-booth.png) |
 | `cargo-bike` | [짐자전거](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/cargo-bike/cargo-bike.preview.html) | 길이 1.85 m · 핸들 높이 1.10 m | 5,684 / 9,000 | [README](props/cargo-bike/README.md) | [cargo-bike.js](props/cargo-bike/cargo-bike.js) | [cargo-bike.png](references/cargo-bike.png) |
-| `nureongi` | [누렁이와 나무 개집](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/nureongi/nureongi.preview.html) | 개집 가로 0.95 m · 깊이 1.10 m | 3,898 / 8,000 | [README](props/nureongi/README.md) | [nureongi.js](props/nureongi/nureongi.js) | [nureongi.png](references/nureongi.png) |
+| `nureongi` | [누렁이와 나무 개집](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/nureongi/nureongi.preview.html) | 개집 가로 0.68 m · 깊이 0.54 m | 4,676 / 8,000 | [README](props/nureongi/README.md) | [nureongi.js](props/nureongi/nureongi.js) | [nureongi.png](references/nureongi.png) |
 
 ## 공통 런타임 API
 
