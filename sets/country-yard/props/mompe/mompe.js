@@ -10,6 +10,14 @@ export function createMompe(options={}) {
   print.wrapT=print.wrapS=THREE.RepeatWrapping;
   print.repeat.set(1.32,1.32);
   const fabric=finishMaterial(paint('#ffffff',{map:print,side:THREE.DoubleSide,flatShading:false}),'textile',{normalScale:0.35,fade:.05});
+  // The inside of the garment sits in its own shade; without this the open waist
+  // shows the print as brightly as the outside.
+  for(const m of [fabric]){
+    m.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n  if(!gl_FrontFacing) diffuseColor.rgb*=.42;');
+    };
+    m.customProgramCacheKey=()=>'mompe-inner-shade';
+  }
   const bandMat=finishMaterial(paint('#cc2257',{side:THREE.DoubleSide,flatShading:false}),'textile',{normalScale:0.42});
   const timber=finishMaterial('#9a7751','timber',{normalScale:0.65,flatShading:true,age:.55,fade:.16});
   const pegWood=finishMaterial('#c49f72','timber',{normalScale:0.40});
@@ -87,26 +95,45 @@ export function createMompe(options={}) {
   clothes.scale.set(reference?1.34:1,reference?1.36:1,1);
   parts.pants.waist=waist;
 
-  const bandMesh=shell(waist,[
-    [-.052,.216,.090],
-    [-.038,.223,.095],
-    [-.022,.219,.091],
-    [-.006,.224,.094],
-    [.004,.214,.086]
-  ],bandMat,40);
-  // Inner cotton waistband lining ring visible when wind lifts the pants
+  // Elastic casing sewn like a real waistband: the outer fabric runs up, folds
+  // over a rounded top edge and comes back down inside, with a stitch line that
+  // closes the casing. The waist stays an open oval; only the two clothespins
+  // squeeze the front and back layers together where they bite.
   const liningMat=finishMaterial(paint('#f07d9f',{side:THREE.DoubleSide}),'textile',{normalScale:0.25});
-  const innerBand=shell(waist,[[-.048,.199,.080],[-.002,.204,.082]],liningMat,32);
-  const bp=bandMesh.geometry.attributes.position;
-  for(let i=0;i<bp.count;i++){
-    const a=Math.atan2(bp.getX(i)/.214,bp.getZ(i)/.090);
-    const f=1+.042*Math.cos(a*24)+.012*Math.sin(a*9);
-    bp.setXYZ(i,bp.getX(i)*f,bp.getY(i)+.004*Math.sin(a*12),bp.getZ(i)*f*(1-ease((bp.getY(i)+.052)/.056)*.94));
+  const reverseMat=finishMaterial(paint('#d65a82',{side:THREE.DoubleSide,flatShading:false}),'textile',{normalScale:0.30,fade:.10});
+  const stitchMat=paint('#8e1640',{roughness:.9});
+  const pinAt=gripX/(reference?1.34:1);
+  function tailor(m,depthScale=1){
+    const v=m.geometry.attributes.position;
+    for(let i=0;i<v.count;i++){
+      const x=v.getX(i),y=v.getY(i),z=v.getZ(i);
+      const a=Math.atan2(x/.214,z/.090);
+      // Shirring from the elastic, shared by every layer so they stay parallel.
+      const f=1+.040*Math.cos(a*24)+.010*Math.sin(a*9);
+      // Each pin pinches the top of the casing; the middle and sides gape open.
+      const bite=Math.exp(-(((Math.abs(x)-pinAt)/.034)**2))*ease((y+.034)/.036);
+      const open=1+.10*Math.cos(Math.PI*x/.43)**2;
+      v.setXYZ(i,x*f,y+.003*Math.sin(a*12)*ease((y+.02)/.024),z*f*depthScale*open*(1-.80*bite));
+    }
+    m.geometry.computeVertexNormals();
+    return m;
   }
-  bandMesh.geometry.computeVertexNormals();
-  const lining=innerBand.geometry.attributes.position;
-  for(let i=0;i<lining.count;i++)lining.setZ(i,lining.getZ(i)*(1-.94*ease((lining.getY(i)+.052)/.056)));
-  innerBand.geometry.computeVertexNormals();
+  const casing=tailor(shell(waist,[
+    [-.054,.214,.092],
+    [-.040,.220,.096],
+    [-.022,.218,.094],
+    [-.006,.219,.093],
+    [.001,.214,.089],
+    [.005,.208,.085]
+  ],bandMat,48));
+  const casingInside=tailor(shell(waist,[
+    [.005,.208,.085],
+    [.001,.203,.081],
+    [-.024,.200,.079],
+    [-.050,.198,.078]
+  ],reverseMat,48));
+  // Topstitching that closes the elastic casing, just above its lower edge.
+  const stitch=tailor(shell(waist,[[-.043,.2235,.0975],[-.039,.2235,.0975]],stitchMat,48));
 
   // One body from the waist to the crotch (rise), then two gathered balloon
   // legs. Each leg owns half of the rise: its inner half is squared off into a
@@ -137,9 +164,20 @@ export function createMompe(options={}) {
       const sx=Math.sign(sin)*Math.abs(sin)**p, sz=Math.sign(cos)*Math.abs(cos)**(out?1:p);
       let x=cx+rx*sx*(1+pleat*.35);
       if(!out)x=-smoothMax(-x,-inner,.010*(1-square)+.002);
-      const z=depth*sz*(1+pleat*.5);
+      let z=depth*sz*(1+pleat*.5);
       const hem=.008*Math.sin(6*a+t*7+sign)*Math.sin(Math.PI*t);
-      return [sign*x,-.044-length*t+hem,z];
+      let y=-.044-length*t+hem;
+      // Above the crotch the inner wall would split the waist opening in two.
+      // Fold it down onto the inside of the front and back panels instead, so it
+      // meets its twin only along the crotch seam, as the sewn panels do.
+      const wall=out?0:Math.max(0,1-Math.abs(cos)/.5);
+      if(wall>0&&t<crotch){
+        const blend=Math.min(1,(crotch-t)/.08);
+        y+=(-.044-length*crotch-y)*Math.min(1,wall/.45)*blend;
+        const sunk=Math.sign(cos)*.9*depth*(1-Math.max(0,(wall-.45)/.55));
+        z+=(sunk-z)*blend;
+      }
+      return [sign*x,y,z];
     }
     for(let i=0;i<segments;i++){
       const centerX=sign*.150;
