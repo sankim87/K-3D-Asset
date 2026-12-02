@@ -212,9 +212,9 @@ function makeEye(side, variant, materials) {
     const v = new THREE.Vector3();
     for(let col=0;col<=columns;col++){
       const x=2*col/columns-1, arc=Math.max(0,1-x*x);
-      const seam=(-.24+.54*happy)*arc-.10*side*x;
+      const seam=(-.24+1.02*happy)*arc-.10*side*x;
       const lower=seam-.36*arc*open, upper=seam+.84*arc*open;
-      const edge=[seam-arc*.94,lower,upper,upper+.09*arc,
+      const edge=[seam-arc*.94,lower,upper,upper+(.09+.16*happy*(1-open))*arc,
         upper+(.36-.16*open)*arc,upper+(.40-.16*open)*arc,seam+1.5*arc];
       bands.forEach((_,band)=>{
         for(let row=0;row<=rows;row++){
@@ -253,10 +253,11 @@ function buildFaceRig(variant,skinMat){
   // --- 볼 홍조
   const tint=document.createElement('canvas');tint.width=tint.height=64;
   const paint=tint.getContext('2d'),fade=paint.createRadialGradient(32,32,0,32,32,32);
-  fade.addColorStop(0,'rgba(230,145,122,.52)');fade.addColorStop(1,'rgba(230,145,122,0)');
+  fade.addColorStop(0,'rgba(250,128,120,1)');fade.addColorStop(.55,'rgba(250,128,120,.75)');fade.addColorStop(1,'rgba(250,128,120,0)');
   paint.fillStyle=fade;paint.fillRect(0,0,64,64);
   const blushM=M('#ffffff',{opacity:.5,flat:false});blushM.map=new THREE.CanvasTexture(tint);
   blushM.map.colorSpace=THREE.SRGBColorSpace;blushM.depthWrite=false;
+  blushM.polygonOffset=true;blushM.polygonOffsetFactor=-4;blushM.polygonOffsetUnits=-4; // 볼 곡면 사이로 파고들어 조각나 보이지 않게
   const cheeks=[];
   for(const x of [-.29,.29]){const b=new THREE.Mesh(new THREE.PlaneGeometry(.15,.13,5,4),blushM);b.position.set(x,.22,.425);b.rotation.y=x*1.1;grp.add(b);cheeks.push(b);}
   // --- 이마 주름 (놀라면 진해지고 많아져요)
@@ -319,7 +320,7 @@ function buildFaceRig(variant,skinMat){
       E.eye.pose(o*(1-blinkWeight),P.happy,P.lx,P.iris);const i=L?0:1;
       E.brow.rotation.z=P.bT[i]*E.sd*-1;E.brow.position.y=.475+P.bY[i];}
     for(const k in shapes)shapes[k].visible=k===P.mouth;
-    for(const c of cheeks){c.material.opacity=.25+.45*P.blush;}
+    for(const c of cheeks){c.material.opacity=Math.min(1,.4+.6*P.blush);}
     fw.forEach((t,i)=>{t.visible=P.fw>i*.5;t.scale.setScalar(1+(P.fw-1)*.08);});
     scrunch.visible=P.sc>.5;nose.position.y=P.sc*.008;crows.forEach(c=>c.scale.x=1+P.happy*.6+P.sc*.3);
   };
@@ -517,7 +518,10 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
     obj.traverse(m=>{if(m.isMesh)m.castShadow=bone!==head;});bone.add(obj);return obj;};
   const parts={};
   parts.face=add(head,buildFaceRig(variant,newMat),[0,0,0]);parts.mouth=parts.face.userData.mouth;
-  parts.face.userData.fitRelief(model.getObjectByName('Rogue_Head'));
+  const headMesh=model.getObjectByName('Rogue_Head');
+  parts.face.userData.fitRelief(headMesh);
+  // 레이캐스트가 서 있는 자세의 경계 구를 남겨요. 누우면 머리가 그 구 밖으로 나가 가까운 카메라에서 잘려요.
+  headMesh.boundingSphere=null;headMesh.boundingBox=null;headMesh.frustumCulled=false;
   parts.hair=add(head,V.hair==='perm'?buildCurls({base:'#3a3135',mix:[['#3f3439',.5],['#4c4146',.35],['#6e656b',.15]],volume:.97,count:320})
     :buildCurls({base:'#bdb8b4',mix:[['#c6c1bd',.45],['#d4d0cc',.35],['#b0aaa6',.2]],volume:.96,count:280,seed:5,topY:.74}),[0,0,0]);
   if(variant==='A'){
