@@ -155,7 +155,7 @@ function buildHoe(){
 // ---------- 얼굴 장치: 눈·눈썹·코·입·볼·주름을 한 묶음으로, 표정 값으로 함께 바뀌어요 ----------
 const EXPR={
   //        눈뜸L  눈뜸R  눈썹기울기L/R  눈썹높이L/R   눈동자  시선x  입        볼    이마주름 코찡긋 눈웃음
-  neutral:{oL:.93,oR:.93,bT:[.14,.14],bY:[0,0],     iris:1,  lx:0,  mouth:'smile', blush:.5, fw:.6, sc:0, happy:0},
+  neutral:{oL:.93,oR:.93,bT:[.14,.14],bY:[0,0],     iris:1,  lx:0,  mouth:'smile', blush:.22, fw:.6, sc:0, happy:0},
   sleep:  {oL:0,  oR:0,  bT:[.05,.05],bY:[-.01,-.01],iris:1, lx:0,  mouth:'snore', blush:.6, fw:.3, sc:0, happy:0},
   stir:   {oL:.18,oR:.12,bT:[.32,.32],bY:[.01,.01], iris:1,  lx:0,  mouth:'frown', blush:.5, fw:.8, sc:.3,happy:0},
   oing:   {oL:0,  oR:1.12,bT:[.05,.32],bY:[-.015,.06],iris:.72,lx:-.012,mouth:'o',  blush:.5, fw:.9, sc:0, happy:0},
@@ -212,9 +212,9 @@ function makeEye(side, variant, materials) {
     const v = new THREE.Vector3();
     for(let col=0;col<=columns;col++){
       const x=2*col/columns-1, arc=Math.max(0,1-x*x);
-      const seam=(-.24+.54*happy)*arc-.10*side*x;
+      const seam=(-.24+1.02*happy)*arc-.10*side*x;
       const lower=seam-.36*arc*open, upper=seam+.84*arc*open;
-      const edge=[seam-arc*.94,lower,upper,upper+.09*arc,
+      const edge=[seam-arc*.94,lower,upper,upper+(.09+.16*happy*(1-open))*arc,
         upper+(.36-.16*open)*arc,upper+(.40-.16*open)*arc,seam+1.5*arc];
       bands.forEach((_,band)=>{
         for(let row=0;row<=rows;row++){
@@ -253,10 +253,11 @@ function buildFaceRig(variant,skinMat){
   // --- 볼 홍조
   const tint=document.createElement('canvas');tint.width=tint.height=64;
   const paint=tint.getContext('2d'),fade=paint.createRadialGradient(32,32,0,32,32,32);
-  fade.addColorStop(0,'rgba(230,145,122,.52)');fade.addColorStop(1,'rgba(230,145,122,0)');
+  fade.addColorStop(0,'rgba(250,128,120,1)');fade.addColorStop(.55,'rgba(250,128,120,.75)');fade.addColorStop(1,'rgba(250,128,120,0)');
   paint.fillStyle=fade;paint.fillRect(0,0,64,64);
   const blushM=M('#ffffff',{opacity:.5,flat:false});blushM.map=new THREE.CanvasTexture(tint);
   blushM.map.colorSpace=THREE.SRGBColorSpace;blushM.depthWrite=false;
+  blushM.polygonOffset=true;blushM.polygonOffsetFactor=-4;blushM.polygonOffsetUnits=-4; // 볼 곡면 사이로 파고들어 조각나 보이지 않게
   const cheeks=[];
   for(const x of [-.29,.29]){const b=new THREE.Mesh(new THREE.PlaneGeometry(.15,.13,5,4),blushM);b.position.set(x,.22,.425);b.rotation.y=x*1.1;grp.add(b);cheeks.push(b);}
   // --- 이마 주름 (놀라면 진해지고 많아져요)
@@ -307,9 +308,32 @@ function buildFaceRig(variant,skinMat){
     const tt=new THREE.Mesh(new THREE.BoxGeometry(.1,.022,.01),tooth);tt.position.set(0,.036,.004);shapes.shout.add(tt);
     const tg=new THREE.Mesh(new THREE.CircleGeometry(.03,10),M('#d76b7b',{flat:false}));tg.position.set(0,-.025,.003);tg.scale.set(1.4,.7,1);shapes.shout.add(tg);
     const r=new THREE.Mesh(new THREE.TorusGeometry(.062,.011,5,16),lip);r.scale.set(1.25,.85,1);shapes.shout.add(r);}
-  shapes.grin=new THREE.Group();{const g=new THREE.Mesh(new THREE.CircleGeometry(.06,14,Math.PI,Math.PI),dark);g.scale.set(1.15,.7,1);shapes.grin.add(g);
-    const tt=new THREE.Mesh(new THREE.BoxGeometry(.1,.018,.01),tooth);tt.position.set(0,-.01,.004);shapes.grin.add(tt);
-    const r=new THREE.Mesh(new THREE.TorusGeometry(.063,.011,5,14,Math.PI),lip);r.rotation.z=Math.PI;r.scale.set(1.15,.7,1);shapes.grin.add(r);}
+  // The base head already has a raised mouth plane. Follow its ridge so
+  // the upper lip, curved tooth line and lower lip read as one silhouette.
+  const grin=new THREE.BufferGeometry();
+  const points=[], triangles=[];
+  const smileSegments=20;
+  const smileMaterials=[lip,dark,tooth,lip];
+  const crossSection=[
+    [-.046,.001],[-.034,.007],[-.016,.005],[-.003,.006],[.007,.002]
+  ];
+  for(let i=0;i<=smileSegments;i++){
+    const x=2*i/smileSegments-1, fullness=1-x*x;
+    const smileY=.047+.019*x*x;
+    const front=.010-.021*x*x;
+    for(const [y,z] of crossSection) points.push(.091*x,smileY+y*fullness,front+z*fullness);
+  }
+  for(let band=0;band<smileMaterials.length;band++){
+    const start=triangles.length;
+    for(let i=0;i<smileSegments;i++){
+      const v=i*5+band;
+      triangles.push(v,v+5,v+1,v+5,v+6,v+1);
+    }
+    grin.addGroup(start,triangles.length-start,band);
+  }
+  grin.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+  grin.setIndex(triangles);grin.computeVertexNormals();
+  shapes.grin=new THREE.Mesh(grin,smileMaterials);
   for(const k in shapes){shapes[k].position.z+=.005;mouth.add(shapes[k]);}
   // --- 표정 적용 (값 사이를 부드럽게 섞어요; 입 모양은 중간에 바뀌어요)
   const cur={...EXPR.neutral,bT:[...EXPR.neutral.bT],bY:[...EXPR.neutral.bY]};
@@ -319,7 +343,7 @@ function buildFaceRig(variant,skinMat){
       E.eye.pose(o*(1-blinkWeight),P.happy,P.lx,P.iris);const i=L?0:1;
       E.brow.rotation.z=P.bT[i]*E.sd*-1;E.brow.position.y=.475+P.bY[i];}
     for(const k in shapes)shapes[k].visible=k===P.mouth;
-    for(const c of cheeks){c.material.opacity=.25+.45*P.blush;}
+    for(const c of cheeks){c.material.opacity=Math.min(1,.4+.6*P.blush);}
     fw.forEach((t,i)=>{t.visible=P.fw>i*.5;t.scale.setScalar(1+(P.fw-1)*.08);});
     scrunch.visible=P.sc>.5;nose.position.y=P.sc*.008;crows.forEach(c=>c.scale.x=1+P.happy*.6+P.sc*.3);
   };
@@ -517,7 +541,10 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
     obj.traverse(m=>{if(m.isMesh)m.castShadow=bone!==head;});bone.add(obj);return obj;};
   const parts={};
   parts.face=add(head,buildFaceRig(variant,newMat),[0,0,0]);parts.mouth=parts.face.userData.mouth;
-  parts.face.userData.fitRelief(model.getObjectByName('Rogue_Head'));
+  const headMesh=model.getObjectByName('Rogue_Head');
+  parts.face.userData.fitRelief(headMesh);
+  // 레이캐스트가 서 있는 자세의 경계 구를 남겨요. 누우면 머리가 그 구 밖으로 나가 가까운 카메라에서 잘려요.
+  headMesh.boundingSphere=null;headMesh.boundingBox=null;headMesh.frustumCulled=false;
   parts.hair=add(head,V.hair==='perm'?buildCurls({base:'#3a3135',mix:[['#3f3439',.5],['#4c4146',.35],['#6e656b',.15]],volume:.97,count:320})
     :buildCurls({base:'#bdb8b4',mix:[['#c6c1bd',.45],['#d4d0cc',.35],['#b0aaa6',.2]],volume:.96,count:280,seed:5,topY:.74}),[0,0,0]);
   if(variant==='A'){
