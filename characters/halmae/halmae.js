@@ -155,7 +155,7 @@ function buildHoe(){
 // ---------- 얼굴 장치: 눈·눈썹·코·입·볼·주름을 한 묶음으로, 표정 값으로 함께 바뀌어요 ----------
 const EXPR={
   //        눈뜸L  눈뜸R  눈썹기울기L/R  눈썹높이L/R   눈동자  시선x  입        볼    이마주름 코찡긋 눈웃음
-  neutral:{oL:.93,oR:.93,bT:[.14,.14],bY:[0,0],     iris:1,  lx:0,  mouth:'smile', blush:.5, fw:.6, sc:0, happy:0},
+  neutral:{oL:.93,oR:.93,bT:[.14,.14],bY:[0,0],     iris:1,  lx:0,  mouth:'smile', blush:.22, fw:.6, sc:0, happy:0},
   sleep:  {oL:0,  oR:0,  bT:[.05,.05],bY:[-.01,-.01],iris:1, lx:0,  mouth:'snore', blush:.6, fw:.3, sc:0, happy:0},
   stir:   {oL:.18,oR:.12,bT:[.32,.32],bY:[.01,.01], iris:1,  lx:0,  mouth:'frown', blush:.5, fw:.8, sc:.3,happy:0},
   oing:   {oL:0,  oR:1.12,bT:[.05,.32],bY:[-.015,.06],iris:.72,lx:-.012,mouth:'o',  blush:.5, fw:.9, sc:0, happy:0},
@@ -308,9 +308,32 @@ function buildFaceRig(variant,skinMat){
     const tt=new THREE.Mesh(new THREE.BoxGeometry(.1,.022,.01),tooth);tt.position.set(0,.036,.004);shapes.shout.add(tt);
     const tg=new THREE.Mesh(new THREE.CircleGeometry(.03,10),M('#d76b7b',{flat:false}));tg.position.set(0,-.025,.003);tg.scale.set(1.4,.7,1);shapes.shout.add(tg);
     const r=new THREE.Mesh(new THREE.TorusGeometry(.062,.011,5,16),lip);r.scale.set(1.25,.85,1);shapes.shout.add(r);}
-  shapes.grin=new THREE.Group();{const g=new THREE.Mesh(new THREE.CircleGeometry(.06,14,Math.PI,Math.PI),dark);g.scale.set(1.15,.7,1);shapes.grin.add(g);
-    const tt=new THREE.Mesh(new THREE.BoxGeometry(.1,.018,.01),tooth);tt.position.set(0,-.01,.004);shapes.grin.add(tt);
-    const r=new THREE.Mesh(new THREE.TorusGeometry(.063,.011,5,14,Math.PI),lip);r.rotation.z=Math.PI;r.scale.set(1.15,.7,1);shapes.grin.add(r);}
+  // The base head already has a raised mouth plane. Follow its ridge so
+  // the upper lip, curved tooth line and lower lip read as one silhouette.
+  const grin=new THREE.BufferGeometry();
+  const points=[], triangles=[];
+  const smileSegments=20;
+  const smileMaterials=[lip,dark,tooth,lip];
+  const crossSection=[
+    [-.046,.001],[-.034,.007],[-.016,.005],[-.003,.006],[.007,.002]
+  ];
+  for(let i=0;i<=smileSegments;i++){
+    const x=2*i/smileSegments-1, fullness=1-x*x;
+    const smileY=.047+.019*x*x;
+    const front=.010-.021*x*x;
+    for(const [y,z] of crossSection) points.push(.091*x,smileY+y*fullness,front+z*fullness);
+  }
+  for(let band=0;band<smileMaterials.length;band++){
+    const start=triangles.length;
+    for(let i=0;i<smileSegments;i++){
+      const v=i*5+band;
+      triangles.push(v,v+5,v+1,v+5,v+6,v+1);
+    }
+    grin.addGroup(start,triangles.length-start,band);
+  }
+  grin.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+  grin.setIndex(triangles);grin.computeVertexNormals();
+  shapes.grin=new THREE.Mesh(grin,smileMaterials);
   for(const k in shapes){shapes[k].position.z+=.005;mouth.add(shapes[k]);}
   // --- 표정 적용 (값 사이를 부드럽게 섞어요; 입 모양은 중간에 바뀌어요)
   const cur={...EXPR.neutral,bT:[...EXPR.neutral.bT],bY:[...EXPR.neutral.bY]};
