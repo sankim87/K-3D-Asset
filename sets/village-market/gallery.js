@@ -230,7 +230,8 @@ const PROP_LAYOUT = {
   'gomusin': { pos: [-5.2, 0, -1.7], rotY: 0.14 },
   'dosirak': { pos: [3.35, 0, 2.35], rotY: 0.14 },
   'phone-booth': { pos: [-1.9, 0, 2.9], rotY: 0.3 },
-  'cargo-bike': { pos: [-4.6, 0, 3.25], rotY: 0 }
+  'cargo-bike': { pos: [-4.6, 0, 3.25], rotY: 0 },
+  'nureongi': { pos: [-7.5, 0, 3.8], rotY: 0.25 }
 };
 
 function makeBuildingIconSvg(accent) {
@@ -435,7 +436,7 @@ function select(e) {
 
   const heading = $('main-heading');
   if (heading) heading.textContent = e ? e.name : '시골동네 · 읍내시장 전체 배치';
-  $('label').textContent = e ? e.name : '시골동네 · 읍내시장 (8개 장소)';
+  $('label').textContent = e ? e.name : `시골동네 · 읍내시장 (${all.length}개 장소)`;
   $('gag').textContent = e ? '연출!' : '마을 전체 연출!';
   $('explode').hidden = !e;
   updateExplodeButton();
@@ -444,7 +445,7 @@ function select(e) {
   const totalTri = all.reduce((n, x) => n + x.api.triangles, 0);
   $('stats').textContent = e
     ? `${e.api.triangles.toLocaleString()} / ${e.budget.toLocaleString()} △`
-    : `총 ${totalTri.toLocaleString()} △ (8개 건물)`;
+    : `총 ${totalTri.toLocaleString()} △ (${all.length}개 건물)`;
 
   applyLighting();
   updateDetail();

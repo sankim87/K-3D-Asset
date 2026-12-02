@@ -30,12 +30,12 @@ K-3D-Asset/
 │       ├── vendor/addons/            # three.js r183 GLTFLoader·BufferGeometryUtils·SkeletonUtils
 │       └── README.md                 # 캐릭터 사양·API·라이선스
 └── sets/
-    ├── country-yard/                 # [Set 01] 시골 마당 세트 (21종)
+    ├── country-yard/                 # [Set 01] 시골 마당 세트 (22종)
     │   ├── index.html                # 마당 전체 & 소품별 인터랙티브 3D 쇼케이스
     │   ├── compare.html              # 레퍼런스·수정 전후 비교 리포트
-    │   ├── catalog.js                # 21종 카탈로그·배치 좌표·예산 정의
+    │   ├── catalog.js                # 22종 카탈로그·배치 좌표·예산 정의
     │   ├── studio.js                 # 스튜디오 조명·접지 그림자·카메라 프리셋
-    │   ├── references/               # 생성 레퍼런스 원화 (PNG 20종 + 쌀통 JPG + kimchi-inside.png)
+    │   ├── references/               # 생성 레퍼런스 원화 (PNG 21종 + 쌀통 JPG + kimchi-inside.png)
     │   ├── renders/                  # 360°(-model/-side/-back)·개그(-action) 렌더 및 비교 시트
     │   ├── vendor/                   # 오프라인(file://) 및 독립 실행용 Three.js / 번들
     │   └── props/
@@ -45,13 +45,13 @@ K-3D-Asset/
     │           ├── <asset-id>.js           # 개별 3D 에셋 모듈 (create*)
     │           ├── <asset-id>.preview.html # 해당 소품 단독 3D 미리보기 HTML
     │           └── README.md               # 개별 소품 설명·레퍼런스 연계·사용 예제
-    └── village-market/               # [Set 02] 시골 동네·읍내 시장 세트 (8종)
+    └── village-market/               # [Set 02] 시골 동네·읍내 시장 세트 (9종)
         ├── index.html                # 동네·시장 전체 & 개별 건물 3D 쇼케이스 (Set 01 합동 배치 지원)
         ├── README.md                 # Set 02 세트 사양·구획·개그 연출·합동 배치 문서
-        ├── catalog.js                # 8종 카탈로그·배치 좌표·예산·연출 정의
+        ├── catalog.js                # 9종 카탈로그·배치 좌표·예산·연출 정의
         ├── studio.js                 # 스튜디오 3점 조명·RoomEnvironment·노을 모드·접지 그림자
         ├── gallery.js / gallery.css  # 인터랙티브 뷰어·HUD·Set 01 동적 합동 로더
-        ├── renders/                  # 통합 3종 + 건물별(-model/-action) WebP 렌더 19종
+        ├── renders/                  # 통합 3종 + 건물별(-model/-action) WebP 렌더 21종
         ├── vendor/                   # 오프라인(file://) 실행용 Three.js & local-preview.js 번들
         └── buildings/
             ├── workshop.js           # 공통 건축 빌더·Sobel 노멀 연동·autoGround·checkGround
@@ -64,7 +64,7 @@ K-3D-Asset/
 
 ---
 
-## Set 01 · 시골 마당 (Country Yard · 21종)
+## Set 01 · 시골 마당 (Country Yard · 22종)
 
 | 레퍼런스 | 3D 모델 | 소품명 (`id`) | 특징 및 상호작용 (`playGag`) | 삼각형 | 문서 · 미리보기 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
@@ -87,8 +87,9 @@ K-3D-Asset/
 | <img src="sets/country-yard/references/yugi-setting.png" width="84"> | <img src="sets/country-yard/renders/yugi-setting-model.webp" width="84"> | **놋주발과 수저**<br>`yugi-setting` | 손잡이 달린 뚜껑이 들려 주발 안쪽을 보여 주고 살짝 달그락거립니다. | 2,496 △ | [개별 문서](sets/country-yard/props/yugi-setting/README.md) · [모듈](sets/country-yard/props/yugi-setting/yugi-setting.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/yugi-setting/yugi-setting.preview.html) |
 | <img src="sets/country-yard/references/gomusin.png" width="84"> | <img src="sets/country-yard/renders/gomusin-model.webp" width="84"> | **댓돌 검정 고무신**<br>`gomusin` | 빈 고무신 두 짝이 한 발씩 엇갈려 폴짝 뜁니다. | 4,288 △ | [개별 문서](sets/country-yard/props/gomusin/README.md) · [모듈](sets/country-yard/props/gomusin/gomusin.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/gomusin/gomusin.preview.html) |
 | <img src="sets/country-yard/references/dosirak.png" width="84"> | <img src="sets/country-yard/renders/dosirak-model.webp" width="84"> | **난롯가 양은 도시락**<br>`dosirak` | 덮개가 옆으로 들리고 흰밥 위 달걀프라이가 한 번 들썩입니다. | 5,088 △ | [개별 문서](sets/country-yard/props/dosirak/README.md) · [모듈](sets/country-yard/props/dosirak/dosirak.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/dosirak/dosirak.preview.html) |
-| <img src="sets/country-yard/references/phone-booth.png" width="84"> | <img src="sets/country-yard/renders/phone-booth-model.webp" width="84"> | **공중전화 부스**<br>`phone-booth` | 은회색 알루미늄 틀·진청 지붕판·3면 유리와 여닫이문·다이얼 공중전화·전화번호부·노을 점등. 벨이 울리며 수화기가 튀고 동전 8개가 쏟아짐. | 2,856 △ | [개별 문서](sets/country-yard/props/phone-booth/README.md) · [모듈](sets/country-yard/props/phone-booth/phone-booth.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/phone-booth/phone-booth.preview.html) |
-| <img src="sets/country-yard/references/cargo-bike.png" width="84"> | <img src="sets/country-yard/renders/cargo-bike-model.webp" width="84"> | **짐자전거**<br>`cargo-bike` | 검정 다이아몬드 프레임·28인치 18스포크 바퀴·양발 받침대·평판 짐받이·막걸리 말통 2개·버건디 안장. 벨이 울리며 받침대가 접혀 휘청거림. | 5,068 △ | [개별 문서](sets/country-yard/props/cargo-bike/README.md) · [모듈](sets/country-yard/props/cargo-bike/cargo-bike.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/cargo-bike/cargo-bike.preview.html) |
+| <img src="sets/country-yard/references/phone-booth.png" width="84"> | <img src="sets/country-yard/renders/phone-booth-model.webp" width="84"> | **공중전화 부스**<br>`phone-booth` | 차가운 은회색 알루미늄 틀·진청 오버행 지붕판·3면 통유리(빗살 반사)와 여닫이문·후면 중앙 장착기둥 위 다이얼 공중전화·반원형 선반·노을 점등. 벨과 음파 고리 후 수화기가 튀고 동전 8개가 쏟아짐. | 3,520 △ | [개별 문서](sets/country-yard/props/phone-booth/README.md) · [모듈](sets/country-yard/props/phone-booth/phone-booth.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/phone-booth/phone-booth.preview.html) |
+| <img src="sets/country-yard/references/cargo-bike.png" width="84"> | <img src="sets/country-yard/renders/cargo-bike-model.webp" width="84"> | **짐자전거**<br>`cargo-bike` | 검정 다이아몬드 프레임·28인치 두툼한 타이어와 크롬 18스포크·양발 받침대·5단 철제 짐받이·보강 리브와 큰 "막걸리" 말통 2개·진갈색 버건디 안장. 벨이 울리며 받침대가 접혀 휘청거림. | 5,684 △ | [개별 문서](sets/country-yard/props/cargo-bike/README.md) · [모듈](sets/country-yard/props/cargo-bike/cargo-bike.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/cargo-bike/cargo-bike.preview.html) |
+| <img src="sets/country-yard/references/nureongi.png" width="84"> | <img src="sets/country-yard/renders/nureongi-model.webp" width="84"> | **누렁이와 나무 개집**<br>`nureongi` | 나무 판자 박공 개집과 들뜬 함석 지붕·"누렁이" 이름판·각면 로우폴리 황갈색 시골 똥개·빨간 목줄과 땅속 쇠말뚝·11단 쇠사슬·양은 밥그릇. 프로펠러 꼬리를 돌리며 3연타 짖고 개집·밥그릇이 들썩임. | 3,898 △ | [개별 문서](sets/country-yard/props/nureongi/README.md) · [모듈](sets/country-yard/props/nureongi/nureongi.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/nureongi/nureongi.preview.html) |
 
 더 자세한 세트 기술 사양과 비교 시트는 [시골 마당 세트 문서](sets/country-yard/README.md)를 참고하세요.
 
@@ -102,10 +103,10 @@ K-3D-Asset/
 
 ---
 
-## Set 02 · 시골 동네·읍내 시장 (Village & Market · 8종)
+## Set 02 · 시골 동네·읍내 시장 (Village & Market · 9종)
 
-1980~90년대 한국 시골 마을 어귀와 읍내 오일장 골목을 연출하기 위한 **Three.js 절차적 건축·장소 에셋 8종**입니다.  
-Set 01(시골 마당 소품 21종)을 건물 마당과 장터 앞에 바로 올려 합동 씬으로 연출할 수 있으며, `y = 0` 자동 접지(`checkGround`), Sobel 탄젠트 스페이스 노멀맵·러프니스 PBR 텍스처(`surfaces.js`), 노을/야간 점등(`setSunset`), 개그/연출 애니메이션(`playGag()`)을 모두 지원합니다.
+1980~90년대 한국 시골 마을 어귀와 읍내 오일장 골목을 연출하기 위한 **Three.js 절차적 건축·장소 에셋 9종**입니다.  
+Set 01(시골 마당 소품 22종)을 건물 마당과 장터 앞에 바로 올려 합동 씬으로 연출할 수 있으며, `y = 0` 자동 접지(`checkGround`), Sobel 탄젠트 스페이스 노멀맵·러프니스 PBR 텍스처(`surfaces.js`), 노을/야간 점등(`setSunset`), 개그/연출 애니메이션(`playGag()`)을 모두 지원합니다.
 
 | ID | 이름 | 구역 | 삼각형 수 | 기본 모델 | 연출 동작 (`playGag`) |
 | --- | --- | --- | :---: | :---: | :---: |
@@ -117,6 +118,7 @@ Set 01(시골 마당 소품 21종)을 건물 마당과 장터 앞에 바로 올�
 | [`rice-mill`](sets/village-market/buildings/rice-mill/README.md) | 떡방앗간 | 읍내 시장 | `3,160 △` | ![model](sets/village-market/renders/rice-mill-model.webp) | ![action](sets/village-market/renders/rice-mill-action.webp) |
 | [`market-stall`](sets/village-market/buildings/market-stall/README.md) | 오일장 좌판 천막 | 읍내 시장 | `3,622 △` | ![model](sets/village-market/renders/market-stall-model.webp) | ![action](sets/village-market/renders/market-stall-action.webp) |
 | [`market-arch`](sets/village-market/buildings/market-arch/README.md) | 읍내시장 입구 아치 | 읍내 시장 | `3,306 △` | ![model](sets/village-market/renders/market-arch-model.webp) | ![action](sets/village-market/renders/market-arch-action.webp) |
+| [`bus-stop`](sets/village-market/buildings/bus-stop/README.md) | 시골 버스 정류장 | 읍내 시장 | `1,602 △` | ![model](sets/village-market/renders/bus-stop-model.webp) | ![action](sets/village-market/renders/bus-stop-action.webp) |
 
 ### Set 02 통합 쇼케이스 프리뷰
 

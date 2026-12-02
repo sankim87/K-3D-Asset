@@ -81,7 +81,8 @@ export const referenceAngles = {
   'barbershop': [22, 16],
   'rice-mill': [-26, 18],
   'market-stall': [24, 18],
-  'market-arch': [18, 13]
+  'market-arch': [18, 13],
+  'bus-stop': [22, 16]
 };
 
 export function cameraDirection(id) {

@@ -19,6 +19,7 @@ import {createHandcart} from './props/handcart/handcart.js';
 import {createPopper} from './props/popper/popper.js';
 import {createPhoneBooth} from './props/phone-booth/phone-booth.js';
 import {createCargoBike} from './props/cargo-bike/cargo-bike.js';
+import {createNureongi} from './props/nureongi/nureongi.js';
 
 // The rice dispenser is a standalone module with its own API (triangleCount, always-on idle,
 // parts that are not reset every frame). This adapter gives it the same shape as the other props.
@@ -59,6 +60,7 @@ export const catalog=[
   ['yugi-setting','놋주발과 수저',createYugiSetting,5000,'주발 지름 약 0.13 m','손잡이 달린 뚜껑이 들려 주발 안쪽을 보여 주고 살짝 달그락거립니다.','뚜껑 있는 주발과 열린 국대접을 나란히 놓고 긴 숟가락과 젓가락을 한 벌로 맞췄습니다.',[-0.95,0,2.05]],
   ['gomusin','댓돌 검정 고무신',createGomusin,6500,'한 짝 길이 약 0.25 m','빈 고무신 두 짝이 한 발씩 엇갈려 폴짝 뜁니다.','코와 뒤축을 올리고, 발등의 가로줄과 깊게 파인 신 안쪽을 한 쌍으로 빚었습니다.',[-2.7,0,0.65]],
   ['dosirak','난롯가 양은 도시락',createDosirak,8000,'몸통 너비 약 0.19 m','덮개가 옆으로 들리고 흰밥 위 달걀프라이가 한 번 들썩입니다.','모서리를 둥글린 노란 금속 통, 말아 접은 테두리, 눌러 찍은 뚜껑과 김치 칸을 만들었습니다.',[-0.18,0,1.95]],
-  ['phone-booth','공중전화 부스',createPhoneBooth,6000,'높이 2.25 m · 가로 0.95 m','아무도 없는데 벨이 울리고, 수화기가 튀어 오르며 반환구에서 동전이 쏟아집니다.','은회색 알루미늄 틀·진청 지붕판·3면 유리와 여닫이문·상아색 다이얼 공중전화·꼬인 전화줄·전화번호부 선반, 전단지 자국과 하단 녹물, 노을 형광등 점등을 구현했습니다.',[3.25,0,.05]],
-  ['cargo-bike','짐자전거',createCargoBike,9000,'길이 1.85 m · 핸들 높이 1.10 m','따르릉 벨이 울리자 받침대가 풀려 자전거가 휘청거리다 겨우 다시 섭니다.','검정 다이아몬드 프레임·28인치 바퀴와 18스포크·양발 받침대·평판 짐받이와 고무줄로 묶은 막걸리 말통 두 개·버건디 안장과 크롬 벨, 칠 벗겨짐과 흙받이 흙때를 구현했습니다.',[-2.95,0,-.40]]
+  ['phone-booth','공중전화 부스',createPhoneBooth,6000,'높이 2.25 m · 가로 0.95 m','아무도 없는데 벨이 울리고, 수화기가 튀어 오르며 반환구에서 동전이 쏟아집니다.','은회색 아연도금 알루미늄 틀·진청 오버행 지붕판·3면 통유리(모서리 빗살 반사)와 여닫이문·후면 중앙 장착기둥 위 다이얼 공중전화·반원형 전화번호부 선반·꼬인 전화줄, 전단지 자국과 하단 녹물, 노을 형광등 점등을 구현했습니다.',[3.25,0,.05]],
+  ['cargo-bike','짐자전거',createCargoBike,9000,'길이 1.85 m · 핸들 높이 1.10 m','따르릉 벨이 울리자 받침대가 풀려 자전거가 휘청거리다 겨우 다시 섭니다.','검정 다이아몬드 프레임·28인치 두툼한 타이어와 18스포크·양발 받침대·후륜 뒤 5단 철제 평판 짐받이와 고무줄로 묶은 막걸리 말통 두 개·진갈색 버건디 안장과 크롬 핸들바·벨, 칠 벗겨짐과 흙받이 흙때를 구현했습니다.',[-2.95,0,-.40]],
+  ['nureongi','누렁이와 나무 개집',createNureongi,8000,'개집 가로 0.95 m · 깊이 1.10 m','살짝 웅크린 누렁이가 귀를 쫑긋 세우고 꼬리를 프로펠러처럼 돌리며 세 번 왈왈 짖어 개집과 양은 밥그릇을 들썩인 뒤, 고개를 갸웃하며 돌아옵니다.','낡은 나무 판자 박공 개집과 녹슨 함석 지붕·비뚤어진 누렁이 명패·집 안 짚단·황갈색 시골 똥개 누렁이와 빨간 천 목줄·쇠말뚝과 쇠사슬·찌그러진 양은 밥그릇과 흰밥을 구현했습니다.',[-3.20,0,1.70]]
 ].map(([id,name,create,budget,size,gag,difference,position,ref=id+'.png'])=>({id,name,create,budget,size,gag,difference,position,ref}));
