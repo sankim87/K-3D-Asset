@@ -384,7 +384,7 @@
         <h2>한국 정서 Three.js 절차적 3D 에셋 모음</h2>
         <p>
           외부 텍스처나 <code>.glb</code> 없이 순수 Three.js ES Module과 512·1024px 절차적 PBR 재질로 구현한 3D 소품 아카이브입니다.
-          첫 번째 테마 <b>시골 마당 세트 19종</b>은 레퍼런스 원화, 정면·측면·후면·개그 렌더, 개별 미리보기 HTML, 그리고 필요한 소품 하나만 바로 꺼내 쓸 수 있는 독립 모듈과 문서를 포함합니다.
+          첫 번째 테마 <b>시골 마당 세트 21종</b>은 레퍼런스 원화, 정면·측면·후면·개그 렌더, 개별 미리보기 HTML, 그리고 필요한 소품 하나만 바로 꺼내 쓸 수 있는 독립 모듈과 문서를 포함합니다.
         </p>
         <div class="cta-row">
           <a class="btn primary" href="./sets/country-yard/index.html">시골 마당 3D 쇼케이스 열기</a>
@@ -400,10 +400,10 @@
 
     <div class="section-head">
       <div>
-        <h2>시골 마당 세트 (19종)</h2>
+        <h2>시골 마당 세트 (21종)</h2>
       </div>
       <div class="metrics-bar">
-        <span>총 123,250 △</span>
+        <span>총 147,868 △</span>
         <span>평균 윤곽 IoU 77.0%</span>
         <span>전 에셋 minY ≥ -0.002m</span>
         <span>런타임 콘솔 에러 0</span>
@@ -418,7 +418,7 @@
       </div>
     </div>
 
-    <section id="asset-grid" class="grid" aria-label="시골 마당 3D 에셋 19종 목록"></section>
+    <section id="asset-grid" class="grid" aria-label="시골 마당 3D 에셋 21종 목록"></section>
 
     <style>
       .set02-band {
@@ -655,7 +655,7 @@
           <h2>시골 동네·읍내 시장 장소 에셋 8종</h2>
           <p>
             할머니 슬레이트집과 돌담 철대문, 마을 작두펌프 평상에서 만물상회·삼거리 이발관·떡방앗간·오일장 좌판·읍내시장 아치까지 1980~90년대 정서를 담은 건축·장소 세트입니다.
-            Set 01 소품 19종을 마당과 장터 앞에 바로 배치해 통합 씬을 연출할 수 있습니다.
+            Set 01 소품 21종을 마당과 장터 앞에 바로 배치해 통합 씬을 연출할 수 있습니다.
           </p>
           <div class="set02-actions">
             <a class="set02-btn set02-btn-primary" href="./sets/village-market/index.html">시골 동네·읍내 시장 3D 쇼케이스 열기 →</a>
@@ -883,6 +883,24 @@ await fan.playGag();</code></pre>
         "tris": "5,088 / 8,000 △",
         "desc": "모서리를 둥글린 노란 금속 통, 말아 접은 테두리, 눌러 찍은 뚜껑과 김치 칸을 만들었습니다.",
         "gag": "개그: 덮개가 옆으로 들리고 흰밥 위 달걀프라이가 한 번 들썩입니다."
+      },
+      {
+        id: 'phone-booth',
+        fn: 'createPhoneBooth',
+        name: '공중전화 부스',
+        size: '높이 2.25 m · 가로 0.95 m',
+        tris: '2,856 / 6,000 △',
+        desc: '은회색 알루미늄 틀, 진청 지붕판, 3면 유리와 여닫이문, 상아색 다이얼 공중전화, 전화번호부 선반, 노을 점등.',
+        gag: '개그: 아무도 없는데 벨이 울리고, 수화기가 튀어 오르며 반환구에서 동전이 쏟아집니다.'
+      },
+      {
+        id: 'cargo-bike',
+        fn: 'createCargoBike',
+        name: '짐자전거',
+        size: '길이 1.85 m · 핸들 높이 1.10 m',
+        tris: '5,068 / 9,000 △',
+        desc: '검정 다이아몬드 프레임, 28인치 18스포크 바퀴, 양발 받침대, 평판 짐받이, 막걸리 말통 2개와 버건디 안장.',
+        gag: '개그: 따르릉 벨이 울리자 받침대가 풀려 자전거가 휘청거리다 겨우 다시 섭니다.'
       }
     ];
 

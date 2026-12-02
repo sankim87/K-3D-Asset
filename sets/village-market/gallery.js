@@ -228,7 +228,9 @@ const PROP_LAYOUT = {
   // Place the bowls on the recessed eating surface inside the hojokban rim.
   'yugi-setting': { pos: [-5.25, 0.43 + 0.273 * 0.86, -2.15], rotY: 0.14 },
   'gomusin': { pos: [-5.2, 0, -1.7], rotY: 0.14 },
-  'dosirak': { pos: [3.35, 0, 2.35], rotY: 0.14 }
+  'dosirak': { pos: [3.35, 0, 2.35], rotY: 0.14 },
+  'phone-booth': { pos: [-1.9, 0, 2.9], rotY: 0.3 },
+  'cargo-bike': { pos: [-4.6, 0, 3.25], rotY: 0 }
 };
 
 function makeBuildingIconSvg(accent) {
@@ -312,6 +314,15 @@ function applyLighting() {
     for (const l of lights) {
       l.material.emissive.copy(isSunset ? l.duskColor : l.dayColor);
       l.material.emissiveIntensity = isSunset ? l.duskIntensity : l.dayIntensity;
+    }
+  }
+  if (loadedProps) {
+    for (const p of loadedProps) {
+      const lights = p.api.root.userData.nightLights || [];
+      for (const l of lights) {
+        l.material.emissive.copy(isSunset ? l.duskColor : l.dayColor);
+        l.material.emissiveIntensity = isSunset ? l.duskIntensity : l.dayIntensity;
+      }
     }
   }
 }
@@ -526,6 +537,7 @@ async function loadCompanionProps() {
     });
     propsVisible = true;
     propsGroup.visible = !current;
+    applyLighting();
     propsStatusMessage = `시골마당 소품 ${loadedProps.length}종을 할머니 마당과 툇마루, 시장 길가에 함께 배치했습니다.`;
     $('props-toggle').setAttribute('aria-pressed', 'true');
     $('props-toggle').textContent = '시골마당 소품 숨기기';

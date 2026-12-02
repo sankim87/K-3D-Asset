@@ -41,6 +41,8 @@ function placeCamera(){
     else if(current.id==='kimchi'){target.x=.065;size.x=.78;size.z=.68;}
     else if(current.id==='popper'){target.x+=.22;size.x+=.55;size.y=Math.max(size.y,1.35);}
     else if(current.id==='handcart'){target.y+=.18;size.y=Math.max(size.y,1.35);}
+    else if(current.id==='phone-booth'){target.z+=.20;size.z+=.75;}
+    else if(current.id==='cargo-bike'){target.z+=.14;size.z+=.55;size.x+=.30;}
     else {size.multiplyScalar(current.id==='darai'?1.46:1.24);target.y+=size.y*.055;}
   }
   const dir=current?cameraDirection(current.id):new THREE.Vector3(2.8,3.25,6.45);
@@ -53,7 +55,7 @@ function placeCamera(){
 }
 function select(e){
   current=e;exploded=false;selection=null;framingAction=false;actionSequence++;
-  for(const item of all){item.api.root.visible=!e||item===e;item.api.root.position.fromArray(e?[0,0,0]:item.position);item.api.root.rotation.y=!e&&item.id==='tiller'?-.68:0;
+  for(const item of all){item.api.root.visible=!e||item===e;item.api.root.position.fromArray(e?[0,0,0]:item.position);item.api.root.rotation.y=!e?(item.id==='tiller'?-.68:item.id==='cargo-bike'?1.57:0):0;
     item.contact.position.copy(item.api.root.position);item.contact.rotation.copy(item.api.root.rotation);item.contact.visible=item.api.root.visible;
     item.api.idleEnabled=idle;item.api.update(0);rows.get(item).setAttribute('aria-pressed',String(item===e));}
   yard.visible=!e;ground.position.y=e?-.0006:-.135;scene.background=new THREE.Color(e?'#eeeee7':'#e2e2d4');ground.material.color.set(e?'#e3e3d7':'#d4d4c1');

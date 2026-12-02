@@ -30,12 +30,12 @@ K-3D-Asset/
 │       ├── vendor/addons/            # three.js r183 GLTFLoader·BufferGeometryUtils·SkeletonUtils
 │       └── README.md                 # 캐릭터 사양·API·라이선스
 └── sets/
-    ├── country-yard/                 # [Set 01] 시골 마당 세트 (19종)
+    ├── country-yard/                 # [Set 01] 시골 마당 세트 (21종)
     │   ├── index.html                # 마당 전체 & 소품별 인터랙티브 3D 쇼케이스
     │   ├── compare.html              # 레퍼런스·수정 전후 비교 리포트
-    │   ├── catalog.js                # 19종 카탈로그·배치 좌표·예산 정의
+    │   ├── catalog.js                # 21종 카탈로그·배치 좌표·예산 정의
     │   ├── studio.js                 # 스튜디오 조명·접지 그림자·카메라 프리셋
-    │   ├── references/               # 생성 레퍼런스 원화 (PNG 18종 + 쌀통 JPG + kimchi-inside.png)
+    │   ├── references/               # 생성 레퍼런스 원화 (PNG 20종 + 쌀통 JPG + kimchi-inside.png)
     │   ├── renders/                  # 360°(-model/-side/-back)·개그(-action) 렌더 및 비교 시트
     │   ├── vendor/                   # 오프라인(file://) 및 독립 실행용 Three.js / 번들
     │   └── props/
@@ -64,7 +64,7 @@ K-3D-Asset/
 
 ---
 
-## Set 01 · 시골 마당 (Country Yard · 19종)
+## Set 01 · 시골 마당 (Country Yard · 21종)
 
 | 레퍼런스 | 3D 모델 | 소품명 (`id`) | 특징 및 상호작용 (`playGag`) | 삼각형 | 문서 · 미리보기 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
@@ -87,6 +87,8 @@ K-3D-Asset/
 | <img src="sets/country-yard/references/yugi-setting.png" width="84"> | <img src="sets/country-yard/renders/yugi-setting-model.webp" width="84"> | **놋주발과 수저**<br>`yugi-setting` | 손잡이 달린 뚜껑이 들려 주발 안쪽을 보여 주고 살짝 달그락거립니다. | 2,496 △ | [개별 문서](sets/country-yard/props/yugi-setting/README.md) · [모듈](sets/country-yard/props/yugi-setting/yugi-setting.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/yugi-setting/yugi-setting.preview.html) |
 | <img src="sets/country-yard/references/gomusin.png" width="84"> | <img src="sets/country-yard/renders/gomusin-model.webp" width="84"> | **댓돌 검정 고무신**<br>`gomusin` | 빈 고무신 두 짝이 한 발씩 엇갈려 폴짝 뜁니다. | 4,288 △ | [개별 문서](sets/country-yard/props/gomusin/README.md) · [모듈](sets/country-yard/props/gomusin/gomusin.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/gomusin/gomusin.preview.html) |
 | <img src="sets/country-yard/references/dosirak.png" width="84"> | <img src="sets/country-yard/renders/dosirak-model.webp" width="84"> | **난롯가 양은 도시락**<br>`dosirak` | 덮개가 옆으로 들리고 흰밥 위 달걀프라이가 한 번 들썩입니다. | 5,088 △ | [개별 문서](sets/country-yard/props/dosirak/README.md) · [모듈](sets/country-yard/props/dosirak/dosirak.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/dosirak/dosirak.preview.html) |
+| <img src="sets/country-yard/references/phone-booth.png" width="84"> | <img src="sets/country-yard/renders/phone-booth-model.webp" width="84"> | **공중전화 부스**<br>`phone-booth` | 은회색 알루미늄 틀·진청 지붕판·3면 유리와 여닫이문·다이얼 공중전화·전화번호부·노을 점등. 벨이 울리며 수화기가 튀고 동전 8개가 쏟아짐. | 2,856 △ | [개별 문서](sets/country-yard/props/phone-booth/README.md) · [모듈](sets/country-yard/props/phone-booth/phone-booth.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/phone-booth/phone-booth.preview.html) |
+| <img src="sets/country-yard/references/cargo-bike.png" width="84"> | <img src="sets/country-yard/renders/cargo-bike-model.webp" width="84"> | **짐자전거**<br>`cargo-bike` | 검정 다이아몬드 프레임·28인치 18스포크 바퀴·양발 받침대·평판 짐받이·막걸리 말통 2개·버건디 안장. 벨이 울리며 받침대가 접혀 휘청거림. | 5,068 △ | [개별 문서](sets/country-yard/props/cargo-bike/README.md) · [모듈](sets/country-yard/props/cargo-bike/cargo-bike.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/cargo-bike/cargo-bike.preview.html) |
 
 더 자세한 세트 기술 사양과 비교 시트는 [시골 마당 세트 문서](sets/country-yard/README.md)를 참고하세요.
 
@@ -103,7 +105,7 @@ K-3D-Asset/
 ## Set 02 · 시골 동네·읍내 시장 (Village & Market · 8종)
 
 1980~90년대 한국 시골 마을 어귀와 읍내 오일장 골목을 연출하기 위한 **Three.js 절차적 건축·장소 에셋 8종**입니다.  
-Set 01(시골 마당 소품 19종)을 건물 마당과 장터 앞에 바로 올려 합동 씬으로 연출할 수 있으며, `y = 0` 자동 접지(`checkGround`), Sobel 탄젠트 스페이스 노멀맵·러프니스 PBR 텍스처(`surfaces.js`), 노을/야간 점등(`setSunset`), 개그/연출 애니메이션(`playGag()`)을 모두 지원합니다.
+Set 01(시골 마당 소품 21종)을 건물 마당과 장터 앞에 바로 올려 합동 씬으로 연출할 수 있으며, `y = 0` 자동 접지(`checkGround`), Sobel 탄젠트 스페이스 노멀맵·러프니스 PBR 텍스처(`surfaces.js`), 노을/야간 점등(`setSunset`), 개그/연출 애니메이션(`playGag()`)을 모두 지원합니다.
 
 | ID | 이름 | 구역 | 삼각형 수 | 기본 모델 | 연출 동작 (`playGag`) |
 | --- | --- | --- | :---: | :---: | :---: |
