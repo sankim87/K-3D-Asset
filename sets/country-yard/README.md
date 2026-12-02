@@ -31,7 +31,7 @@
 
 | ID | 이름 | 규격 | 삼각형 / 예산 | 개별 문서 | JS 모듈 | 레퍼런스 |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
-| `mompe` | 꽃무늬 몸빼 | 기둥 1.6 m · 바지 약 1.3 m | 11,948 / 14,000 | [README](props/mompe/README.md) | [mompe.js](props/mompe/mompe.js) | [mompe.png](references/mompe.png) |
+| `mompe` | 꽃무늬 몸빼 | 기둥 1.6 m · 바지 약 1.3 m | 12,428 / 14,000 | [README](props/mompe/README.md) | [mompe.js](props/mompe/mompe.js) | [mompe.png](references/mompe.png) |
 | `walker-cart` | 할머니 유모차 | 너비 0.55 m · 높이 0.85 m | 12,484 / 18,000 | [README](props/walker-cart/README.md) | [walker-cart.js](props/walker-cart/walker-cart.js) | [walker-cart.png](references/walker-cart.png) |
 | `kimchi` | 포기김치 | 길이 약 0.35 m | 22,684 / 28,000 | [README](props/kimchi/README.md) | [kimchi.js](props/kimchi/kimchi.js) | [kimchi.png](references/kimchi.png) · [kimchi-inside.png](references/kimchi-inside.png) |
 | `tiller` | 경운기 | 참조형 길이 약 2.3 m | 16,180 / 24,000 | [README](props/tiller/README.md) | [tiller.js](props/tiller/tiller.js) | [tiller.png](references/tiller.png) |
