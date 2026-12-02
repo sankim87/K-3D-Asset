@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { lightStudio, cameraDirection, makeContactShadow } from './studio.js';
+import { lightStudio, cameraDirection, makeContactShadow, explodeParts } from './studio.js';
 import { catalog } from './catalog.js';
 import {
   box, rod, cyl, bulb, wire, paint, grassTuft, wear,
@@ -615,16 +615,7 @@ function step(dt) {
       mm.opacity = (isSunset ? 0.85 : 0.28) * (0.55 + 0.45 * Math.sin(moteClock * 2.1 + idx));
     }
   }
-  if (current && exploded) {
-    const center = new THREE.Box3().setFromObject(current.api.root).getCenter(new THREE.Vector3());
-    current.api.root.updateMatrixWorld(true);
-    const stage = current.api.root.children[0];
-    stage.traverse(g => {
-      if (!g.isGroup || g === stage) return;
-      if (g.parent === stage) g.position.sub(center).multiplyScalar(1.42).add(center);
-      else g.position.multiplyScalar(1.22);
-    });
-  }
+  if (current && exploded) explodeParts(current.api.root, 1.42, 1.22);
   controls.update();
   renderer.render(scene, camera);
 }

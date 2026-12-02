@@ -178,3 +178,41 @@ export function makeContactShadow(root) {
     }
   };
 }
+
+// Exploded view: top-level parts spread out from the prop's centre and nested parts
+// spread inside their parent. Each top-level part is then lifted so its lowest visible
+// vertex never sinks below the floor (y = 0), so nothing disappears under the ground.
+const explodeVertex = new THREE.Vector3();
+function lowestVisibleY(object) {
+  let lowest = Infinity;
+  object.traverseVisible(o => {
+    if (!o.isMesh) return;
+    const positions = o.geometry.attributes.position;
+    for (let i = 0; i < positions.count; i++) {
+      lowest = Math.min(lowest, explodeVertex.fromBufferAttribute(positions, i).applyMatrix4(o.matrixWorld).y);
+    }
+  });
+  return lowest;
+}
+export function explodeParts(root, outer, inner, floor = 0) {
+  root.updateMatrixWorld(true);
+  const stage = root.children[0];
+  if (!stage) return;
+  // The centre is measured in world space but part positions live in the stage's space.
+  const center = stage.worldToLocal(new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3()));
+  stage.traverse(g => {
+    if (!g.isGroup || g === stage) return;
+    if (g.parent === stage) g.position.sub(center).multiplyScalar(outer).add(center);
+    else g.position.multiplyScalar(inner);
+  });
+  stage.updateMatrixWorld(true);
+  const scaleY = stage.getWorldScale(explodeVertex).y || 1;
+  for (const g of stage.children) {
+    if (!g.isGroup || !g.visible) continue;
+    const lowest = lowestVisibleY(g);
+    if (lowest < floor) {
+      g.position.y += (floor - lowest) / scaleY;
+      g.updateMatrixWorld(true);
+    }
+  }
+}

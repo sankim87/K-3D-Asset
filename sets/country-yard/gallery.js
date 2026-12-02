@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
-import {lightStudio,cameraDirection,makeContactShadow} from './studio.js';
+import {lightStudio,cameraDirection,makeContactShadow,explodeParts} from './studio.js';
 import {catalog} from './catalog.js';
 import {box,rod,cyl,paint} from './props/workshop.js';
 
@@ -106,10 +106,6 @@ let last=0;
 renderer.setAnimationLoop(now=>{
   const dt=last?Math.min((now-last)/1000,.12):0;last=now;
   for(const e of current?[current]:all)e.api.update(dt);
-  if(current&&exploded){const center=new THREE.Box3().setFromObject(current.api.root).getCenter(new THREE.Vector3());
-    current.api.root.updateMatrixWorld(true);const stage=current.api.root.children[0];
-    stage.traverse(g=>{if(!g.isGroup||g===stage)return;
-      if(g.parent===stage)g.position.sub(center).multiplyScalar(1.47).add(center);
-      else g.position.multiplyScalar(1.29);});}
+  if(current&&exploded)explodeParts(current.api.root,1.47,1.29);
   controls.update();renderer.render(scene,camera);
 });
