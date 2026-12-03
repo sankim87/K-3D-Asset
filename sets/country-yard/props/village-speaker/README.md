@@ -2,9 +2,11 @@
 
 - **세트**: [시골 마당 (Country Yard)](../../README.md)
 - **규격**: 전봇대 2.2 m · 가로대 1.55 m
-- **삼각형 / 예산**: `6,968 / 16,000 △`
-- **윤곽 겹침률 (IoU)**: `65.1%` · **지면 침하**: 없음 (`minY >= 0m`)
+- **삼각형 / 예산**: `7,032 / 16,000 △`
+- **이전 모델 윤곽 겹침률 (IoU)**: `65.1%` · **지면 침하**: 없음 (`minY >= 0m`)
 - **라이브 3D 미리보기**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/village-speaker/village-speaker.preview.html
+
+두 나팔을 개별 브래킷에 올렸어요. 큰 나팔은 앞쪽으로 더 돌아오고, 작은 나팔은 옆을 향해요. 전선은 각 후면 단자부터 가로목과 애자를 거쳐 내려와요. [검수 이슈](https://github.com/sankim87/K-3D-Asset/issues/15)
 
 ## 레퍼런스 및 3D 렌더 비교
 

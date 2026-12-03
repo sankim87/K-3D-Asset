@@ -2,9 +2,11 @@
 
 - **세트**: [시골 마당 (Country Yard)](../../README.md)
 - **규격**: 너비 0.55 m · 높이 0.85 m
-- **삼각형 / 예산**: `12,484 / 18,000 △`
-- **윤곽 겹침률 (IoU)**: `69.4%` · **지면 침하**: 없음 (`minY >= 0m`)
+- **삼각형 / 예산**: `12,272 / 18,000 △`
+- **이전 모델 윤곽 겹침률 (IoU)**: `69.4%` · **지면 침하**: 없음 (`minY >= 0m`)
 - **라이브 3D 미리보기**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/walker-cart/walker-cart.preview.html
+
+앞 캐스터를 넓히고 손잡이와 등받이 사이에 여유를 두었어요. 보자기 윗부분을 편심으로 모아 매듭 아래에 주름을 만들고, 매듭 옆에서 대파가 나오게 배치했어요. [검수 이슈](https://github.com/sankim87/K-3D-Asset/issues/15)
 
 ## 레퍼런스 및 3D 렌더 비교
 
