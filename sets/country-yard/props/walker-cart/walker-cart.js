@@ -155,7 +155,7 @@ export function createWalkerCart(options={}) {
 
   // Smooth woven tan-linen bojagi (cloth bundle) with soft olive stripes, tight knot & wide flat ears
   // Leave space behind the bundle for the backrest when the lid swings up.
-  const bundle=part('bundle',lid,0,.030,.271);
+  const bundle=part('bundle',lid,0,.030,.299);
   const bojagiTex=texture((c,s)=>{
     c.fillStyle='#a6865d';c.fillRect(0,0,s,s);
     c.fillStyle='rgba(93,91,48,.47)';
@@ -255,7 +255,7 @@ export function createWalkerCart(options={}) {
       if(i<2)swivel.rotation.y=(i?1:-1)*.25*easeOutCubic(seg(u,.40,.43))*spring(rebound,3,4)*(1-ease(rebound));
     });
     const open=easeOutCubic(seg(u,.40,.44))*(1-ease(seg(u,.44,.51)));
-    lid.rotation.x=-.45*open-.12*hop(seg(u,.51,.57))-.04*hop(seg(u,.57,.62));
+    lid.rotation.x=-.30*open-.12*hop(seg(u,.51,.57))-.04*hop(seg(u,.57,.62));
     groceries.rotation.z=.035*rattle;
     const whip=easeOutCubic(seg(u,.40,.43))*spring(rebound,2.5,4)*(1-ease(rebound));
     onions.forEach(g=>{g.rotation.y=-.90*whip;});
