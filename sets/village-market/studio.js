@@ -78,6 +78,7 @@ export const referenceAngles = {
   'stone-gate': [16, 15],
   'village-pump': [22, 18],
   'general-store': [24, 16],
+  'video-rental': [16, 9],
   'barbershop': [22, 16],
   'rice-mill': [-26, 18],
   'market-stall': [24, 18],

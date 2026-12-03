@@ -384,7 +384,7 @@
         <h2>한국 정서 Three.js 절차적 3D 에셋 모음</h2>
         <p>
           외부 텍스처나 <code>.glb</code> 없이 순수 Three.js ES Module과 512·1024px 절차적 PBR 재질로 구현한 3D 소품 아카이브입니다.
-          첫 번째 테마 <b>시골 마당 세트 22종</b>은 레퍼런스 원화, 정면·측면·후면·개그 렌더, 개별 미리보기 HTML, 그리고 필요한 소품 하나만 바로 꺼내 쓸 수 있는 독립 모듈과 문서를 포함합니다.
+          첫 번째 테마 <b>시골 마당 세트 24종</b>은 레퍼런스 원화, 정면·측면·후면·개그 렌더, 개별 미리보기 HTML, 그리고 필요한 소품 하나만 바로 꺼내 쓸 수 있는 독립 모듈과 문서를 포함합니다.
         </p>
         <div class="cta-row">
           <a class="btn primary" href="./sets/country-yard/index.html">시골 마당 3D 쇼케이스 열기</a>
@@ -400,10 +400,10 @@
 
     <div class="section-head">
       <div>
-        <h2>시골 마당 세트 (22종)</h2>
+        <h2>시골 마당 세트 (24종)</h2>
       </div>
       <div class="metrics-bar">
-        <span>총 153,824 △</span>
+        <span>총 159,110 △</span>
         <span>평균 윤곽 IoU 77.0%</span>
         <span>전 에셋 minY ≥ -0.002m</span>
         <span>런타임 콘솔 에러 0</span>
@@ -418,7 +418,7 @@
       </div>
     </div>
 
-    <section id="asset-grid" class="grid" aria-label="시골 마당 3D 에셋 22종 목록"></section>
+    <section id="asset-grid" class="grid" aria-label="시골 마당 3D 에셋 24종 목록"></section>
 
     <style>
       .set02-band {
@@ -652,10 +652,10 @@
       <div class="set02-hero">
         <div>
           <span class="set02-badge">SET 02 · VILLAGE &amp; MARKET</span>
-          <h2>시골 동네·읍내 시장 장소 에셋 9종</h2>
+          <h2>시골 동네·읍내 시장 장소 에셋 10종</h2>
           <p>
             할머니 슬레이트집과 돌담 철대문, 마을 작두펌프 평상에서 만물상회·삼거리 이발관·떡방앗간·오일장 좌판·읍내시장 아치·시골 버스 정류장까지 1980~90년대 정서를 담은 건축·장소 세트입니다.
-            Set 01 소품 22종을 마당과 장터 앞에 바로 배치해 통합 씬을 연출할 수 있습니다.
+            Set 01 소품 24종을 마당과 장터 앞에 바로 배치해 통합 씬을 연출할 수 있습니다.
           </p>
           <div class="set02-actions">
             <a class="set02-btn set02-btn-primary" href="./sets/village-market/index.html">시골 동네·읍내 시장 3D 쇼케이스 열기 →</a>
@@ -668,21 +668,21 @@
       </div>
 
       <div class="set02-metrics">
-        <div class="set02-metric"><strong>총 28,936 △</strong><span>9개 건물·장소 합산 폴리곤</span></div>
-        <div class="set02-metric"><strong>9개 장소</strong><span>시골 마당 3종 · 읍내 시장 6종</span></div>
+        <div class="set02-metric"><strong>총 30,590 △</strong><span>10개 건물·장소 합산 폴리곤</span></div>
+        <div class="set02-metric"><strong>10개 장소</strong><span>시골 마당 3종 · 읍내 시장 7종</span></div>
         <div class="set02-metric"><strong>전 에셋 y=0 접지</strong><span>checkGround 자동 검증 통과</span></div>
         <div class="set02-metric"><strong>노을 점등 · Set 01 합동 배치</strong><span>Sobel 노멀맵 + 개그 연출</span></div>
       </div>
 
       <div class="set02-bar">
-        <h3>장소별 개별 에셋 9종</h3>
+        <h3>장소별 개별 에셋 10종</h3>
         <div class="set02-toggle" role="group" aria-label="Set 02 썸네일 보기 전환">
           <button id="v-show-model" type="button" aria-pressed="true">3D 모델 보기</button>
           <button id="v-show-action" type="button" aria-pressed="false">연출 동작 보기</button>
         </div>
       </div>
 
-      <div id="village-grid" class="grid" aria-label="시골 동네·읍내 시장 3D 에셋 9종 목록"></div>
+      <div id="village-grid" class="grid" aria-label="시골 동네·읍내 시장 3D 에셋 10종 목록"></div>
     </section>
 
     <section class="usage-box">
@@ -711,6 +711,24 @@ await fan.playGag();</code></pre>
 
   <script>
     const ASSETS = [
+      {
+        "id": "numeric-pager",
+        "name": "숫자 삐삐",
+        "fn": "createNumericPager",
+        "tris": "1,406 / 1,800 △",
+        "size": "너비 0.065 m · 높이 0.044 m",
+        "desc": "자주색 케이스 뒤에 벨트 클립을 달고 녹회색 숫자창과 두 개의 키를 구성했습니다.",
+        "gag": "개그: 두 번 짧게 떨린 뒤 액정에 8282가 나타납니다."
+      },
+      {
+        "id": "portable-cassette",
+        "name": "휴대용 카세트와 헤드폰",
+        "fn": "createPortableCassette",
+        "tris": "3,880 / 4,500 △",
+        "size": "본체 너비 0.12 m · 높이 0.10 m",
+        "desc": "은색 앞문과 남색 몸체 옆에 주황 스펀지 헤드폰과 플러그를 선으로 연결했습니다.",
+        "gag": "개그: 재생 키가 눌리면 두 릴이 감기고 정지 키가 내려옵니다."
+      },
       {
         id: 'mompe',
         fn: 'createMompe',
@@ -1042,6 +1060,17 @@ await fan.playGag();</code></pre>
     btnRef.onclick = () => setAllMode('ref');
 
     const VILLAGE_ASSETS = [
+      {
+        "id": "video-rental",
+        "name": "은하비디오",
+        "fn": "createVideoRental",
+        "tris": "1,654 / 8,000 △",
+        "size": "정면 폭 4.2 m · 지붕 높이 3.2 m",
+        "desc": "청록 간판 아래 유리문과 세 줄의 VHS 진열창, 금속 반납구와 노을 형광등을 구성했습니다.",
+        "gag": "개그: 반납구가 VHS를 삼켰다가 도로 밀어내고 덮개가 닫힙니다.",
+        "zone": "읍내 시장",
+        "accent": "#35645c"
+      },
       {
         id: 'grandma-house',
         name: '할머니 슬레이트집',

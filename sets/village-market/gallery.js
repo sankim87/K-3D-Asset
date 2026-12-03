@@ -209,6 +209,9 @@ let propsVisible = false;
 let propsStatusMessage = '';
 
 const PROP_LAYOUT = {
+  // The rental shop's outside counter is 1.115 m above ground.
+  'numeric-pager': { pos: [10.56, 1.115, -4.60], rotY: -0.20 },
+  'portable-cassette': { pos: [10.91, 1.115, -4.60], rotY: 0.06 },
   'mompe': { pos: [-9.2, 0, -2.0], rotY: 0.36 },
   'jangdok': { pos: [-3.9, 0, -4.2], rotY: -0.25 },
   'darai': { pos: [-5.6, 0, -1.4], rotY: 0.2 },
@@ -516,17 +519,13 @@ async function loadCompanionProps() {
   $('props-toggle').disabled = true;
   $('props-toggle').textContent = '소품 불러오는 중…';
   try {
-    const candidates = [`${prefix}../country-yard/catalog.js`, `${prefix}../시골마당/catalog.js`];
-    let mod = null;
-    for (const url of candidates) {
-      try {
-        mod = await import(/* @vite-ignore */ url);
-        break;
-      } catch {
-        // try next fallback path
-      }
+    let mod;
+    try {
+      mod = await import('../country-yard/catalog.js');
+    } catch {
+      const alternate = '../시골마당/catalog.js';
+      mod = await import(/* @vite-ignore */ alternate);
     }
-    if (!mod) throw new Error('Companion set catalog not found');
 
     loadedProps = mod.catalog.map(meta => {
       const api = meta.create({ idle });
