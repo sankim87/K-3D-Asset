@@ -11,7 +11,7 @@
 
 ## 세트 요약 지표
 
-- **소품 수**: 24종 (총 `158,730 △`)
+- **소품 수**: 24종 (총 `159,390 △`)
 - **평균 윤곽 겹침률 (IoU)**: `77.0%` (초기 10종 레퍼런스 이미지 기준)
 - **물리 정합성**: 전 소품 정지·개그 프레임 지면 침하 없음 (`minY >= -0.002m`), 콘솔 에러 `0건`
 - **질감 및 셰이딩**: `surfaces.js`의 512px 절차적 PBR 맵(Albedo, Relief/Bump, Sobel Normal, Roughness, Metalness) 및 `MeshPhysicalMaterial` Clearcoat 적용
@@ -33,8 +33,8 @@
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
 | `mompe` | 꽃무늬 몸빼 | 기둥 1.6 m · 바지 약 1.3 m | 12,428 / 14,000 | [README](props/mompe/README.md) | [mompe.js](props/mompe/mompe.js) | [mompe.png](references/mompe.png) |
 | `walker-cart` | 할머니 유모차 | 너비 0.55 m · 높이 0.85 m | 12,484 / 18,000 | [README](props/walker-cart/README.md) | [walker-cart.js](props/walker-cart/walker-cart.js) | [walker-cart.png](references/walker-cart.png) |
-| `kimchi` | 포기김치 | 길이 약 0.35 m | 22,684 / 28,000 | [README](props/kimchi/README.md) | [kimchi.js](props/kimchi/kimchi.js) | [kimchi.png](references/kimchi.png) · [kimchi-inside.png](references/kimchi-inside.png) |
-| `tiller` | 경운기 | 참조형 길이 약 2.3 m | 16,180 / 24,000 | [README](props/tiller/README.md) | [tiller.js](props/tiller/tiller.js) | [tiller.png](references/tiller.png) |
+| `kimchi` | 포기김치 | 길이 약 0.35 m | 22,984 / 28,000 | [README](props/kimchi/README.md) | [kimchi.js](props/kimchi/kimchi.js) | [kimchi.png](references/kimchi.png) · [kimchi-inside.png](references/kimchi-inside.png) |
+| `tiller` | 경운기 | 참조형 길이 약 2.3 m | 16,540 / 24,000 | [README](props/tiller/README.md) | [tiller.js](props/tiller/tiller.js) | [tiller.png](references/tiller.png) |
 | `village-speaker` | 마을 방송 확성기 | 전봇대 2.2 m · 가로대 1.55 m | 6,968 / 16,000 | [README](props/village-speaker/README.md) | [village-speaker.js](props/village-speaker/village-speaker.js) | [village-speaker.png](references/village-speaker.png) |
 | `jangdok` | 장독대 | 참조형 큰 독 약 0.84 m | 7,644 / 20,000 | [README](props/jangdok/README.md) | [jangdok.js](props/jangdok/jangdok.js) | [jangdok.png](references/jangdok.png) |
 | `darai` | 빨간 고무 다라이 | 지름 0.80 m · 깊이 0.30 m | 4,624 / 12,000 | [README](props/darai/README.md) | [darai.js](props/darai/darai.js) | [darai.png](references/darai.png) |

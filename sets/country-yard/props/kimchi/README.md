@@ -2,9 +2,11 @@
 
 - **세트**: [시골 마당 (Country Yard)](../../README.md)
 - **규격**: 길이 약 0.35 m
-- **삼각형 / 예산**: `22,684 / 28,000 △`
-- **윤곽 겹침률 (IoU)**: `88.9%` · **지면 침하**: 없음 (`minY >= 0m`)
+- **삼각형 / 예산**: `22,984 / 28,000 △`
+- **이전 모델 윤곽 겹침률 (IoU)**: `88.9%` · **지면 침하**: 없음 (`minY >= 0m`)
 - **라이브 3D 미리보기**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/kimchi/kimchi.preview.html
+
+포기의 가운데와 겉잎의 부피를 키우고 끝을 불규칙하게 말았어요. 겉잎의 붉은 양념을 넓게 번지게 하고 속잎은 노란색으로 구분해요. [검수 이슈](https://github.com/sankim87/K-3D-Asset/issues/15)
 
 ## 레퍼런스 및 3D 렌더 비교
 
