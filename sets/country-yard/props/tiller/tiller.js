@@ -6,7 +6,8 @@ export function createTiller(options={}) {
   const {stage,part,finish}=setup('tiller',options);
   const green=finishMaterial('#4d7344','enamel',{age:.7,fade:.18,flatShading:true,metalness:.36,normalScale:0.35});
   const iron=finishMaterial('#7d7768','iron',{metalness:.55,normalScale:0.42});
-  const mud=finishMaterial('#685942','rubber',{age:.7,normalScale:0.36});
+  const mud=finishMaterial('#60533d','rubber',{age:.7,normalScale:0.36});
+  const deepMud=finishMaterial('#514937','rubber',{age:.6,normalScale:0.32});
   const black=finishMaterial('#433c32','rubber',{normalScale:0.34});
   const rust=finishMaterial('#8f6142','iron',{metalness:.30,normalScale:0.45});
   const reference=options.proportions!=='metric';
@@ -29,16 +30,19 @@ export function createTiller(options={}) {
   bevelBox(engine,.356,.217,.383,.004,'#2b2822',0,.071,.01,1);
   for(let i=0;i<6;i++)bevelBox(engine,.40,.014,.39,.004,iron,0,-.024+i*.036,.01,1);
 
-  const tank=bevelBox(engine,.40,.145,.44,.032,green,0,.272,.012,3);
+  // Rolled upper shoulder above a narrower flange at the base of the tank.
+  bevelBox(engine,.405,.030,.424,.010,green,0,.208,.002,2);
+  const tank=bevelBox(engine,.393,.153,.417,.052,green,0,.290,.006,3);
   wear(tank,.12);
-  cyl(engine,.056,.064,.026,iron,0,.356,.050,8);
+  cyl(engine,.056,.064,.026,iron,0,.371,.050,8);
 
   // Rear valve cover / air filter box seated cleanly on engine top
-  bevelBox(engine,.22,.085,.17,.014,iron,0,.296,-.12,2);
+  bevelBox(engine,.22,.085,.17,.014,iron,0,.333,-.14,2);
 
   const radiator=part('radiator',engine,0,.12,.305);
-  wear(bevelBox(radiator,.40,.375,.20,.016,green,0,0,0,3),.10);
-  cyl(radiator,.05,.05,.04,iron,0,.201,0,12);
+  wear(bevelBox(radiator,.40,.362,.20,.036,green,0,-.016,0,3),.10);
+  wear(bevelBox(radiator,.383,.070,.207,.026,green,0,.167,-.009,2),.09);
+  cyl(radiator,.045,.048,.027,iron,0,.212,-.016,12);
   // Metal perimeter grille frame + recessed ribbed radiator core + cooling fan shroud + wire mesh
   bevelBox(radiator,.365,.325,.022,.005,iron,0,-.006,.098,2);
   box(radiator,.325,.285,.016,'#2b2822',0,-.006,.100);
@@ -101,7 +105,7 @@ export function createTiller(options={}) {
   if(reference)bars.scale.set(1.02,1.06,.82);
   for(const s of [-1,1]){
     const points=[[s*.12,0,0],[s*.18,.12,-.28],[s*.245,.35,-.72],[s*.281,.63,-1.16],[s*.293,.70,-1.33]];
-    wire(bars,points,.028,green,24,10);
+    wire(bars,points,.031,green,24,10);
     rod(bars,points.at(-1),[s*.298,.73,-1.43],.036,black,16);
     for(let r=0;r<4;r++)ring(bars,.036,.004,black,s*(.294+r*.001),.708+r*.007,-1.35-r*.022,16,6).rotation.x=1.25;
     // Clutch clamp bracket connecting lever and cable ferrule cleanly to the handlebar
@@ -123,13 +127,14 @@ export function createTiller(options={}) {
 
   // Agricultural wheels with thick tire carcass, molded dark-mud chevron tread lugs, dished rim & 6 wheel bolts
   for(const [label,s] of [['L',-1],['R',1]]){
-    const wheel=part('wheel'+label,stage,s*(reference?.358:.342),reference?.395:.3155);
+    const wheel=part('wheel'+label,stage,s*(reference?.381:.350),chassis.position.y);
     wheel.rotation.y=Math.PI/2;
-    wheel.scale.set(reference?1.38:1.12,reference?1.38:1.12,reference?1.14:1);
+    const radialScale=reference?1.44:1.13;
+    wheel.scale.set(radialScale,radialScale,reference?1.18:1);
 
     const tyre=lathe(wheel,[
-      [.142,-.072],[.176,-.095],[.250,-.092],[.274,-.066],
-      [.278,.066],[.250,.092],[.176,.095],[.142,.072]
+      [.142,-.074],[.176,-.098],[.245,-.099],[.276,-.067],
+      [.276,.067],[.245,.099],[.176,.098],[.142,.074]
     ],black,32);
     tyre.rotation.x=Math.PI/2;
 
@@ -142,13 +147,17 @@ export function createTiller(options={}) {
       cyl(wheel,.013,.013,.026,iron,.106*Math.cos(a),.106*Math.sin(a),s*.028,6).rotation.x=Math.PI/2;
     }
 
-    // 16 pairs of molded dark-muddy chevron agricultural tread ribs sitting flush on the shoulder
-    for(let i=0;i<16;i++){
-      const a=i*TAU/16, side=i%2?1:-1;
-      const lug=bevelBox(wheel,.042,.016,.092,.005,mud,
-        .270*Math.sin(a),.270*Math.cos(a),side*.036,2);
-      lug.rotation.z=-a;
-      lug.rotateY(side*.48);
+    // Each V is two shoulder lugs meeting near the tread crown. The inner
+    // edges sit inside the carcass, and only the raised wear faces protrude.
+    for(let i=0;i<15;i++){
+      const a=(i+(s<0?.5:0))*TAU/15;
+      for(const side of [-1,1]){
+        const lug=bevelBox(wheel,.046,.033,.117,.008,(i+side)%3===0?deepMud:mud,
+          .277*Math.sin(a),.277*Math.cos(a),side*.042,1);
+        lug.rotation.z=-a;
+        lug.rotateY(side*.62);
+        lug.rotateX(-side*.19);
+      }
     }
   }
 

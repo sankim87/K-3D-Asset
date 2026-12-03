@@ -88,21 +88,23 @@ export function createKimchi(options={}) {
     for(let k=0;k<count;k++){
       const leaf=group(core,prefix+k,.015,0,0);
       targetList.push(leaf);
-      const a=k*TAU/count+phase, len=lenBase+.014*Math.sin(k*7.3);
-      const outer=prefix==='leaf';
+      const a=k*TAU/count+phase, outer=prefix==='leaf';
+      const len=lenBase+(outer?.033:.020)*Math.sin(k*7.3)+.008*Math.cos(k*2.1);
       movingLeaves.push({leaf,a,spread:radScale*.45});
       const pos=[], idx=[], uv=[];
       function surface(t,h){
-        const arch=Math.sin(t*Math.PI*.80)+.10*Math.pow(t,2.0);
-        const flare=outer?ease((t-.70)/.30):0;
-        const rib=.004*Math.max(0,1-Math.abs(h)/.20);
-        const radius=rib+.3*len*Math.sin(.25)*flare+ (1+.15*flare)*(.026+.046*arch)*radScale*(1-tipCurlIn*Math.pow(t,3));
-        const th=a+h*(.54+.44*Math.sin(t*2.1))+.20*Math.sin(t*3.0+k)*t;
-        const amp=radScale<0.9 ? 0.55 : 1.0;
-        const curl=((.0014+.0075*t*t)*Math.sin(t*22+k*1.3+h*4.0)*Math.pow(Math.abs(h),1.3)+.0018*Math.sin(h*9+t*14+k))*amp;
+        const arch=Math.sin(t*Math.PI*.86);
+        const flare=outer?ease((t-.67)/.33):0;
+        const rib=.004*Math.max(0,1-Math.abs(h)/.18);
+        const radius=rib+.021*flare+(.023+.062*arch)*radScale*(1-tipCurlIn*t**3);
+        const th=a+h*(.52+.47*Math.sin(t*2.1))+.22*Math.sin(t*4.4+k)*t;
+        const edge=Math.abs(h)**1.3;
+        const fold=(.002+.018*t*t)*Math.sin(t*19+k*1.9+h*4.5)*edge;
+        const curl=fold*(outer?1:.47)+.0025*Math.sin(h*9+t*14+k);
+        const scallop=outer?(.006+.009*flare)*Math.cos(h*10+k*1.4)*t**2:0;
         return [
-          len*t-.010*Math.pow(Math.abs(h),2)+.006*Math.cos(h*6+k)*t*t,
-          Math.max(-.027,(radius+curl)*Math.cos(th)+.040*Math.sin(Math.PI*t*.88)+.003*Math.sin(t*5+k)),
+          len*t-.014*edge+scallop,
+          Math.max(-.027,(radius+curl)*Math.cos(th)+.048*arch+.004*Math.sin(t*5+k)),
           (radius+curl)*Math.sin(th)
         ];
       }
@@ -119,6 +121,15 @@ export function createKimchi(options={}) {
       geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
       geo.computeVertexNormals();
       mesh(leaf,geo,matPool[k%matPool.length]);
+
+      // The paste and vegetable strips on the outside follow the moving leaf.
+      if(outer && Math.cos(a)>.25){
+        for(const [t,h,material] of [[.43,-.33,radishMat],[.65,.44,scallionMat],[.74,-.39,radishMat]]){
+          const p=surface(t,h), q=surface(t+.085,h*.76);
+          p[1]+=.002; q[1]+=.002;
+          rod(leaf,p,q,material===scallionMat?.0027:.0023,material,5,.0014);
+        }
+      }
 
       // Flush crescent-shaped kimchi stuffing cushions, beveled radish sticks, scallions, garlic & sesame
       for(let s=0;s<stuffingDensity;s++){
@@ -153,7 +164,7 @@ export function createKimchi(options={}) {
   buildLayer('midLeaf',9,.278,.74,.18,innerLeafMats,4,midLeaves,0.06);
 
   // Layer 3 (Outer seasoned leaves): 10 seasoned leaves with a flared tip and raised central rib
-  buildLayer('leaf',10,.314,1.07,0,leafMats,4,leaves,0);
+  buildLayer('leaf',10,.314,1.13,0,leafMats,4,leaves,.13);
 
   // Exterior seasoning bits, crisp radish sticks & scallions + subtle sauce oil rim tucked tightly under base
   const bits=part('seasoningBits',core);
@@ -167,8 +178,8 @@ export function createKimchi(options={}) {
     }
     else bulb(bits,.0065,.0045,.0055,chiliMat,t*.31+.020,y*1.02,z*1.02,6,4);
   }
-  const juice=paint('#6e2a14',{roughness:.72,transparent:true,opacity:.6,depthWrite:false});
-  for(const [x,z,r] of [[.025,.040,.036],[.072,-.043,.044],[-.010,-.012,.032]]){
+  const juice=paint('#702d15',{roughness:.72,transparent:true,opacity:.51,depthWrite:false});
+  for(const [x,z,r] of [[.046,.041,.025],[.078,-.049,.034],[.020,-.012,.025]]){
     const puddle=cyl(stage,r,r,.002,juice,x,.001,z,18);
     const rim=puddle.geometry.attributes.position;
     for(let i=0;i<rim.count;i++){

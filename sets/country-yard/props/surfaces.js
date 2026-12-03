@@ -281,17 +281,17 @@ export function seasonedLeaf(seed) {
     const t=y/(N-1),h=x/(N-1)*2-1,u=x/N,v=y/N;
     const coarse=field(u,v,6,8,seed+22),detail=field(u,v,32,38,seed),grit=hash(x,y,seed);
     const rib=Math.abs(h+.035*Math.sin(t*9+seed));
-    const tip=smooth(limit((t-.67)/.07));
+    const tip=smooth(limit((t-.72+.085*coarse+.042*Math.sin(h*9+seed))/.20));
     const vein=Math.pow(.5+.5*Math.cos(TAU*(rib*3.1-t*6+.34*coarse)),8);
-    const flank=limit((rib-.35+.24*smooth(limit((t-.52)/.16)))*16);
+    const flank=smooth(limit((rib-.10+.30*smooth(limit((t-.22)/.55)))*3.8));
     const creases=.5+.5*Math.sin(TAU*(h*3.2+t*1.4+.42*coarse));
-    let amount=flank*limit((coarse*.38+detail*.24+creases*.20+.26)*2.4-.54);
-    amount*=1-tip*(.78+.2*detail);
+    let amount=(.23+.77*flank)*limit((coarse*.38+detail*.24+creases*.20+.49)*2.4-.42);
+    amount*=1-tip*(.60+.25*detail);
     const dots=amount*limit((grit+.42*detail-1.08)*4.5);
     const green=limit((t-.7)/.3);
-    const leafColour=[239+(125+44*green-239)*tip,230+(154+30*green-230)*tip,204+(60+30*green-204)*tip];
-    const paste=[158+30*coarse,42+18*detail,23+10*detail];
-    const foldShade=1-.15*creases**5*(.24+.76*t);
+    const leafColour=[232+(92+24*green-232)*tip,216+(103+32*green-216)*tip,178+(38+17*green-178)*tip];
+    const paste=[158+34*coarse,37+17*detail,15+10*detail];
+    const foldShade=1-.24*creases**5*(.24+.76*t);
     const i=4*(y*N+x);
     for(let k=0;k<3;k++){
       const base=leafColour[k]*(.88+.15*detail+.11*vein);
