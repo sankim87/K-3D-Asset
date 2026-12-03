@@ -154,7 +154,8 @@ export function createWalkerCart(options={}) {
   }
 
   // Smooth woven tan-linen bojagi (cloth bundle) with soft olive stripes, tight knot & wide flat ears
-  const bundle=part('bundle',lid,0,.030,.215);
+  // Leave space behind the bundle for the backrest when the lid swings up.
+  const bundle=part('bundle',lid,0,.030,.271);
   const bojagiTex=texture((c,s)=>{
     c.fillStyle='#a6865d';c.fillRect(0,0,s,s);
     c.fillStyle='rgba(93,91,48,.47)';
