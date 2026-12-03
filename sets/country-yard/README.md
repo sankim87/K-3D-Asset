@@ -11,7 +11,7 @@
 
 ## 세트 요약 지표
 
-- **소품 수**: 24종 (총 `159,110 △`)
+- **소품 수**: 24종 (총 `158,730 △`)
 - **평균 윤곽 겹침률 (IoU)**: `77.0%` (초기 10종 레퍼런스 이미지 기준)
 - **물리 정합성**: 전 소품 정지·개그 프레임 지면 침하 없음 (`minY >= -0.002m`), 콘솔 에러 `0건`
 - **질감 및 셰이딩**: `surfaces.js`의 512px 절차적 PBR 맵(Albedo, Relief/Bump, Sobel Normal, Roughness, Metalness) 및 `MeshPhysicalMaterial` Clearcoat 적용
@@ -43,8 +43,8 @@
 | `stand-fan` | 스탠드 선풍기 | 높이 약 1.2 m · 망 지름 0.62 m | 11,136 / 20,000 | [README](props/stand-fan/README.md) | [stand-fan.js](props/stand-fan/stand-fan.js) | [stand-fan.png](references/stand-fan.png) |
 | `rice-dispenser` | 계량 쌀통 | 가로 0.40 m · 높이 0.62 m | 2,946 / 3,000 | [README](props/rice-dispenser/README.md) | [rice-dispenser.js](props/rice-dispenser/rice-dispenser.js) | [rice-dispenser.jpg](references/rice-dispenser.jpg) |
 | `yeontan-stove` | 연탄 화덕 | 화덕 높이 0.38 m · 주전자 포함 0.62 m | 4,496 / 8,000 | [README](props/yeontan-stove/README.md) | [yeontan-stove.js](props/yeontan-stove/yeontan-stove.js) | [yeontan-stove.png](references/yeontan-stove.png) |
-| `handcart` | 리어카 | 길이 2.1 m · 너비 1.0 m | 5,740 / 9,000 | [README](props/handcart/README.md) | [handcart.js](props/handcart/handcart.js) | [handcart.png](references/handcart.png) |
-| `popper` | 뻥튀기 기계 | 가로 1.6 m · 높이 0.95 m | 8,388 / 10,000 | [README](props/popper/README.md) | [popper.js](props/popper/popper.js) | [popper.png](references/popper.png) |
+| `handcart` | 리어카 | 길이 2.1 m · 너비 1.0 m | 5,916 / 9,000 | [README](props/handcart/README.md) | [handcart.js](props/handcart/handcart.js) | [handcart.png](references/handcart.png) |
+| `popper` | 뻥튀기 기계 | 가로 1.6 m · 높이 0.95 m | 7,832 / 10,000 | [README](props/popper/README.md) | [popper.js](props/popper/popper.js) | [popper.png](references/popper.png) |
 | `hojokban` | [열두 모 호족반](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/hojokban/hojokban.preview.html) | 상판 너비 약 0.46 m | 1,592 / 4,000 | [README](props/hojokban/README.md) | [hojokban.js](props/hojokban/hojokban.js) | [hojokban.png](references/hojokban.png) |
 | `najeon-box` | [매화 자개함](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/najeon-box/najeon-box.preview.html) | 너비 약 0.25 m | 1,210 / 4,000 | [README](props/najeon-box/README.md) | [najeon-box.js](props/najeon-box/najeon-box.js) | [najeon-box.png](references/najeon-box.png) |
 | `yugi-setting` | [놋주발과 수저](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/yugi-setting/yugi-setting.preview.html) | 주발 지름 약 0.13 m | 2,496 / 5,000 | [README](props/yugi-setting/README.md) | [yugi-setting.js](props/yugi-setting/yugi-setting.js) | [yugi-setting.png](references/yugi-setting.png) |

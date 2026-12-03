@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { finishMaterial } from '../surfaces.js';
 import {
-  setup, group, paint, texture, bevelBox, cyl, rod, wire, bulb, ring, wear,
+  setup, group, paint, texture, bevelBox, cyl, rod, wire, bulb, lathe, ring, wear,
   seg, ease, easeOutCubic, easeOutBack, spring, hop, TAU
 } from '../workshop.js';
 
@@ -160,10 +160,10 @@ export function createHandcart(options = {}) {
     // Main longitudinal square-pipe under-rail
     bevelBox(frame, 0.028, 0.028, BED_LEN + 0.04, 0.004, frameMat, rx, BED_Y - 0.022, 0, 1);
     // Upper guardrail outside wooden side board
-    rod(frame, [rx, BED_Y + 0.195, -BED_LEN / 2 - 0.01], [rx, BED_Y + 0.195, BED_LEN / 2 - 0.02], 0.013, frameMat, 8);
+    rod(frame, [rx, BED_Y + 0.235, -BED_LEN / 2 - 0.01], [rx, BED_Y + 0.235, BED_LEN / 2 - 0.02], 0.013, frameMat, 8);
     // Vertical posts on rear, mid, front
     for (const pz of [-BED_LEN / 2, 0, BED_LEN / 2 - 0.04]) {
-      rod(frame, [rx, BED_Y - 0.02, pz], [rx, BED_Y + 0.195, pz], 0.013, frameMat, 8);
+      rod(frame, [rx, BED_Y - 0.02, pz], [rx, BED_Y + 0.235, pz], 0.013, frameMat, 8);
     }
     // Pull handle extending from bed front rail (+0.58) inward to +1.50, y=0 at tip
     wire(frame, [
@@ -179,7 +179,11 @@ export function createHandcart(options = {}) {
   bevelBox(frame, BED_W + 0.04, 0.026, 0.026, 0.004, frameMat, 0, BED_Y - 0.022, -BED_LEN / 2, 1);
   bevelBox(frame, BED_W + 0.04, 0.026, 0.026, 0.004, frameMat, 0, BED_Y - 0.022, BED_LEN / 2 - 0.02, 1);
   rod(frame, [-0.36, BED_Y - 0.024, 0.92], [0.36, BED_Y - 0.024, 0.92], 0.012, frameMat, 8);
-  rod(frame, [-0.31, 0.002, HANDLE_TIP_Z], [0.31, 0.002, HANDLE_TIP_Z], 0.014, frameMat, 8);
+  // Separate grips project past the brace and dip toward the ground.
+  for (const side of [-1, 1]) {
+    rod(frame, [side * 0.318, 0.010, HANDLE_TIP_Z - 0.14],
+      [side * 0.31, 0.002, HANDLE_TIP_Z], 0.016, frameMat, 8);
+  }
 
   // Rear support legs under bed (short angled rods)
   for (const sx of [-1, 1]) {
@@ -214,8 +218,28 @@ export function createHandcart(options = {}) {
 
   // 3) Load: 2 main sacks + 1 folded empty sack + 1 gag extraSack (hidden at u=0 & u=1)
   const BED_SURFACE_Y = BED_Y + 0.013;
-  const sack1 = createRiceSack(load, sackPrintMat, -0.04, BED_SURFACE_Y, -0.36, 0.06);
-  const sack2 = createRiceSack(load, sackPlainMat, 0.03, BED_SURFACE_Y, -0.01, -0.08);
+  const [sack1, sack2] = [[-.19, -.22, .28, .31], [.10, -.31, -.25, .28]].map(([x, z, turn, height], i) => {
+    const sack = group(load, 'sack_' + i, x, BED_SURFACE_Y, z);
+    sack.rotation.y = turn;
+    const body = lathe(sack, [
+      [.001, 0], [.094, 0], [.124, .041], [.125, .37 * height],
+      [.107, .68 * height], [.065, .82 * height], [.032, .90 * height],
+      [.047, .97 * height], [.035, height], [.001, height]
+    ], sackPlainMat, 16);
+    body.scale.z = .84;
+    const vertices = body.geometry.attributes.position;
+    for (let i = 0; i < vertices.count; i++) {
+      const x = vertices.getX(i), y = vertices.getY(i), z = vertices.getZ(i);
+      const angle = Math.atan2(z, x);
+      const fold = 1 + (.045 + .14 * (y / height) ** 3) * Math.cos(7 * angle + y * 5);
+      vertices.setXYZ(i, x * fold + .027 * (y / height) ** 2, y, z * fold);
+    }
+    body.geometry.computeVertexNormals();
+    ring(sack, .032, .005, sackPlainMat, .022, .9 * height, 0, 12, 5).rotation.x = Math.PI / 2;
+    wire(sack, [[.045,.90*height,0],[.065,.88*height,.014],[.070,.79*height,.019]], .004, sackPlainMat, 8, 5);
+    wear(body, .04);
+    return sack;
+  });
   // Folded empty burlap sack in front-right bed
   // Folded empty sack: two soft cloth layers with sagging edges
   const folded = bulb(load, 0.34, 0.03, 0.28, sackPlainMat, 0.12, BED_SURFACE_Y + 0.012, 0.36, 12, 6);
@@ -224,7 +248,8 @@ export function createHandcart(options = {}) {
   const fold2 = bulb(load, 0.30, 0.024, 0.20, sackPlainMat, 0.10, BED_SURFACE_Y + 0.032, 0.33, 12, 6);
   fold2.rotation.y = -0.1;
 
-  const extraSack = part('extraSack', load, -0.01, BED_SURFACE_Y + 0.165, -0.19);
+  const extraSackY = BED_SURFACE_Y + 0.02;
+  const extraSack = part('extraSack', load, -0.01, extraSackY, 0.078);
   createRiceSack(extraSack, sackPrintMat, 0, 0, 0, -0.18);
   extraSack.scale.setScalar(0.0001);
   extraSack.visible = false;
@@ -308,7 +333,7 @@ export function createHandcart(options = {}) {
       const landSq = 0.10 * hop(seg(u, 0.118, 0.150));
       const slamHop = 0.055 * hop(seg(u, 0.375, 0.455));
       const shrink = 1 - ease(fadeT);
-      extraSack.position.y = BED_SURFACE_Y + 0.165 + yDrop + slamHop;
+      extraSack.position.y = extraSackY + yDrop + slamHop;
       extraSack.scale.set(
         shrink * (1 + landSq * 0.5),
         shrink * (1 - landSq),

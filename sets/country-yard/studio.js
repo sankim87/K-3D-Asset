@@ -23,7 +23,7 @@ export const referenceAngles={
   mompe:[-3,7], 'walker-cart':[24,18], kimchi:[-58,21], tiller:[40,17],
   'village-speaker':[-10,8], jangdok:[18,18], darai:[17,32],
   'crt-tv':[15,13], 'rice-cooker':[-8,16], 'stand-fan':[40,16], 'rice-dispenser':[24,16],
-  'yeontan-stove':[22,18], handcart:[34,18], popper:[26,17],
+  'yeontan-stove':[22,18], handcart:[32,32], popper:[133,19],
   'hojokban':[-30, 37], 'najeon-box':[-21, 44], 'yugi-setting':[-10, 32], 'gomusin':[41, 39], 'dosirak':[-18, 47],
   'numeric-pager':[-24,15], 'portable-cassette':[-20,17],
   'phone-booth':[22, 14], 'cargo-bike':[28, 16], 'nureongi':[34, 21],
