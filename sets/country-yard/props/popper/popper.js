@@ -38,7 +38,7 @@ export function createPopper(options = {}) {
     }
   }, 512);
   const drumMat = finishMaterial(paint('#ffffff', { map: drumTex, flatShading: true }), 'iron', {
-    age: 0.36, fade: 0.14, flatShading: true, metalness: 0.56, normalScale: 0.44
+    age: 0.23, fade: 0.10, flatShading: true, metalness: 0.56, normalScale: 0.37
   });
   const ironMat = finishMaterial('#58534b', 'iron', {
     age: 0.60, fade: 0.14, flatShading: true, metalness: 0.55, normalScale: 0.40
@@ -103,11 +103,14 @@ export function createPopper(options = {}) {
 
   // 1) Stand (centered around x = -0.22, z = 0)
   const STAND_X = -0.22;
-  const DRUM_Y = 0.56;
+  const reference = options.proportions !== 'metric';
+  const drumRadiusScale = reference ? 1.37 : 1.24;
+  const DRUM_Y = 0.53;
+  const MOUTH_X = 0.265;
   const stand = part('stand', stage, STAND_X, 0, 0);
 
   // 4 steel legs with splayed angle & lower mud wear, foot pads touching y=0
-  const LX = 0.22, LZ = 0.18, TOP_Y = 0.47;
+  const LX = 0.22, LZ = 0.18, TOP_Y = 0.415;
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
       rod(stand, [sx * (LX + 0.02), 0.008, sz * (LZ + 0.02)], [sx * LX, TOP_Y, sz * LZ], 0.014, ironMat, 6);
@@ -132,13 +135,12 @@ export function createPopper(options = {}) {
     cyl(stand, 0.022, 0.022, 0.032, ironMat, bx, DRUM_Y, 0, 10).rotation.z = Math.PI / 2;
   }
 
-  // Overhead bracket carrying pressure gauge clearly above rotating drum
-  rod(stand, [-0.255, DRUM_Y + 0.01, -0.03], [-0.255, DRUM_Y + 0.22, -0.03], 0.011, ironMat, 6);
-  rod(stand, [-0.255, DRUM_Y + 0.22, -0.03], [0, DRUM_Y + 0.22, 0], 0.011, ironMat, 6);
-  rod(stand, [0, DRUM_Y + 0.22, 0], [0, DRUM_Y + 0.26, 0], 0.010, ironMat, 6);
-
-  // 2) Pressure gauge & needle (mounted on stand top arch at y ≈ 0.87)
-  const gauge = part('gauge', stand, 0, DRUM_Y + 0.295, 0);
+  // The stationary pressure gauge sits just above the rotating barrel.
+  const gaugeY = DRUM_Y + 0.144 * drumRadiusScale + 0.068;
+  rod(stand, [-0.255, DRUM_Y, -0.05], [-0.255, gaugeY - 0.05, -0.05], 0.009, ironMat, 6);
+  rod(stand, [-0.255, gaugeY - 0.05, -0.05], [-0.13, gaugeY - 0.05, -0.05], 0.009, ironMat, 6);
+  const gauge = part('gauge', stand, -0.13, gaugeY, -0.05);
+  gauge.rotation.y = Math.PI;
   const gRim = cyl(gauge, 0.068, 0.068, 0.028, yellowRimMat, 0, 0, 0, 16);
   gRim.rotation.x = Math.PI / 2;
   const gFace = cyl(gauge, 0.058, 0.058, 0.004, dialFaceMat, 0, 0, 0.014, 16);
@@ -151,6 +153,7 @@ export function createPopper(options = {}) {
   // 3) Rotating pressure drum (axis along X at y = DRUM_Y)
   const drum = part('drum', stand, 0, DRUM_Y, 0);
   const drumBody = part('drumBody', drum);
+  drumBody.scale.set(1, drumRadiusScale, drumRadiusScale);
   // Horizontal barrel lathe (rotate Z -90 deg so lathe axis +Y aligns with +X)
   const barrel = lathe(drumBody, [
     [0.001, -0.275], [0.095, -0.275], [0.125, -0.225], [0.132, -0.14],
@@ -171,8 +174,9 @@ export function createPopper(options = {}) {
     }
   }
 
-  // Drum domed front lid on +X mouth (hinged at bottom edge x = 0.265, y = -0.112)
-  const drumLid = part('drumLid', drum, 0.265, -0.112, 0);
+  // Domed front lid on the lower edge of the scaled barrel.
+  const drumLid = part('drumLid', drum, MOUTH_X, -0.112 * drumRadiusScale, 0);
+  drumLid.scale.set(1, drumRadiusScale, drumRadiusScale);
   const lidDome = lathe(drumLid, [
     [0.114, 0], [0.112, 0.016], [0.088, 0.044], [0.042, 0.062], [0.001, 0.066]
   ], ironMat, 18, 0, 0.112, 0);
@@ -188,7 +192,7 @@ export function createPopper(options = {}) {
   cyl(crank, 0.016, 0.014, 0.095, woodMat, -0.095, -0.14, 0, 12).rotation.z = Math.PI / 2;
 
   // 5) Gas burner & translucent blue flame cones beneath barrel
-  const burner = part('burner', stand, 0, 0.29, 0);
+  const burner = part('burner', stand, 0, 0.215, 0);
   cyl(burner, 0.082, 0.062, 0.045, ironMat, 0, 0.022, 0, 14);
   ring(burner, 0.072, 0.012, ironMat, 0, 0.045, 0, 14, 6).rotation.x = Math.PI / 2;
   rod(burner, [-0.14, 0.015, -0.06], [0, 0.015, 0], 0.010, ironMat, 8);
@@ -204,8 +208,8 @@ export function createPopper(options = {}) {
     flames.push([fc, fh]);
   }
 
-  // 6) Faded orange LPG tank on -X side (x = -0.66, z = -0.14) + rubber hose
-  const TANK_X = -0.66, TANK_Z = -0.14, TANK_R = 0.145;
+  // 6) Faded orange LPG tank on -X side (x = -0.59, z = -0.23) + rubber hose
+  const TANK_X = -0.59, TANK_Z = -0.23, TANK_R = 0.145;
   const tank = part('tank', stage, TANK_X, 0, TANK_Z);
   wear(lathe(tank, [
     [0.092, 0], [0.112, 0.005], [0.112, 0.042], [0.145, 0.065],
@@ -219,32 +223,50 @@ export function createPopper(options = {}) {
   cyl(tank, 0.014, 0.016, 0.055, ironMat, 0, 0.49, 0, 8);
   cyl(tank, 0.028, 0.028, 0.010, ironMat, 0, 0.522, 0, 10);
   wire(tank, [
-    [0.02, 0.50, 0.01], [0.18, 0.44, 0.05], [0.24, 0.22, 0.08], [0.30, 0.30, 0.08]
+    [0.02, 0.50, 0.01], [0.16, 0.43, 0.09], [0.20, 0.17, 0.145],
+    [STAND_X - TANK_X - 0.14, 0.230, -TANK_Z - 0.06]
   ], 0.010, rubberMat, 16, 6);
 
-  // 7) Wire-mesh catch cage in front of drum mouth (+X from +0.10 to +0.90)
-  const CAGE_X0 = 0.10, CAGE_X1 = 0.90, CAGE_CX = 0.50, CAGE_Y = 0.30, CAGE_R = 0.20;
-  const cage = part('cage', stage, CAGE_CX, 0, 0);
-  // Low cradle feet keeping barrel bottom cleanly at y = 0.10
-  for (const fx of [-0.30, 0.30]) {
-    rod(cage, [fx, 0.006, -0.17], [fx, 0.135, -0.11], 0.008, ironMat, 5);
-    rod(cage, [fx, 0.006, 0.17], [fx, 0.135, 0.11], 0.008, ironMat, 5);
-    rod(cage, [fx, 0.008, -0.17], [fx, 0.008, 0.17], 0.007, ironMat, 5);
+  // Short catch cage resting in front of the mouth. The fine mesh is a
+  // punched surface; only the end hoops and spine rods need geometry.
+  const CAGE_X0 = 0.10, CAGE_X1 = 0.70, CAGE_Y = 0.167, CAGE_R = 0.157, CAGE_Z = 0.089;
+  const cageHalf = (CAGE_X1 - CAGE_X0) / 2;
+  const cage = part('cage', stage, CAGE_X0 + cageHalf, 0, CAGE_Z);
+  const gridMap = texture((ctx, size) => {
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let i = 0; i <= 42; i++) {
+      const x = i * size / 42;
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, size);
+    }
+    for (let i = 0; i <= 23; i++) {
+      const y = i * size / 23;
+      ctx.moveTo(0, y);
+      ctx.lineTo(size, y);
+    }
+    ctx.stroke();
+  }, 256);
+  const cageMat = paint('#594b3a', {map:gridMap, alphaTest:0.38, side:THREE.DoubleSide, metalness:0.36});
+  const net = new THREE.Mesh(new THREE.CylinderGeometry(CAGE_R, CAGE_R, 2 * cageHalf, 20, 1, true), cageMat);
+  net.rotation.z = Math.PI / 2;
+  net.position.y = CAGE_Y;
+  cage.add(net);
+  for (const x of [-cageHalf, 0, cageHalf]) {
+    ring(cage, CAGE_R, 0.005, ironMat, x, CAGE_Y, 0, 20, 5).rotation.y = Math.PI / 2;
   }
-  for (let i = 0; i < 6; i++) {
-    const hx = -0.40 + (i / 5) * 0.80;
-    const hoop = ring(cage, CAGE_R, 0.006, ironMat, hx, CAGE_Y, 0, 16, 5);
-    hoop.rotation.y = Math.PI / 2;
-  }
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * TAU + 0.15;
-    const py = CAGE_Y + Math.sin(a) * CAGE_R;
-    const pz = Math.cos(a) * CAGE_R;
-    rod(cage, [-0.40, py, pz], [0.40, py, pz], 0.0055, ironMat, 5);
+  const end = new THREE.Mesh(new THREE.CircleGeometry(CAGE_R, 20), cageMat);
+  end.rotation.y = Math.PI / 2;
+  end.position.set(cageHalf, CAGE_Y, 0);
+  cage.add(end);
+  for (const z of [-0.082, 0.082]) {
+    rod(cage, [-cageHalf, 0.014, z], [cageHalf, 0.014, z], 0.009, ironMat, 6);
   }
 
-  // 8) Half-full burlap sack with white puffed rice beside cage front-right
-  const sack = part('sack', stage, 0.54, 0, 0.31);
+  // Low burlap sack and rice beside the end of the cage.
+  const sack = part('sack', stage, 0.59, 0, -0.191);
+  sack.scale.set(0.84, 0.74, 0.84);
   wear(lathe(sack, [
     [0.001, 0], [0.13, 0], [0.155, 0.08], [0.145, 0.22], [0.132, 0.30], [0.148, 0.32], [0.125, 0.29]
   ], sackMat, 14), 0.06);
@@ -271,7 +293,7 @@ export function createPopper(options = {}) {
     const mat = grainMats[i < 8 ? 2 : i % 2];
     const m = new THREE.Mesh(grainGeo, mat);
     m.castShadow = false;
-    m.position.set(STAND_X + 0.275, DRUM_Y, 0);
+    m.position.set(STAND_X + MOUTH_X, DRUM_Y, 0);
     m.scale.setScalar(0.0001);
     m.visible = false;
     puffs.add(m);
@@ -279,13 +301,13 @@ export function createPopper(options = {}) {
     const sizeMul = 0.80 + rand() * 0.45;
     const delay = rand() * 0.07;
     const dieT = 1.65 + rand() * 1.00; // staggered disappear before 2.70s
-    let px = STAND_X + 0.275 + (rand() - 0.5) * 0.02;
+    let px = STAND_X + MOUTH_X + (rand() - 0.5) * 0.02;
     let py = DRUM_Y + (rand() - 0.5) * 0.08;
     let pz = (rand() - 0.5) * 0.08;
-    // Most grains land inside the catch cage (x 0.10-0.90 m, |z| < 0.165 m).
-    let vx = 1.2 + rand() * 1.0;
+    // Most grains land inside the catch cage below the mouth.
+    let vx = 0.72 + rand() * 0.76;
     let vy = 0.5 + rand() * 1.1;
-    let vz = (rand() - 0.5) * 0.5;
+    let vz = 0.16 + (rand() - 0.5) * 0.38;
     const yaw = rand() * TAU;
     const pitch = rand() * TAU;
     const spin = (rand() - 0.5) * 14;
@@ -304,15 +326,17 @@ export function createPopper(options = {}) {
       py += vy * SIM_DT;
       pz += vz * SIM_DT;
       // Closed far end of the catch cage: grains bounce back instead of rolling out.
-      if (px > CAGE_X1 - 0.03 && px - vx * SIM_DT <= CAGE_X1 - 0.03 && py < CAGE_Y + CAGE_R) {
+      if (px > CAGE_X1 - 0.03 && px - vx * SIM_DT <= CAGE_X1 - 0.03 && py < CAGE_Y + CAGE_R && Math.abs(pz - CAGE_Z) <= CAGE_R) {
         px = CAGE_X1 - 0.03;
         vx = -Math.abs(vx) * 0.3;
       }
 
-      // Catch cage floor (height ~0.10m) if inside cage bounds
-      const inCageXZ = px >= CAGE_X0 && px <= CAGE_X1 && Math.abs(pz) <= 0.165;
-      if (inCageXZ && prevY >= 0.095 && py < 0.105) {
-        py = 0.105;
+      // The cylinder rises at the sides. Bounce above the wire surface.
+      const lateral = Math.abs(pz - CAGE_Z);
+      const inCageXZ = px >= CAGE_X0 && px <= CAGE_X1 && lateral <= CAGE_R * 0.92;
+      const cageFloor = CAGE_Y - Math.sqrt(Math.max(0, CAGE_R ** 2 - lateral ** 2)) + 0.024;
+      if (inCageXZ && prevY >= cageFloor && py < cageFloor) {
+        py = cageFloor;
         if (-vy > 0.35) {
           vy *= -0.28;
           vx *= 0.65;
@@ -348,7 +372,7 @@ export function createPopper(options = {}) {
     const smMat = paint('#dcd4c4', { transparent: true, depthWrite: false, opacity: 0.62 });
     const smMesh = new THREE.Mesh(smokeGeo, smMat);
     smMesh.castShadow = false;
-    smMesh.position.set(STAND_X + 0.275, DRUM_Y, 0);
+    smMesh.position.set(STAND_X + MOUTH_X, DRUM_Y, 0);
     smMesh.scale.setScalar(0.0001);
     smMesh.visible = false;
     smoke.add(smMesh);
@@ -381,12 +405,12 @@ export function createPopper(options = {}) {
       });
       grains.forEach(g => {
         g.mesh.visible = false;
-        g.mesh.position.set(STAND_X + 0.275, DRUM_Y, 0);
+        g.mesh.position.set(STAND_X + MOUTH_X, DRUM_Y, 0);
         g.mesh.scale.setScalar(0.0001);
       });
       smokeClouds.forEach(s => {
         s.mesh.visible = false;
-        s.mesh.position.set(STAND_X + 0.275, DRUM_Y, 0);
+        s.mesh.position.set(STAND_X + MOUTH_X, DRUM_Y, 0);
         s.mesh.scale.setScalar(0.0001);
       });
       return;
@@ -438,10 +462,10 @@ export function createPopper(options = {}) {
       tank.position.y = TANK_R * Math.abs(Math.sin(tilt));
     }
 
-    // 6) Flames flicker cleanly back to idle scale at u >= 0.95
-    const fEase = 1 - ease(seg(u, 0.92, 0.98));
+    // 6) Match the idle flicker at both clip boundaries.
     flames.forEach(([fc, fh], idx) => {
-      const sc = 1.0 + 0.09 * fEase * Math.sin(ts * 18 + idx * 2.1);
+      const sc = 1 + 0.10 * idleW * wave(t + idx * 0.21, 5.2)
+        + 0.09 * (1 - idleW) * Math.sin(ts * 18 + idx * 2.1);
       fc.scale.set(sc, sc, sc);
       fc.position.y = 0.048 + fh * sc * 0.45;
     });
@@ -451,7 +475,7 @@ export function createPopper(options = {}) {
       const q = seg(ts, 0.55 + idx * 0.02, 2.35 + idx * 0.04);
       if (q <= 0 || q >= 1) {
         s.mesh.visible = false;
-        s.mesh.position.set(STAND_X + 0.275, DRUM_Y, 0);
+        s.mesh.position.set(STAND_X + MOUTH_X, DRUM_Y, 0);
         s.mesh.scale.setScalar(0.0001);
         return;
       }
@@ -466,7 +490,7 @@ export function createPopper(options = {}) {
       const relT = ts - POP_T;
       if (relT < g.delay || ts >= g.dieT) {
         g.mesh.visible = false;
-        g.mesh.position.set(STAND_X + 0.275, DRUM_Y, 0);
+        g.mesh.position.set(STAND_X + MOUTH_X, DRUM_Y, 0);
         g.mesh.scale.setScalar(0.0001);
         return;
       }
@@ -476,7 +500,7 @@ export function createPopper(options = {}) {
       const s = g.sizeMul * (1 - fade);
       if (s <= 0.02) {
         g.mesh.visible = false;
-        g.mesh.position.set(STAND_X + 0.275, DRUM_Y, 0);
+        g.mesh.position.set(STAND_X + MOUTH_X, DRUM_Y, 0);
         g.mesh.scale.setScalar(0.0001);
         return;
       }
