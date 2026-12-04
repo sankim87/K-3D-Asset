@@ -7,7 +7,8 @@ export function createVillageSpeaker(options={}) {
   const pole=part('pole');
   const concrete=finishMaterial('#a09682','concrete',{flatShading:true,age:.45,fade:.16,normalScale:.55});
   const timber=finishMaterial('#87643e','timber',{normalScale:0.62});
-  const zinc=finishMaterial('#a9a499','zinc',{flatShading:true,age:.5,fade:.16,metalness:.56,normalScale:0.25});
+  const zinc=finishMaterial('#918a7f','zinc',{flatShading:true,age:.5,fade:.16,metalness:.56,normalScale:0.25});
+  const throat=paint('#5d5950',{roughness:.74,side:THREE.DoubleSide});
   const rust=finishMaterial('#8c5d3d','iron',{metalness:.35,normalScale:0.50});
   const porcelain=new THREE.MeshPhysicalMaterial({color:'#efe9d8',roughness:.22,clearcoat:.55,clearcoatRoughness:.15});
   const reference=options.proportions!=='metric';
@@ -43,7 +44,7 @@ export function createVillageSpeaker(options={}) {
   }
 
   // Timber crossarm & diagonal braces
-  const crossY=reference?1.48:1.72;
+  const crossY=reference?1.56:1.72;
   const cross=part('crossarm',pole,0,crossY);
   wear(bevelBox(cross,reference?1.56:.92,.125,.165,.010,timber,0,0,0,2),.15);
   for(const s of [-1,1]){
@@ -78,19 +79,25 @@ export function createVillageSpeaker(options={}) {
   // Two large spun-zinc megaphone horns on U-yoke brackets with acoustic throat & cable gland
   const horns=[], rings=[], glandPoints=[];
   for(const [n,s] of [['hornA',-1],['hornB',1]]){
-    const hx=s*(reference?.575:.32), hy=reference?.132:.085, ry=s<0?-.65:1.80;
-    const horn=part(n,cross,hx,hy,0);
+    const hx=s*(reference?.585:.32);
+    const footY=.063, bellY=reference?(s<0?.328:.303):.227;
+    const ry=s<0?-.31:1.43;
+    const horn=part(n,cross,hx,footY,0);
     horn.rotation.y=ry;
-    bevelBox(horn,.12,.016,.09,.003,rust,0,reference?-.070:-.022,0,2);
-    for(const ys of [-.052,.052])rod(horn,[ys,reference?-.065:-.018,0],[ys,.138,0],.011,rust,8);
-    rod(horn,[-.056,.138,0],[.056,.138,0],.010,rust,8);
-
-    const bell=group(horn,'bell',0,.138);horn.bell=bell;horns.push(bell);
-    const body=lathe(bell,[
+    bevelBox(horn,.129,.022,.115,.005,rust,0,.010,0,2);
+    const trunnion=bellY-footY;
+    for(const x of [-.055,.055]){
+      rod(horn,[x,.018,0],[x,trunnion,-.018],.014,rust,8);
+      cyl(horn,.020,.020,.025,rust,x,trunnion,-.018,8).rotation.z=Math.PI/2;
+    }
+    const bell=group(horn,'bell',0,trunnion);horn.bell=bell;
+    const flare=[
       [.034,-.105],[.064,-.082],[.060,.025],[.076,.098],[.120,.168],
-      [.160,.216],[.166,.232],[.154,.234],[.108,.165],[.062,.092],[.034,.050]
-    ],zinc,8);
+      [.160,.216],[.166,.232],[.154,.234]
+    ];
+    const body=lathe(bell,flare,zinc,8);
     body.material.side=THREE.DoubleSide;body.rotation.x=Math.PI/2;
+    lathe(bell,[[.154,.234],[.108,.165],[.062,.092],[.034,.050]],throat,8).rotation.x=Math.PI/2;
     const driver=cyl(bell,.062,.065,.166,zinc,0,0,-.105,16);driver.rotation.x=Math.PI/2;
     ring(bell,.160,.006,zinc,0,0,.232,8,6);
     cyl(bell,.026,.042,.075,zinc,0,0,.12,14).rotation.x=Math.PI/2;
@@ -99,11 +106,14 @@ export function createVillageSpeaker(options={}) {
 
 
     // Exact world-in-cross coordinate of the rear cable gland tip so cable plugs right into it
-    const bScale=reference?1.68:1.20;
+    const bScale=reference?(s<0?1.50:1.34):1.20;
+    const sx=reference?(s<0?1.95:1.67):1.48;
+    const sy=reference?(s<0?1.84:1.59):1.48;
     const localZ=-.20*bScale;
-    cyl(horn,.016,.019,.046*bScale,rust,0,.138,localZ+.012*bScale,10).rotation.x=Math.PI/2;
-    bell.scale.set(reference?1.95:1.48,reference?1.84:1.48,bScale);
-    glandPoints.push([s, hx + localZ*Math.sin(ry), hy + .138, localZ*Math.cos(ry)]);
+    cyl(horn,.016,.019,.046*bScale,rust,0,trunnion,localZ+.012*bScale,10).rotation.x=Math.PI/2;
+    bell.scale.set(sx,sy,bScale);
+    horns.push({bell,sx,sy});
+    glandPoints.push([s, hx + localZ*Math.sin(ry), bellY, localZ*Math.cos(ry)]);
 
     for(let i=0;i<4;i++){
       const g=group(bell,'soundRing'+i);
@@ -125,7 +135,7 @@ export function createVillageSpeaker(options={}) {
       // Left cable passes cleanly behind crossarm/pole above the sign over to the right flank
       wire(cables,[
         [gx, gy, gz],
-        [gx*.84, gy-.08, gz*.9],
+        [gx, gy-.135, gz*.90],
         [insX, .112, -.02],
         [insX, .105, .048],
         [.10, .06, poleRAt(crossY+.06)+.018],
@@ -137,7 +147,7 @@ export function createVillageSpeaker(options={}) {
     }else{
       wire(cables,[
         [gx, gy, gz],
-        [gx*.90, gy-.08, gz-.03],
+        [gx*.94, gy-.13, gz-.03],
         [insX, .112, .01],
         [insX, .105, .045],
         polePt(-.04, 1.18, .015),
@@ -158,10 +168,10 @@ export function createVillageSpeaker(options={}) {
   return finish(2,(_t,u)=>{
     const kick=beats.reduce((sum,start)=>sum+easeOutCubic(seg(u,start,start+.018))*(1-ease(seg(u,start+.018,start+.11))),0);
     cross.rotation.z=.005*kick;
-    for(const bell of horns){
+    for(const {bell,sx,sy} of horns){
       bell.position.z=-.012*kick+.001*ease(seg(u,.04,.08))*(1-ease(seg(u,.08,.10)));
-      bell.scale.x=(reference?1.95:1.48)*(1+.08*kick);
-      bell.scale.y=(reference?1.84:1.48)*(1+.08*kick);
+      bell.scale.x=sx*(1+.08*kick);
+      bell.scale.y=sy*(1+.08*kick);
     }
     rings.forEach(([g,m,i])=>{
       const q=seg(u,beats[i],beats[i]+.39);
