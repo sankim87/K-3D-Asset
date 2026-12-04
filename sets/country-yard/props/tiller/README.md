@@ -2,9 +2,11 @@
 
 - **세트**: [시골 마당 (Country Yard)](../../README.md)
 - **규격**: 참조형 길이 약 2.3 m
-- **삼각형 / 예산**: `16,180 / 24,000 △`
-- **윤곽 겹침률 (IoU)**: `65.2%` · **지면 침하**: 없음 (`minY >= 0m`)
+- **삼각형 / 예산**: `16,540 / 24,000 △`
+- **이전 모델 윤곽 겹침률 (IoU)**: `65.2%` · **지면 침하**: 없음 (`minY >= 0m`)
 - **라이브 3D 미리보기**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/tiller/tiller.preview.html
+
+곡면 연료통과 라디에이터 어깨의 단차를 잡고, 타이어에 더 깊은 V자 러그를 만들었어요. 좌우 타이어는 차축에 정렬돼요. [검수 이슈](https://github.com/sankim87/K-3D-Asset/issues/15)
 
 ## 레퍼런스 및 3D 렌더 비교
 
