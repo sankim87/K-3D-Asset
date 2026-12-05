@@ -140,27 +140,22 @@ function buildCapVisor() {
 }
 
 // 6-panel cap crown with a true geometric arched cutout at the front (+Z) for the snapback strap.
+function crownPoint(angle,u){
+  const distance=Math.abs(Math.atan2(Math.sin(angle),Math.cos(angle)));
+  const arch=distance<.42 ? .34*Math.cos(distance*Math.PI/.84) : 0;
+  const phi=THREE.MathUtils.lerp(arch,Math.PI*.495,u);
+  const swell=Math.sin(u*Math.PI);
+  const rib=1+.012*Math.abs(Math.sin(3*angle))*swell;
+  return new THREE.Vector3(
+    Math.sin(angle)*(.186*Math.cos(phi)+.008*swell)*rib,
+    .004+.168*Math.pow(Math.sin(phi),.88),
+    Math.cos(angle)*(.180*Math.cos(phi)+.008*swell)*rib);
+}
 function buildCapCrown() {
-  const segs = 24;
-  const rows = 7;
-  const rings = [];
-  for (let r = 0; r <= rows; r++) {
-    const u = r / rows;
-    const ring = [];
-    for (let s = 0; s < segs; s++) {
-      const a = (s / segs) * Math.PI * 2;
-      const frontDist = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
-      const arch = frontDist < 0.42 ? Math.cos((frontDist / 0.42) * (Math.PI / 2)) : 0;
-      const basePhi = arch * 0.34; // clean low arch matching reference I
-      const phi = THREE.MathUtils.lerp(basePhi, Math.PI * 0.495, u);
-      const cosP = Math.cos(phi);
-      const sinP = Math.sin(phi);
-      const panelRib = 1 + 0.012 * Math.abs(Math.sin(a * 3)) * Math.sin(u * Math.PI);
-      const rx = (0.186 * cosP + 0.008 * Math.sin(u * Math.PI)) * panelRib;
-      const rz = (0.180 * cosP + 0.008 * Math.sin(u * Math.PI)) * panelRib;
-      const y = 0.004 + 0.168 * Math.pow(sinP, 0.88);
-      ring.push([Math.sin(a) * rx, y, Math.cos(a) * rz]);
-    }
+  const rings=[];
+  for(let r=0;r<=7;r++){
+    const ring=[];
+    for(let s=0;s<24;s++)ring.push(crownPoint(s*Math.PI/12,r/7).toArray());
     rings.push(ring);
   }
   return loft(rings, {closed: true, capBottom: false, capTop: true});
@@ -630,7 +625,8 @@ export function createSkater({height=1.54}={}) {
     fPos.setXYZ(i, x, y, z);
   }
   faceGeo.computeVertexNormals();
-  addMesh(head, faceGeo, 'skin');
+  const face=addMesh(head, faceGeo, 'skin');
+  const eyeRay=new THREE.Raycaster();
 
   for (const side of [-1, 1]) {
     const ear = addMesh(head, new THREE.SphereGeometry(1, 10, 8), 'skin', side * 0.158, 0.130, -0.008);
@@ -639,7 +635,11 @@ export function createSkater({height=1.54}={}) {
 
     const eye = addMesh(head, new THREE.SphereGeometry(1, 12, 8), 'eye', side * 0.058, 0.146, 0.164);
     eye.scale.set(0.016, 0.028, 0.007);
-    eye.rotation.y = side * 0.26;
+    // Raycast in head-local space before posing the rig.
+    eyeRay.set(new THREE.Vector3(eye.position.x,eye.position.y,.4),new THREE.Vector3(0,0,-1));
+    const contact=eyeRay.intersectObject(face,false)[0];
+    eye.position.copy(contact.point).addScaledVector(contact.face.normal,.002);
+    eye.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),contact.face.normal);
     eye.castShadow = false;
   }
 
@@ -690,21 +690,19 @@ export function createSkater({height=1.54}={}) {
   hat.rotation.set(-0.37, 0.06, 0.13);
 
   addMesh(hat, buildCapCrown(), 'cap');
+  // Hair immediately behind the adjustment opening follows the cap's tilt.
+  const backing=addMesh(hat,new THREE.SphereGeometry(1,24,14),'hair',0,.012,-.002);
+  backing.scale.set(.185,.147,.182);
   addMesh(hat, buildCapVisor(), 'cap');
 
   // 6-panel seam ridges converging at top button
   for (let k = 0; k < 6; k++) {
     const a = (k / 6) * Math.PI * 2 + Math.PI / 6;
     const pts = [];
-    for (let r = 0; r <= 6; r++) {
-      const u = r / 6;
-      const phi = THREE.MathUtils.lerp(0.04, Math.PI * 0.495, u);
-      const rx = 0.189 * Math.cos(phi) + 0.008 * Math.sin(u * Math.PI);
-      const rz = 0.183 * Math.cos(phi) + 0.008 * Math.sin(u * Math.PI);
-      const y = 0.006 + 0.169 * Math.pow(Math.sin(phi), 0.88);
-      pts.push(new THREE.Vector3(Math.sin(a) * rx, y, Math.cos(a) * rz));
-    }
-    addMesh(hat, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, 0.0028, 4, false), 'capDark');
+    for(let r=0;r<=7;r++)pts.push(crownPoint(a,r/7));
+    const seam=new THREE.CurvePath();
+    for(let i=1;i<pts.length;i++)seam.add(new THREE.LineCurve3(pts[i-1],pts[i]));
+    addMesh(hat,new THREE.TubeGeometry(seam,14,.0028,4,false),'capDark');
   }
   const capBtn = addMesh(hat, new THREE.CylinderGeometry(0.017, 0.020, 0.011, 8), 'capDark', 0, 0.175, 0);
   capBtn.castShadow = false;

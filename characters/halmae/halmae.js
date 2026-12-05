@@ -123,6 +123,85 @@ function sculptCheeks(mesh,head,variant){
   geometry.computeVertexNormals();geometry.computeBoundingSphere();geometry.computeBoundingBox();
 }
 
+// Rogue's hair shares an opening with the face. Reconstruct the missing skin
+// from the retained triangle edges, including the smaller ear-root openings.
+function closeHeadCuts(mesh,head){
+  const geometry=mesh.geometry, pos=geometry.attributes.position;
+  const frame=mesh.skeleton.boneInverses[mesh.skeleton.bones.indexOf(head)].clone().multiply(mesh.bindMatrix);
+  const points=[], normals=[], welded=new Map();
+  const normalFrame=new THREE.Matrix3().getNormalMatrix(frame);
+  const ids=Array.from({length:pos.count},(_,i)=>{
+    const p=new THREE.Vector3().fromBufferAttribute(pos,i).applyMatrix4(frame);
+    const key=p.toArray().map(v=>Math.round(v*10000)).join(',');
+    if(!welded.has(key)){
+      welded.set(key,points.length);points.push(p);normals.push(new THREE.Vector3());
+    }
+    return welded.get(key);
+  });
+  const boundary=new Map();
+  const cornerNormal=new THREE.Vector3();
+  const index=geometry.index;
+  for(let i=0;i<index.count;i+=3){
+    const tri=[ids[index.getX(i)],ids[index.getX(i+1)],ids[index.getX(i+2)]];
+    if(tri[0]===tri[1] || tri[1]===tri[2] || tri[2]===tri[0])continue;
+    for(let k=0;k<3;k++){
+      cornerNormal.fromBufferAttribute(geometry.attributes.normal,index.getX(i+k)).applyMatrix3(normalFrame);
+      normals[tri[k]].add(cornerNormal);
+    }
+    for(let k=0;k<3;k++){
+      const a=tri[k],b=tri[(k+1)%3],key=Math.min(a,b)+','+Math.max(a,b);
+      if(boundary.has(key))boundary.delete(key);
+      else boundary.set(key,[a,b]);
+    }
+  }
+  const next=new Map(boundary.values()), vertices=[], triangles=[], rimNormals=new Map();
+  while(next.size){
+    const start=next.keys().next().value, loopIds=[];
+    let i=start;
+    while(next.has(i)){
+      loopIds.push(i);const end=next.get(i);next.delete(i);i=end;
+    }
+    if(i!==start || loopIds.length<3)continue;
+    const loop=loopIds.map((id,k)=>{
+      rimNormals.set(vertices.length/3+k,normals[id].clone().normalize());
+      return points[id];
+    });
+    const bounds=new THREE.Box3().setFromPoints(loop);
+    const center=bounds.getCenter(new THREE.Vector3());
+    const scalp=bounds.max.x-bounds.min.x>.55;
+    const first=vertices.length/3,n=loop.length;
+    for(const p of loop)vertices.push(p.x,p.y,p.z);
+    if(scalp){
+      for(const p of loop)vertices.push(p.x*.86,.68+(p.y-.4)*.10,-.055+(p.z+.055)*.86);
+      for(let k=0;k<n;k++){
+        const a=first+k,b=first+(k+1)%n;
+        triangles.push(b,a,a+n,b,a+n,b+n);
+      }
+      center.set(0,.80,-.055);
+    }
+    const end=vertices.length/3, rim=scalp ? first+n : first;
+    vertices.push(center.x,center.y,center.z);
+    for(let k=0;k<n;k++)triangles.push(rim+(k+1)%n,rim+k,end);
+  }
+  // Bridge each recessed ear root to the cheek behind the visible ear rim.
+  for(const side of [-1,1]){
+    const base=new THREE.SphereGeometry(1,10,6);
+    base.scale(.050,.080,.092).translate(side*.351,.235,.118);
+    const first=vertices.length/3;
+    vertices.push(...base.attributes.position.array);
+    for(const index of base.index.array)triangles.push(first+index);
+    base.dispose();
+  }
+  if(!triangles.length)return;
+  const back=new THREE.BufferGeometry(), uv=[];
+  for(let i=0;i<vertices.length;i+=3)uv.push(.0625,.17);
+  back.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+  back.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  back.setIndex(triangles);back.computeVertexNormals();
+  for(const [id,n] of rimNormals)back.attributes.normal.setXYZ(id,n.x,n.y,n.z);
+  const skin=new THREE.Mesh(back,mesh.material);skin.name='hairline-skin';head.add(skin);
+}
+
 // ---------- 머리 소품 (head 뼈 공간: 원점=목 위 y1.241, +Y 위, +Z 얼굴 앞) ----------
 // 머리 덩어리가 이어지는 두피 표면과 목덜미 경계
 const STRAW_HAT_POSITION = new THREE.Vector3(0,.78,-.04);
@@ -249,8 +328,8 @@ function buildHair(style) {
     const u = Math.min(1,row/rows);
     for(let i=0;i<sides;i++){
       const angle = i*tau/sides, hem = hairline(angle);
-      const polar = .001+u*(hem-.001);
-      scalp(angle,polar,hem,point);
+      const polar = u*hem;
+      scalp(row===0 ? 0 : angle,polar,hem,point);
       if(row>rows){
         const inset = silver ? .93 : swept ? .86 : .84;
         point.x*=inset;
@@ -267,6 +346,10 @@ function buildHair(style) {
       }
     }
   }
+  const innerRim=(rows+1)*sides;
+  const underside=cap.positions.length/3;
+  addVertex(cap,point.set(0,.36,centerZ),shadow);
+  for(let i=0;i<sides;i++)cap.indices.push(innerRim+i,underside,innerRim+(i+1)%sides);
   // Split faces cleanly INSIDE the straw hat crown so no sky gap leaks below the brim.
   if(silver){
     const bodyIndices=[], remap=new Map();
@@ -302,7 +385,7 @@ function buildHair(style) {
       const wrap=Math.cos(4*a + 5.0*y);
       const twist=Math.sin(2*a - 3.2*y);
       const radius=1 + .085*(1-y*y)*wrap + .035*twist;
-      knot.setXYZ(i,x*radius,y*(1+.04*wrap),z*radius);
+      knot.setXYZ(i,x*radius,y*(1+.04*(1-y*y)*wrap),z*radius);
       const sh=THREE.MathUtils.clamp(.48 + .38*wrap + .14*twist, 0, 1);
       if(sh>.65) cTmp.copy(mid).lerp(highlight,(sh-.65)/.35);
       else cTmp.copy(shadow).lerp(mid,.20+.80*(sh/.65));
@@ -317,7 +400,7 @@ function buildHair(style) {
     bun.rotation.set(-.10,.08,.18);
     hair.add(bun);
     const tie=new THREE.Mesh(new THREE.TorusGeometry(.168,.028,6,18),M('#453c3d'));
-    tie.position.set(.046,.228,-.418);
+    tie.position.set(.046,.240,-.400);
     tie.rotation.set(.18,.08,.12);
     hair.add(tie);
   }
@@ -415,6 +498,17 @@ function makeEye(side, variant, materials) {
   const normal = new THREE.Float32BufferAttribute(new Float32Array(position.count*3),3);
   geometry.setAttribute('normal',normal);
   group.add(mesh);
+  // The animated lid patch projects above the cheek. Return both margins
+  // into the skin, including at full closure and when the smile lifts the lids.
+  const skirt=new THREE.BufferGeometry(), skirtIndices=[];
+  const rimPosition=new THREE.Float32BufferAttribute(new Float32Array((columns+1)*4*3),3);
+  for(let col=0;col<columns;col++){
+    const i=4*col;
+    skirtIndices.push(i,i+1,i+4,i+4,i+1,i+5,i+2,i+6,i+3,i+3,i+6,i+7);
+  }
+  skirt.setAttribute('position',rimPosition);skirt.setIndex(skirtIndices);
+  const margin=new THREE.Mesh(skirt,materials.lid);
+  margin.frustumCulled=false;group.add(margin);
   function pose(open, happy, gaze, iris) {
     const v = new THREE.Vector3();
     for(let col=0;col<=columns;col++){
@@ -423,6 +517,11 @@ function makeEye(side, variant, materials) {
       const lower=seam-.36*arc*open, upper=seam+.84*arc*open;
       const edge=[seam-arc*.94,lower,upper,upper+(.09+.16*happy*(1-open))*arc,
         upper+(.36-.16*open)*arc,upper+(.40-.16*open)*arc,seam+1.5*arc];
+      for(const [k,y] of [[0,edge[0]],[2,edge[edge.length-1]]]){
+        const z=.046-.026*x*x-.010*y*y;
+        rimPosition.setXYZ(4*col+k,width*x,height*y,z);
+        rimPosition.setXYZ(4*col+k+1,width*x,height*y,-.045);
+      }
       bands.forEach((_,band)=>{
         for(let row=0;row<=rows;row++){
           const i=(band*(columns+1)+col)*(rows+1)+row;
@@ -434,6 +533,7 @@ function makeEye(side, variant, materials) {
         }
       });
     }
+    rimPosition.needsUpdate=true;skirt.computeVertexNormals();
     position.needsUpdate=uv.needsUpdate=normal.needsUpdate=true;
   }
   return {group,pose};
@@ -509,7 +609,7 @@ function buildFaceRig(variant,skinMat){
     eyes.push({eye,brow:b,sd});
   }
   // --- 입
-  const mouth=new THREE.Group();mouth.name='mouth';mouth.position.set(0,.115,.43);grp.add(mouth);
+  const mouth=new THREE.Group();mouth.name='mouth';mouth.position.set(0,.115,.421);grp.add(mouth);
   const shapes={};
   // Two tapered lips share the corner points; the central groove stays in shadow.
   for(const [name,bend,tilt] of [['smile',.017,0],['frown',-.015,0],['smirk',.010,.014]]){
@@ -589,6 +689,14 @@ function buildFaceRig(variant,skinMat){
   grp.userData.fitRelief=(headMesh)=>{
     grp.updateWorldMatrix(true,true);
     const ray=new THREE.Raycaster(), local=new THREE.Vector3(), dir=new THREE.Vector3(0,0,-1).transformDirection(grp.matrixWorld);
+    const skinSurfaces=[headMesh,grp.parent.getObjectByName('hairline-skin')].filter(Boolean);
+    grp.parent.updateWorldMatrix(true,true);
+    for(const {brow} of eyes){
+      local.copy(brow.position);local.z=1.4;
+      ray.set(grp.localToWorld(local),dir);
+      const hit=ray.intersectObjects(skinSurfaces,false)[0];
+      if(hit)brow.position.z=grp.worldToLocal(hit.point).z+.001;
+    }
     for(const mark of relief){
       const pos=mark.geometry.attributes.position;
       for(let i=0;i<pos.count;i++){
@@ -596,7 +704,7 @@ function buildFaceRig(variant,skinMat){
         const depth=local.z;
         grp.worldToLocal(mark.localToWorld(local));local.z=1.4;
         ray.set(grp.localToWorld(local),dir);
-        const hit=ray.intersectObject(headMesh,false)[0];
+        const hit=ray.intersectObjects(skinSurfaces,false)[0];
         if(!hit)continue;
         grp.worldToLocal(hit.point);hit.point.z+=.004+depth*.55;
         mark.worldToLocal(grp.localToWorld(hit.point));pos.setXYZ(i,hit.point.x,hit.point.y,hit.point.z);
@@ -1357,6 +1465,7 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
   parts.face=add(head,buildFaceRig(variant,newMat),[0,0,0]);parts.mouth=parts.face.userData.mouth;
   const headMesh=model.getObjectByName('Rogue_Head');
   sculptCheeks(headMesh,head,variant);
+  closeHeadCuts(headMesh,head);
   parts.face.userData.fitRelief(headMesh);
   // 레이캐스트가 서 있는 자세의 경계 구를 남겨요. 누우면 머리가 그 구 밖으로 나가 가까운 카메라에서 잘려요.
   headMesh.boundingSphere=null;headMesh.boundingBox=null;headMesh.frustumCulled=false;
