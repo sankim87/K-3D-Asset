@@ -515,13 +515,23 @@ function buildSunglasses(){
   for(const s of [-1,1]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.02,.02,.42),gold);arm.position.set(s*.28,0,-.21);grp.add(arm);}
   return grp;
 }
-function buildRoundGlasses(){
+function buildRoundGlasses(tailor=false){
   const grp=new THREE.Group();grp.name='round-glasses';
   const wire=M('#3a3a3a',{r:.4,m:.5,flat:false}),lens=M('#dff3ff',{opacity:.25,r:.05,flat:false});
   for(const x of [-.14,.14]){const rim=new THREE.Mesh(new THREE.TorusGeometry(.1,.012,6,20),wire);rim.position.x=x;grp.add(rim);
     const l=new THREE.Mesh(new THREE.CircleGeometry(.095,20),lens);l.position.set(x,0,-.004);grp.add(l);}
   const br=new THREE.Mesh(new THREE.TorusGeometry(.04,.01,4,8,Math.PI),wire);br.position.y=.01;grp.add(br);
-  for(const s of [-1,1]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.015,.015,.42),wire);arm.position.set(s*.25,0,-.21);grp.add(arm);}
+  const temples=tailor ? M('#ac864d',{m:.48,r:.38}) : wire;
+  for(const side of [-1,1]){
+    if(tailor){
+      const path=new THREE.CatmullRomCurve3([[.24,0,0],[.32,.004,-.08],[.42,.006,-.25],
+        [.45,.006,-.38],[.439,-.025,-.43]].map(([x,y,z])=>new THREE.Vector3(side*x,y,z)));
+      grp.add(new THREE.Mesh(new THREE.TubeGeometry(path,10,.008,5,false),temples));
+    }else{
+      const arm=new THREE.Mesh(new THREE.BoxGeometry(.015,.015,.42),wire);
+      arm.position.set(side*.25,0,-.21);grp.add(arm);
+    }
+  }
   return grp;
 }
 function buildStrawHat(){
@@ -656,7 +666,7 @@ function detailTailor(model,bones,K){
   const box=(w,h,d,mat)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
   // Elliptical sections follow the Rogue torso measurements in bind pose.
   // The opening, hem and measuring tape follow the same fitted surface.
-  const fabric=M('#843857'), rib=M('#71304d'), blouse=M('#e4d2b6');
+  const fabric=M('#843857',{flat:false}), rib=M('#71304d'), blouse=M('#e4d2b6');
   const outline=[[.425,.402,.36],[.50,.424,.38],[.66,.436,.385],
     [.82,.422,.389],[.96,.378,.370],[1.08,.31,.355],[1.15,.230,.292],[1.175,.192,.229]];
   function surface(angle,y,offset){
@@ -708,15 +718,26 @@ function detailTailor(model,bones,K){
       if(i%2===0)pin(box(.022,.006,.004,ink),a-.024,y+.004,.066);
     }
     panel(rows,3,mint,.060);
-    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.125,.131,.09,12),rib);
+    const knit=new THREE.CylinderGeometry(.132,.137,.105,36);
+    const loops=knit.attributes.position;
+    for(let i=0;i<loops.count;i++){
+      const x=loops.getX(i),z=loops.getZ(i);
+      const relief=1+.025*Math.cos(18*Math.atan2(z,x));
+      loops.setXYZ(i,x*relief,loops.getY(i),z*relief);
+    }
+    knit.computeVertexNormals();
+    const cuff=new THREE.Mesh(knit,rib);
     cuff.rotation.z=Math.PI/2;cuff.position.set(side*.535,1.105,0);
     K.place(cuff,bones[side>0?'lowerarml':'lowerarmr']);
     const x=side*.168, gold=box(.113,.018,.02,brass);
     const foot=bones[side>0?'footl':'footr'];
-    gold.position.set(x,.144,.224);K.place(gold,foot);
+    const shoe=model.getObjectByName(side>0?'Rogue_LegLeft':'Rogue_LegRight');
+    const vamp=K.hit(shoe,x,.123);
+    const front=vamp ? vamp.p.z : .20;
+    gold.position.set(x,.123,front+.005);K.place(gold,foot);
     for(const end of [-1,1]){
       const clasp=ring(.018,.005,brass);
-      clasp.position.set(x+end*.051,.141,.223);K.place(clasp,foot);
+      clasp.position.set(x+end*.051,.123,front);K.place(clasp,foot);
     }
   }
   panel([[1.12,.67,2*Math.PI-.67],[1.145,.67,2*Math.PI-.67]],40,mint,.060);
@@ -739,12 +760,24 @@ function detailTailor(model,bones,K){
   const collarBack=M('#863c58');
   panel([[1.115,.72,2*Math.PI-.72],[1.15,.72,2*Math.PI-.72],
     [1.175,.74,2*Math.PI-.74]],36,collarBack,.026);
+  panel([[.44,-.036,.036],[.65,-.036,.036],[.85,-.036,.036],[1.035,-.036,.036]],3,M('#d8c4a7'),.038);
+  for(const y of [.54,.71,.88,1.025]){
+    const pearl=new THREE.Mesh(button,blouse);pearl.scale.set(.015,.015,.007);
+    pin(pearl,0,y,.046);
+  }
   const pocket=M('#73324c');
   for(const side of [-1,1]){
     const a=.70*side;
     panel([[.535,a-.21,a+.21],[.55,a-.235,a+.235],[.675,a-.235,a+.235]],6,pocket,.058);
   }
-  const cushion=new THREE.Mesh(button,M('#cc605c'));cushion.scale.set(.059,.040,.038);
+  const cloth=document.createElement('canvas');cloth.width=cloth.height=32;
+  const brush=cloth.getContext('2d');
+  brush.fillStyle='#f3ccb0';brush.fillRect(0,0,32,32);
+  brush.fillStyle='rgba(180,53,56,.68)';
+  brush.fillRect(0,0,16,32);brush.fillRect(0,0,32,16);
+  const checks=new THREE.CanvasTexture(cloth);checks.colorSpace=THREE.SRGBColorSpace;
+  checks.wrapS=checks.wrapT=THREE.RepeatWrapping;checks.repeat.set(8,4);
+  const cushion=new THREE.Mesh(button,M('#ffffff',{map:checks}));cushion.scale.set(.059,.040,.038);
   pin(cushion,.69,.687,.064);
   for(const [a,y] of [[.60,.736],[.70,.749],[.81,.737]]){
     pin(box(.005,.057,.005,brass),a,y,.068);
@@ -757,7 +790,7 @@ function detailTailor(model,bones,K){
     const x=side==='l'?.168:-.168;
     for(const [bone,profile] of [
       ['upperleg',[[.125,.285],[.141,.34],[.16,.50],[.14,.56]]],
-      ['lowerleg',[[.124,.13],[.134,.145],[.125,.26],[.13,.335]]]
+      ['lowerleg',[[.124,.13],[.135,.14],[.138,.182],[.131,.187],[.125,.26],[.13,.335]]]
     ]){
       const leg=new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),10),charcoal);
       leg.position.x=x;K.place(leg,bones[bone+side]);
@@ -809,7 +842,7 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
       shin.position.set(x,0,0);
       K.place(thigh,bones['upperleg'+sd]);K.place(shin,bones['lowerleg'+sd]);}
   }else if(variant==='D'){
-    parts.glasses=add(head,buildRoundGlasses(),[0,.365,.5]);
+    parts.glasses=add(head,buildRoundGlasses(true),[0,.365,.5]);
     detailTailor(model,bones,K);
   }else{
     parts.glasses=add(head,buildRoundGlasses(),[0,.365,.5]);

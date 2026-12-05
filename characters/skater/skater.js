@@ -40,18 +40,21 @@ export function createSkater({height=1.54}={}){
   }
   tee.geometry.computeVertexNormals();
   profile(torso,'skin',0,.394,0,[[.065,0],[.060,.096]]);
-  profile(torso,'sleeve',0,.392,0,[[.089,0],[.083,.027]],.9);
+  profile(torso,'shirt',0,.394,0,[[.111,0],[.112,.006],[.087,.025],[.078,.026]],.88);
   for(const side of [-1,1]){
     const leg=group(root,side*.098,0,side*0.06-.032);
     leg.rotation.y=side*.39;
     profile(leg,'skin',0,.135,0,[[.036,0],[.044,.084],[.05,.19]],.95);
-    profile(leg,'sock',0,.095,0,[[.039,0],[.043,.087],[.046,.093],[.045,.106]]);
+    profile(leg,'sock',0,.095,0,[[.039,0],[.045,.055],[.042,.066],
+      [.050,.078],[.046,.088],[.051,.096],[.048,.108]]);
     const trouser=profile(leg,'shorts',0,.321,.017,[[.111,0],[.118,.024],[.125,.30],[.084,.392]],.98);
     trouser.rotation.z=side*.065-.045;
     trouser.rotation.x=.18;
     trouser.scale.x=.92;
     const pocket=mesh(trouser,new THREE.BoxGeometry(.026,.124,.117),'pocket',side*.116,.117,.018);
     pocket.rotation.z=-side*.05;
+    const pleat=mesh(pocket,new THREE.BoxGeometry(.009,.108,.015),'shorts',side*.013,0,0);
+    pleat.rotation.x=.035;
     const flap=mesh(trouser,new THREE.BoxGeometry(.036,.041,.129),'pocket',side*.122,.187,.024);
     flap.rotation.z=-side*.14;
     pocket.rotation.y=flap.rotation.y=side*.25;
@@ -59,11 +62,12 @@ export function createSkater({height=1.54}={}){
     oval(leg,'shoes',0,.061,.028,.092,.052,.155);
     profile(leg,'shoes',0,.057,-.011,[[.066,0],[.066,.079],[.058,.093]],1.05);
     oval(leg,'sole',0,.060,.132,.081,.045,.065);
-    const tongue=mesh(leg,new THREE.BoxGeometry(.062,.070,.027),'shoes',0,.117,.055);
-    tongue.rotation.x=-.28;
-    for(const y of [.087,.105,.123]){
-      const lace=mesh(leg,new THREE.BoxGeometry(.078,.014,.020),'sole',0,y,.135-(y-.087)*1.65);
-      lace.rotation.x=-.35;lace.rotation.z=y===.105 ? -.22 : .19;
+    // Keep the straps against the sloping tongue as the shoe turns.
+    const tongue=mesh(leg,new THREE.BoxGeometry(.083,.101,.025),'shoes',0,.107,.079);
+    tongue.rotation.x=-.73;
+    for(const [i,y] of [-.030,-.003,.024].entries()){
+      const lace=mesh(tongue,new THREE.BoxGeometry(.086,.012,.008),'sole',0,y,.015);
+      lace.rotation.z=i===1 ? -.23 : .20;
     }
     const upper=group(torso,side*.148,.359,.006);
     upper.rotation.z=side*.28;
@@ -71,13 +75,22 @@ export function createSkater({height=1.54}={}){
     const forearm=group(upper,0,-.128,0);
     forearm.rotation.z=-side*.48;forearm.rotation.x=-.49;
     profile(forearm,'sleeve',0,-.205,0,[[.046,0],[.062,.026],[.072,.063],[.060,.16],[.056,.192]],.9);
-    oval(forearm,'hand',0,-.207,.018,.033,.039,.032);
+    profile(forearm,'sleeve',0,-.212,0,[[.046,0],[.052,.007],[.056,.036],[.051,.041]],.86);
+    const wrist=oval(forearm,'hand',0,-.210,.018,.032,.046,.028);
+    wrist.rotation.z=-side*.37;
     const welt=mesh(torso,new THREE.BoxGeometry(.026,.071,.025),'pocket',side*.163,.030,.086);
     welt.rotation.z=-side*.38;
   }
   const head=group(torso,-0.027,.486,.014);
   head.scale.set(.83,.79,.84);
-  oval(head,'skin',0,.159,.017,.184,.188,.163);
+  const face=oval(head,'skin',0,.159,.017,.184,.188,.163);
+  const cheeks=face.geometry.attributes.position;
+  for(let i=0;i<cheeks.count;i++){
+    const y=cheeks.getY(i);
+    const jaw=THREE.MathUtils.smoothstep(-y,.15,.94);
+    cheeks.setXYZ(i,cheeks.getX(i)*(1-.09*jaw),y+.055*jaw,cheeks.getZ(i)+.045*jaw);
+  }
+  face.geometry.computeVertexNormals();
   for(const side of [-1,1]){
     oval(head,'skin',side*.169,.146,-.005,.034,.048,.027);
     const eye=oval(head,'eye',side*.065,.163,.168,.014,.024,.007);
@@ -95,6 +108,13 @@ export function createSkater({height=1.54}={}){
   fringe.scale.set(.051,.085,.042);fringe.rotation.z=-.49;
   const hat=group(head,0,.250,-.008);hat.rotation.z=.12;hat.rotation.x=-.49;hat.rotation.y=0.06;
   profile(hat,'cap',0,0,0,[[.182,0],[.191,.023],[.183,.078],[.148,.128],[.077,.157],[.023,.161]],.92);
+  // Panel seams follow the actual crown rings, including the sloped rear panel.
+  const seamRings=[[.192,.023],[.184,.078],[.149,.128],[.078,.157],[.023,.162]];
+  for(const angle of [-2,-1,1,2].map(n=>n*Math.PI/3)){
+    const points=seamRings.map(([r,y])=>new THREE.Vector3(r*Math.sin(angle),y,r*.92*Math.cos(angle)));
+    mesh(hat,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),6,.0016,3,false),'band',0,0,0);
+  }
+  oval(hat,'cap',0,.162,0,.016,.006,.016);
   const brim=oval(hat,'cap',0,-.032,-.217,.157,.021,.192);
   brim.rotation.x=-.40;
   const opening=oval(hat,'hair',0,.049,.164,.064,.037,.009);
