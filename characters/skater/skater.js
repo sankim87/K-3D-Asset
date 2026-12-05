@@ -4,10 +4,10 @@ import * as THREE from 'three';
 export function createSkater({height=1.54}={}){
   const root=new THREE.Group();
   root.name='alley-skater';
-  root.scale.setScalar(height/1.54);
-  const palette={skin:0x242124,hair:0x19171b,cap:0x39343a,band:0x50474a,
-    shirt:0x48464c,sleeve:0x2d2c32,shorts:0x36333a,pocket:0x403c42,
-    shoes:0x332f35,sole:0x655d5c,sock:0x736b67,eye:0xf2e7ce};
+  root.scale.set(0.86,1,.90).multiplyScalar(height/1.54);
+  const palette={hand:0x967862,skin:0x282124,hair:0x19171b,cap:0x52484a,band:0x685a55,
+    shirt:0x4a4241,sleeve:0x302b2c,shorts:0x3e3735,pocket:0x403c42,
+    shoes:0x332f35,sole:0x9f897b,sock:0x998779,eye:0xf2e7ce};
   const materials=Object.fromEntries(Object.entries(palette).map(([name,color])=>
     [name,new THREE.MeshStandardMaterial({color,roughness:.92,flatShading:true})]));
   function mesh(parent,geometry,color,x,y,z){
@@ -28,40 +28,59 @@ export function createSkater({height=1.54}={}){
   function group(parent,x,y,z){
     const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g;
   }
-  const torso=group(root,0,.61,0);
+  const torso=group(root,0.004,.682,.015);
   profile(torso,'shorts',0,-.05,0,[[.153,0],[.17,.11],[.139,.16]],.75);
-  profile(torso,'shirt',0,0,0,[[.188,0],[.19,.027],[.169,.22],[.19,.37],[.085,.426]],.74);
+  const tee=profile(torso,'shirt',0,0,0,[[.200,0],[.202,.057],[.181,.14],[.170,.23],[.187,.36],[.085,.422]],.78);
+  // Break the hem and fold the cloth above the pocketed hands.
+  const cloth=tee.geometry.attributes.position;
+  for(let i=0;i<cloth.count;i++){
+    const x=cloth.getX(i),y=cloth.getY(i),z=cloth.getZ(i);
+    const a=Math.atan2(x,z),fold=Math.max(0,1-y/.24);
+    cloth.setXYZ(i,x+.010*fold*Math.sin(a*3),y+fold*(.036*Math.sin(2*a+.4)-.024*Math.cos(a)),z+.033*fold*Math.cos(3*a+19*y));
+  }
+  tee.geometry.computeVertexNormals();
   profile(torso,'skin',0,.394,0,[[.065,0],[.060,.096]]);
   profile(torso,'sleeve',0,.392,0,[[.089,0],[.083,.027]],.9);
   for(const side of [-1,1]){
-    const leg=group(root,side*.098,0,side*.012);
+    const leg=group(root,side*.098,0,side*0.06-.032);
+    leg.rotation.y=side*.39;
     profile(leg,'skin',0,.135,0,[[.036,0],[.044,.084],[.05,.19]],.95);
     profile(leg,'sock',0,.095,0,[[.039,0],[.043,.087],[.046,.093],[.045,.106]]);
-    profile(leg,'shorts',0,.285,0,[[.097,0],[.103,.024],[.111,.22],[.086,.336]],.98);
-    const pocket=mesh(leg,new THREE.BoxGeometry(.022,.100,.095),'pocket',side*.102,.411,0);
+    const trouser=profile(leg,'shorts',0,.321,.017,[[.111,0],[.118,.024],[.125,.30],[.084,.392]],.98);
+    trouser.rotation.z=side*.065-.045;
+    trouser.rotation.x=.18;
+    trouser.scale.x=.92;
+    const pocket=mesh(trouser,new THREE.BoxGeometry(.026,.124,.117),'pocket',side*.116,.117,.018);
     pocket.rotation.z=-side*.05;
-    oval(leg,'sole',0,.027,.024,.063,.027,.113);
-    oval(leg,'shoes',0,.061,.028,.063,.044,.108);
-    profile(leg,'shoes',0,.057,-.011,[[.057,0],[.057,.066],[.049,.083]],1.05);
-    for(const y of [.079,.094]){
-      const lace=mesh(leg,new THREE.BoxGeometry(.057,.009,.014),'sole',0,y,.075-(y-.079));
-      lace.rotation.x=-.25;
+    const flap=mesh(trouser,new THREE.BoxGeometry(.036,.041,.129),'pocket',side*.122,.187,.024);
+    flap.rotation.z=-side*.14;
+    pocket.rotation.y=flap.rotation.y=side*.25;
+    oval(leg,'sole',0,.027,.024,.094,.027,.168);
+    oval(leg,'shoes',0,.061,.028,.092,.052,.155);
+    profile(leg,'shoes',0,.057,-.011,[[.066,0],[.066,.079],[.058,.093]],1.05);
+    oval(leg,'sole',0,.060,.132,.081,.045,.065);
+    const tongue=mesh(leg,new THREE.BoxGeometry(.062,.070,.027),'shoes',0,.117,.055);
+    tongue.rotation.x=-.28;
+    for(const y of [.087,.105,.123]){
+      const lace=mesh(leg,new THREE.BoxGeometry(.078,.014,.020),'sole',0,y,.135-(y-.087)*1.65);
+      lace.rotation.x=-.35;lace.rotation.z=y===.105 ? -.22 : .19;
     }
-    const upper=group(torso,side*.157,.359,.006);
-    upper.rotation.z=side*.37;
-    profile(upper,'shirt',0,-.154,0,[[.087,0],[.088,.021],[.074,.13],[.050,.17]],.9);
+    const upper=group(torso,side*.148,.359,.006);
+    upper.rotation.z=side*.28;
+    profile(upper,'shirt',0,-.154,0,[[.102,0],[.10,.021],[.074,.13],[.050,.17]],.9);
     const forearm=group(upper,0,-.128,0);
-    forearm.rotation.z=-side*.69;forearm.rotation.x=-.42;
-    profile(forearm,'sleeve',0,-.178,0,[[.047,0],[.057,.022],[.060,.16],[.056,.192]],.9);
-    oval(forearm,'skin',0,-.184,.006,.043,.036,.037);
+    forearm.rotation.z=-side*.48;forearm.rotation.x=-.49;
+    profile(forearm,'sleeve',0,-.205,0,[[.046,0],[.062,.026],[.072,.063],[.060,.16],[.056,.192]],.9);
+    oval(forearm,'hand',0,-.207,.018,.033,.039,.032);
     const welt=mesh(torso,new THREE.BoxGeometry(.026,.071,.025),'pocket',side*.163,.030,.086);
     welt.rotation.z=-side*.38;
   }
-  const head=group(torso,0,.457,0);
-  oval(head,'skin',0,.159,.012,.183,.195,.156);
+  const head=group(torso,-0.027,.486,.014);
+  head.scale.set(.83,.79,.84);
+  oval(head,'skin',0,.159,.017,.184,.188,.163);
   for(const side of [-1,1]){
     oval(head,'skin',side*.169,.146,-.005,.034,.048,.027);
-    const eye=oval(head,'eye',side*.065,.161,.155,.013,.023,.006);
+    const eye=oval(head,'eye',side*.065,.163,.168,.014,.024,.007);
     eye.rotation.y=side*.31;
   }
   oval(head,'hair',0,.23,-.018,.186,.150,.157);
@@ -69,17 +88,23 @@ export function createSkater({height=1.54}={}){
     [-.010,.263,.134,-.65,.075],[.090,.247,.118,-.63,.067],[.148,.208,.059,.28,.082],
     [-.150,.166,-.064,-.22,.062],[.145,.172,-.081,.32,.063],[.025,.159,-.136,.40,.074]]){
     const lock=mesh(head,new THREE.IcosahedronGeometry(1,0),'hair',x,y,z);
-    lock.scale.set(.052,length,.035);lock.rotation.z=tilt;
+    lock.scale.set(.059,length*1.16,.046);lock.rotation.z=tilt;
   }
-  const hat=group(head,0,.250,-.008);hat.rotation.z=-.075;hat.rotation.x=-.10;
+  // A larger side lock interrupts the outline below the turned cap.
+  const fringe=mesh(head,new THREE.IcosahedronGeometry(1,0),'hair',-.162,.194,.056);
+  fringe.scale.set(.051,.085,.042);fringe.rotation.z=-.49;
+  const hat=group(head,0,.250,-.008);hat.rotation.z=.12;hat.rotation.x=-.49;hat.rotation.y=0.06;
   profile(hat,'cap',0,0,0,[[.182,0],[.191,.023],[.183,.078],[.148,.128],[.077,.157],[.023,.161]],.92);
-  const brim=oval(hat,'cap',0,.008,-.157,.153,.020,.134);
-  brim.rotation.x=-.12;
-  const strap=mesh(hat,new THREE.BoxGeometry(.12,.026,.012),'band',0,.016,.168);
+  const brim=oval(hat,'cap',0,-.032,-.217,.157,.021,.192);
+  brim.rotation.x=-.40;
+  const opening=oval(hat,'hair',0,.049,.164,.064,.037,.009);
+  opening.rotation.x=-.28;
+  const strap=mesh(hat,new THREE.BoxGeometry(.12,.026,.012),'band',0,.027,.177);
   for(const x of [-.034,0,.034])oval(strap,'hair',x,0,.006,.004,.004,.002);
-  head.rotation.y=.12;head.rotation.z=-.04;
+  head.rotation.y=-.08;head.rotation.z=-.04;
   return {root,head,update(time){
-    torso.rotation.z=.015*Math.sin(time*1.7);
-    head.rotation.y=.12+.075*Math.sin(time*.9);
+    torso.rotation.x=.045;
+    torso.rotation.z=-0.048+.015*Math.sin(time*1.7);
+    head.rotation.y=-.08+.075*Math.sin(time*.9);
   }};
 }

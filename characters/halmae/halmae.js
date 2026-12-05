@@ -36,7 +36,7 @@ const VARIANTS={
 
 function lum(r,g,b){return .2126*r+.7152*g+.0722*b;}
 
-function recolorTexture(img,cells){
+function recolorTexture(img,cells,encodeSRGB=false){
   const S=img.width,cw=S/8,ch=S/4;
   const cv=document.createElement('canvas');cv.width=S;cv.height=S;
   const cx=cv.getContext('2d');cx.drawImage(img,0,0);
@@ -44,7 +44,7 @@ function recolorTexture(img,cells){
     const [c,r]=key.split(',').map(Number);const x0=c*cw,y0=r*ch;
     const d=cx.getImageData(x0,y0,cw,ch);const px=d.data;
     let sum=0;for(let i=0;i<px.length;i+=4)sum+=lum(px[i],px[i+1],px[i+2]);const avg=sum/(px.length/4)||1;
-    const col=new THREE.Color(cells[key]);const tr=col.r*255,tg=col.g*255,tb=col.b*255;
+    const col=new THREE.Color(cells[key]);if(encodeSRGB && key!=='0,0' && key!=='5,2')col.convertLinearToSRGB();const tr=col.r*255,tg=col.g*255,tb=col.b*255;
     for(let i=0;i<px.length;i+=4){const k=Math.min(1.15,Math.max(.85,lum(px[i],px[i+1],px[i+2])/avg));
       px[i]=Math.min(255,tr*k);px[i+1]=Math.min(255,tg*k);px[i+2]=Math.min(255,tb*k);}
     cx.putImageData(d,x0,y0);
@@ -175,12 +175,12 @@ function buildHair(style) {
 
   // Broad continuous ridges sweep over the skull and soften into the nape.
   function lockPhase(angle, polar) {
-    if(swept)return 8*angle+3.8*polar+1.7*Math.sin(angle-.6)*Math.sin(polar);
+    if(swept)return 6*angle+6.8*polar+2.2*Math.cos(angle-.4)*Math.sin(polar);
     return (silver ? 9 : 8)*angle + (silver ? -1 : 1)*
       (2.4*Math.sin(2.8*polar+.75*Math.sin(angle)) + .8*Math.sin(2*angle+polar));
   }
 
-  const sides = 64, rows = 16;
+  const sides = swept ? 36 : 64, rows = swept ? 11 : 16;
   const point = new THREE.Vector3(), color = new THREE.Color();
   for(let row=0;row<=rows+1;row++){
     const u = Math.min(1,row/rows);
@@ -228,9 +228,17 @@ function buildHair(style) {
     cap.indices=bodyIndices.map(k=>bodyMap.get(k));
   }
   if(swept){
-    const bun=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),M('#686064'));
+    const coil=new THREE.SphereGeometry(1,24,10);
+    const knot=coil.attributes.position;
+    for(let i=0;i<knot.count;i++){
+      const x=knot.getX(i),y=knot.getY(i),z=knot.getZ(i);
+      const radius=1+.075*(1-y*y)*Math.cos(4*Math.atan2(x,z)+4.5*y);
+      knot.setXYZ(i,x*radius,y,z*radius);
+    }
+    coil.computeVertexNormals();
+    const bun=new THREE.Mesh(coil,M('#74696b'));
     bun.name='low-chignon';
-    bun.scale.set(.235,.173,.173);bun.position.set(-.024,.245,-.471);
+    bun.scale.set(.275,.209,.219);bun.position.set(.145,.226,-.498);
     bun.rotation.z=.35;hair.add(bun);
   }
 
@@ -646,31 +654,102 @@ function detailTailor(model,bones,K){
   const mint=M('#91c8ac'),ink=M('#386354'),brass=M('#c99e60');
   const button=new THREE.SphereGeometry(1,8,5);
   const box=(w,h,d,mat)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
-  for(const side of [-1,1]){
-    // The tape follows the chest contour, with asymmetric free ends.
-    const points=[],indices=[];
-    const end=side===1 ? .70 : .64;
-    for(let k=0;k<=12;k++){
-      const t=k/12, y=1.08+(end-1.08)*t, x=side*(.14+.07*Math.sin(t*1.7));
-      for(const offset of [-.029,.029]){
-        const hit=K.hit(body,x+offset,y);
-        if(hit)points.push(...hit.p.addScaledVector(hit.n,.021).toArray());
-        else points.push(x+offset,y,.15);
-      }
-      if(k){
-        const a=(k-1)*2;indices.push(a,a+2,a+1,a+1,a+2,a+3);
-        const mark=box(k%3===0?.032:.017,.005,.004,ink);
-        K.stick(body,x-.010,y,mark,{off:.026,bone:bones.chest});
+  // Elliptical sections follow the Rogue torso measurements in bind pose.
+  // The opening, hem and measuring tape follow the same fitted surface.
+  const fabric=M('#843857'), rib=M('#71304d'), blouse=M('#e4d2b6');
+  const outline=[[.425,.402,.36],[.50,.424,.38],[.66,.436,.385],
+    [.82,.422,.389],[.96,.378,.370],[1.08,.31,.355],[1.15,.230,.292],[1.175,.192,.229]];
+  function surface(angle,y,offset){
+    const i=outline.findIndex(row=>row[0]>=y);
+    const upper=outline[i<0 ? outline.length-1 : i], lower=outline[Math.max(0,i-1)];
+    const t=upper===lower ? 0 : THREE.MathUtils.clamp((y-lower[0])/(upper[0]-lower[0]),0,1);
+    const w=THREE.MathUtils.lerp(lower[1],upper[1],t);
+    const d=THREE.MathUtils.lerp(lower[2],upper[2],t);
+    return new THREE.Vector3((w+offset)*Math.sin(angle),y,-.032+(d+offset)*Math.cos(angle));
+  }
+  function panel(rows,steps,material,offset){
+    const positions=[],indices=[];
+    for(const [j,[y,start,end]] of rows.entries()){
+      for(let k=0;k<=steps;k++){
+        const angle=THREE.MathUtils.lerp(start,end,k/steps);
+        positions.push(...surface(angle,y,offset).toArray());
+        if(j && k){
+          const v=j*(steps+1)+k;
+          indices.push(v-steps-2,v-steps-1,v,v-steps-2,v,v-1);
+        }
       }
     }
-    const geometry=new THREE.BufferGeometry();
-    geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
-    geometry.setIndex(indices);geometry.computeVertexNormals();mint.side=THREE.DoubleSide;
-    K.place(new THREE.Mesh(geometry,mint),bones.chest);
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    geo.setIndex(indices);geo.computeVertexNormals();material.side=THREE.DoubleSide;
+    K.place(new THREE.Mesh(geo,material),bones.chest);
   }
-  for(const y of [.70,.78,.86,.94]){
-    const stud=new THREE.Mesh(button,brass);stud.scale.set(.021,.021,.010);
-    K.stick(body,0,y,stud,{off:.015});
+  const opening=[[.425,.12],[.485,.12],[.56,.12],[.65,.12],[.74,.14],[.84,.21],
+    [.94,.32],[1.02,.47],[1.10,.65],[1.15,.73]];
+  panel(opening.map(([y,a])=>[y,a,2*Math.PI-a]),48,fabric,.032);
+  panel(opening.slice(0,2).map(([y,a])=>[y,a,2*Math.PI-a]),48,rib,.034);
+  panel(opening.map(([y,a])=>[y,-a-.04,a+.04]),8,blouse,.030);
+  for(const side of [-1,1]){
+    const collar=M('#f0dfc6');
+    const rows=[[.973,side*.24,side*.28],[1.050,side*.06,side*.45],[1.105,side*.04,side*.54]];
+    panel(rows,4,collar,.040);
+  }
+  function pin(object,angle,y,offset){
+    object.position.copy(surface(angle,y,offset));
+    object.rotation.y=angle;
+    return K.place(object,bones.chest);
+  }
+  for(const side of [-1,1]){
+    const end=side===1 ? .746 : .69;
+    const rows=[];
+    for(let i=0;i<=14;i++){
+      const t=i/14, y=end+(1.145-end)*t, a=side*(.60+.10*Math.sin(t*Math.PI));
+      rows.push([y,a-.081,a+.081]);
+      if(i%2===0)pin(box(.022,.006,.004,ink),a-.024,y+.004,.066);
+    }
+    panel(rows,3,mint,.060);
+    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.125,.131,.09,12),rib);
+    cuff.rotation.z=Math.PI/2;cuff.position.set(side*.535,1.105,0);
+    K.place(cuff,bones[side>0?'lowerarml':'lowerarmr']);
+    const x=side*.168, gold=box(.113,.018,.02,brass);
+    const foot=bones[side>0?'footl':'footr'];
+    gold.position.set(x,.144,.224);K.place(gold,foot);
+    for(const end of [-1,1]){
+      const clasp=ring(.018,.005,brass);
+      clasp.position.set(x+end*.051,.141,.223);K.place(clasp,foot);
+    }
+  }
+  panel([[1.12,.67,2*Math.PI-.67],[1.145,.67,2*Math.PI-.67]],40,mint,.060);
+  for(const y of [.527,.677,.83]){
+    const stud=new THREE.Mesh(button,brass);stud.scale.set(.024,.024,.012);
+    pin(stud,.20,y,.052);
+  }
+  const position=new THREE.Vector3(), source=body.geometry;
+  const covered=Array.from({length:source.attributes.position.count},(_,i)=>{
+    body.getVertexPosition(i,position).applyMatrix4(body.matrixWorld);
+    return position.y>.42 && position.y<1.12;
+  });
+  const indices=[];
+  for(let i=0;i<source.index.count;i+=3){
+    const tri=[source.index.getX(i),source.index.getX(i+1),source.index.getX(i+2)];
+    if(!tri.every(vertex=>covered[vertex]))indices.push(...tri);
+  }
+  body.geometry=source.clone();body.geometry.setIndex(indices);
+  // Ease the upper back of the cardigan into the existing neckline.
+  const collarBack=M('#863c58');
+  panel([[1.115,.72,2*Math.PI-.72],[1.15,.72,2*Math.PI-.72],
+    [1.175,.74,2*Math.PI-.74]],36,collarBack,.026);
+  const pocket=M('#73324c');
+  for(const side of [-1,1]){
+    const a=.70*side;
+    panel([[.535,a-.21,a+.21],[.55,a-.235,a+.235],[.675,a-.235,a+.235]],6,pocket,.058);
+  }
+  const cushion=new THREE.Mesh(button,M('#cc605c'));cushion.scale.set(.059,.040,.038);
+  pin(cushion,.69,.687,.064);
+  for(const [a,y] of [[.60,.736],[.70,.749],[.81,.737]]){
+    pin(box(.005,.057,.005,brass),a,y,.068);
+    const tip=new THREE.Mesh(button,M('#edbf81'));tip.scale.setScalar(.011);
+    pin(tip,a,y+.030,.068);
   }
   // Overlap the two trouser pieces at the animated knee.
   const charcoal=M('#49444a');
@@ -684,9 +763,7 @@ function detailTailor(model,bones,K){
       leg.position.x=x;K.place(leg,bones[bone+side]);
     }
   }
-  const cushion=new THREE.Mesh(button,M('#bd5857'));cushion.scale.set(.059,.037,.035);
-  K.stick(body,.255,.765,cushion,{off:.024});
-  K.stick(body,.25,.72,box(.14,.065,.018,M('#753348')),{off:.023});
+
 }
 
 export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).href,variant='A',height=1.45,onSfx=null}={}){
@@ -696,7 +773,7 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
   const bones={};let mat=null;
   model.traverse(o=>{if(o.isBone)bones[o.name]=o;
     if(o.isMesh){if(!KEEP.test(o.name)){o.visible=false;return;}o.castShadow=true;mat=o.material;}});
-  const newMat=mat.clone();newMat.map=recolorTexture(mat.map.image,V.cells);newMat.roughness=.8;
+  const newMat=mat.clone();newMat.map=recolorTexture(mat.map.image,V.cells,variant==='D');newMat.roughness=.8;
   if(V.pattern)patchPattern(newMat,{cell:V.pattern.cell,tex:floralTexture(),scale:V.pattern.scale});
   model.traverse(o=>{if(o.isMesh&&KEEP.test(o.name)){o.material=newMat;if(o.name==='Rogue_Head')dropHair(o);}});
   model.updateMatrixWorld(true);
@@ -707,6 +784,7 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
   const add=(bone,obj,p,r=[0,0,0],s=1)=>{obj.position.set(...p);obj.rotation.set(...r);if(typeof s==='number')obj.scale.setScalar(s);else obj.scale.set(...s);
     obj.traverse(m=>{if(m.isMesh)m.castShadow=bone!==head;});bone.add(obj);return obj;};
   const parts={};
+  if(variant==='D')head.scale.x*=1.09;
   parts.face=add(head,buildFaceRig(variant,newMat),[0,0,0]);parts.mouth=parts.face.userData.mouth;
   const headMesh=model.getObjectByName('Rogue_Head');
   parts.face.userData.fitRelief(headMesh);
