@@ -5,15 +5,82 @@
 <link rel="icon" href="data:,">
 <title>I · 골목의 아이</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#e9e2d4;color:#302a27;font:16px system-ui}header{position:absolute;top:1rem;left:1.4rem}h1{font-size:1.35rem;margin:.6rem 0}a{color:inherit}canvas{display:block;width:100vw;height:100dvh;touch-action:none}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e2d4;color:#302a27;font:15px system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;height:100dvh}
+.stage{position:relative;min-width:0;min-height:0}
+header{position:absolute;top:1rem;left:1.4rem;z-index:1;pointer-events:none}
+header a{pointer-events:auto;font-size:.84rem;color:inherit}
+h1{font-size:1.48rem;margin:.48rem 0 .25rem}
+h2{font-size:1.1rem;margin:0}
+h3{font-size:.85rem;margin:0 0 .65rem}
+header p,.status{font-size:.78rem;color:#645a52;margin:.25rem 0 0}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+aside{padding:1.28rem;overflow:auto;background:#f7f1e8;border-left:1px solid #d3c8b9}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+section{border-top:1px solid #dfd5c8;margin-top:1.15rem;padding-top:1rem}
+.buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+button,select{font:inherit;color:inherit;background:#fcf8f1;border:1px solid #c7b8a6;border-radius:.4rem;padding:.48rem .54rem}
+button{cursor:pointer;font-size:.81rem;min-height:2.4rem}
+button:hover{background:#eee5d7}
+button[aria-pressed=true]{background:#513d34;border-color:#513d34;color:#fff9ee}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #835537;outline-offset:2px}
+select{width:100%;margin-bottom:.35rem;font-size:.84rem}
+.channel{display:grid;grid-template-columns:1fr auto;gap:.24rem .5rem;margin-top:.65rem;font-size:.8rem}
+.channel output{font-variant-numeric:tabular-nums;color:#64483b}
+.channel input{grid-column:1/-1;width:100%;margin:0;accent-color:#755441}
+.status{min-height:1.2em;margin-top:.58rem}
+@media(max-width:720px){
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(240px,57dvh) minmax(0,1fr)}
+  .stage{display:grid;grid-template-rows:auto minmax(0,1fr)}
+  header{position:static;padding:.86rem 1rem .34rem}
+  aside{border-left:0;border-top:1px solid #d3c8b9}
+}
 </style>
-<header><a href="../../">에셋 목록</a><h1>I · 골목의 아이</h1>드래그로 회전 · 휠로 확대</header>
-<canvas aria-label="회전 가능한 10대 실루엣 캐릭터"></canvas>
+<main>
+  <div class="stage">
+    <header><a href="../../">에셋 목록</a><h1>I · 골목의 아이</h1><p>드래그로 회전 · 스크롤 또는 두 손가락으로 확대</p></header>
+    <canvas aria-label="회전 가능한 골목의 아이 3D 모델"></canvas>
+  </div>
+  <aside aria-labelledby="rig-title">
+    <div class="panel-title"><h2 id="rig-title">리깅</h2><button id="reset" type="button">초기화</button></div>
+    <section aria-labelledby="pose-title">
+      <h3 id="pose-title">자세</h3>
+      <div class="buttons" id="poses">
+        <button type="button" data-pose="idle" aria-pressed="true">기본 자세</button>
+        <button type="button" data-pose="bow" aria-pressed="false">고개 숙이기</button>
+        <button type="button" data-pose="raise" aria-pressed="false">팔 들기</button>
+        <button type="button" data-pose="bend" aria-pressed="false">팔꿈치 굽히기</button>
+      </div>
+    </section>
+    <section aria-labelledby="joint-title">
+      <h3 id="joint-title">관절 각도</h3>
+      <select id="joint-group" aria-label="조절할 관절">
+        <option value="head">머리와 목</option>
+        <option value="left">왼팔</option>
+        <option value="right">오른팔</option>
+      </select>
+      <div id="sliders"></div>
+    </section>
+    <section aria-labelledby="parts-title">
+      <h3 id="parts-title">부위 분리 · 결합</h3>
+      <div class="buttons" id="parts">
+        <button type="button" data-part="face" aria-pressed="false">얼굴</button>
+        <button type="button" data-part="head" aria-pressed="false">머리</button>
+        <button type="button" data-part="neck" aria-pressed="false">목</button>
+        <button type="button" data-part="leftArm" aria-pressed="false">왼팔</button>
+        <button type="button" data-part="rightArm" aria-pressed="false">오른팔</button>
+      </div>
+      <p class="status" id="part-status" role="status">부위를 누르면 분리돼요.</p>
+    </section>
+  </aside>
+</main>
 <script type="importmap">{"imports":{"three":"../../sets/country-yard/vendor/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from '../../sets/country-yard/vendor/OrbitControls.js';
 import {createSkater} from './skater.js';
+import {SKATER_POSE_LIMITS} from './skater-rig.js';
 const canvas=document.querySelector('canvas');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -32,9 +99,84 @@ camera.position.set(1.1,1.15,3.25);
 const controls=new OrbitControls(camera,canvas);
 controls.target.set(0,.77,0);controls.enableDamping=true;controls.update();
 const actor=createSkater();scene.add(actor.root);
+const neutral=actor.rig.getPose();
+const poses={
+  idle:{},
+  bow:{neckPitch:15,headPitch:31},
+  raise:{leftShoulderRaise:59,rightShoulderRaise:59,leftShoulderPitch:12,rightShoulderPitch:12},
+  bend:{leftShoulderRaise:39,rightShoulderRaise:39,leftElbowBend:67,rightElbowBend:67,leftWristPitch:11,rightWristPitch:11},
+};
+const armChannels=[
+  ['ShoulderRaise','팔 벌리기'],['ShoulderPitch','팔 앞뒤'],['ElbowBend','팔꿈치'],['WristPitch','손목'],
+];
+const jointGroups={
+  head:[['neckPitch','목 기울기'],['headPitch','고개 숙이기'],['headYaw','좌우 돌리기'],['headRoll','옆으로 기울이기']],
+  left:armChannels.map(([channel,label])=>['left'+channel,label]),
+  right:armChannels.map(([channel,label])=>['right'+channel,label]),
+};
+const jointGroup=document.getElementById('joint-group');
+const sliders=document.getElementById('sliders');
+const poseButtons=[...document.querySelectorAll('[data-pose]')];
+const partButtons=[...document.querySelectorAll('[data-part]')];
+const status=document.getElementById('part-status');
+
+function updateFraming(){
+  const separated=partButtons.some(button=>actor.rig.isPartDetached(button.dataset.part));
+  const narrow=camera.aspect<.85;
+  camera.fov=(narrow?35:28)+(separated?7:0);
+  camera.updateProjectionMatrix();
+}
+function showPresets(pose){
+  for(const button of poseButtons)button.setAttribute('aria-pressed',String(button.dataset.pose===pose));
+}
+function showSliders(){
+  const current=actor.rig.getPose();
+  sliders.replaceChildren(...jointGroups[jointGroup.value].map(([key,title])=>{
+    const item=document.createElement('div');
+    item.className='channel';
+    const label=document.createElement('label');
+    label.htmlFor=key;label.textContent=title;
+    const output=document.createElement('output');
+    output.setAttribute('for',key);output.value=current[key]+'°';
+    const input=document.createElement('input');
+    input.id=key;input.type='range';
+    [input.min,input.max]=SKATER_POSE_LIMITS[key];
+    input.value=current[key];
+    input.addEventListener('input',()=>{
+      actor.rig.setPose({[key]:input.valueAsNumber});
+      output.value=input.value+'°';showPresets();
+    });
+    item.append(label,output,input);
+    return item;
+  }));
+}
+for(const button of poseButtons)button.addEventListener('click',()=>{
+  const pose=button.dataset.pose;
+  actor.rig.setPose({...neutral,...poses[pose]});
+  showPresets(pose);showSliders();
+});
+for(const button of partButtons)button.addEventListener('click',()=>{
+  const part=button.dataset.part;
+  const detached=!actor.rig.isPartDetached(part);
+  actor.rig.setPartDetached(part,detached);
+  button.setAttribute('aria-pressed',String(detached));
+  updateFraming();
+  const action=detached?'분리':'결합';
+  status.textContent=button.textContent+' '+action+' 완료';
+});
+jointGroup.addEventListener('change',showSliders);
+document.getElementById('reset').addEventListener('click',()=>{
+  actor.rig.reset();
+  showPresets('idle');showSliders();
+  for(const button of partButtons)button.setAttribute('aria-pressed','false');
+  updateFraming();
+  status.textContent='모든 부위가 결합됐어요.';
+});
+showSliders();
 new ResizeObserver(()=>{
   renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
-  camera.aspect=canvas.clientWidth/canvas.clientHeight;camera.updateProjectionMatrix();
+  camera.aspect=canvas.clientWidth/canvas.clientHeight;
+  updateFraming();
 }).observe(canvas);
 renderer.setAnimationLoop(ms=>{actor.update(ms/1000);controls.update();renderer.render(scene,camera);});
 </script>

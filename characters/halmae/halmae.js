@@ -6,7 +6,6 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 const KEEP=/^Rogue_(ArmLeft|ArmRight|Body|Head|LegLeft|LegRight)$/;
-const CELL=(c,r)=>`${c},${r}`;
 // 원본 팔레트 칸(8×4) 용도
 // 0,0 피부 · 1,0 머리카락 · 2,0 눈·눈썹 · 3,0 귀걸이·버클 · 5,0 어깨·허리 가죽 · 6,0 가방끈
 // 0,1 웃옷·소매 · 1,1 목도리·소맷부리 · 7,1 바지(몸통 아래+다리) · 5,2 장갑 · 3,2 신발
@@ -14,9 +13,7 @@ const CELL=(c,r)=>`${c},${r}`;
 const VARIANTS={
   A:{ // 시장 패셔니스타
     label:'A 시장 패셔니스타',
-    cells:{'0,0':'#ead6c8','2,0':'#2a1d1a','3,0':'#e0b13a','5,0':'#1fb3a5','6,0':'#1fb3a5',
-      '0,1':'#ff3d8b','1,1':'#21c7b5','7,1':'#ffffff','5,2':'#ffdcc6','3,2':'#f4f1ea'},
-    pattern:{cell:'7,1',kind:'mompe',scale:3.2},
+    cells:{'0,0':'#faddc8','2,0':'#2a1d1a','7,1':'#a34073','5,2':'#f6d1b5'},
     hair:'perm'
   },
   D:{
@@ -27,9 +24,7 @@ const VARIANTS={
   },
   C:{ // 로큰롤 농사 할매
     label:'C 로큰롤 농사 할매',
-    cells:{'0,0':'#ecd5c5','2,0':'#2a1d1a','3,0':'#c9c9c9','5,0':'#3f5f8f','6,0':'#e9dcc0',
-      '0,1':'#5d86bd','1,1':'#d8342c','7,1':'#8a7a55','5,2':'#fbd8c2','3,2':'#d62828'},
-    pattern:null,
+    cells:{'0,0':'#faddc8','2,0':'#2a1d1a','7,1':'#5c7473','5,2':'#f6d1b5'},
     hair:'short'
   }
 };
@@ -55,39 +50,20 @@ function recolorTexture(img,cells,encodeSRGB=false){
 }
 
 // 꽃무늬 천 (몸빼·앞치마·팔토시)
-export function floralTexture({bg='#c2185b',petal='#ff8fc8',center='#ffe14d',leaf='#2e7d32',size=256,count=9,seed=7}={}){
+export function floralTexture({bg='#c2185b',petal='#ff8fc8',petals=[petal],center='#ffe14d',leaf='#2e7d32',size=256,count=9,seed=7}={}){
   const cv=document.createElement('canvas');cv.width=cv.height=size;const c=cv.getContext('2d');
   c.fillStyle=bg;c.fillRect(0,0,size,size);
   let s=seed;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
-  const flower=(x,y,r)=>{
+  const flower=(x,y,r,color)=>{
     for(const ox of [-size,0,size])for(const oy of [-size,0,size]){
       const X=x+ox,Y=y+oy;
       c.fillStyle=leaf;c.beginPath();c.ellipse(X+r*1.1,Y+r*.5,r*.55,r*.25,.6,0,7);c.fill();
-      c.fillStyle=petal;for(let k=0;k<5;k++){const a=k*1.2566;c.beginPath();c.arc(X+Math.cos(a)*r*.55,Y+Math.sin(a)*r*.55,r*.45,0,7);c.fill();}
+      c.fillStyle=color;for(let k=0;k<5;k++){const a=k*1.2566;c.beginPath();c.arc(X+Math.cos(a)*r*.55,Y+Math.sin(a)*r*.55,r*.45,0,7);c.fill();}
       c.fillStyle=center;c.beginPath();c.arc(X,Y,r*.28,0,7);c.fill();}
   };
-  for(let i=0;i<count;i++)flower(rnd()*size,rnd()*size,size*(.07+rnd()*.05));
+  for(let i=0;i<count;i++)flower(rnd()*size,rnd()*size,size*(.07+rnd()*.05),petals[i%petals.length]??petal);
   for(let i=0;i<count*2;i++){c.fillStyle=petal;c.globalAlpha=.6;c.beginPath();c.arc(rnd()*size,rnd()*size,size*.015,0,7);c.fill();c.globalAlpha=1;}
   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t;
-}
-
-// 지정한 팔레트 칸에만 물체공간 삼면투영 무늬를 입혀요 (원본 UV는 칸마다 한 점이라 무늬를 못 받아요).
-function patchPattern(mat,{cell,tex,scale}){
-  const [pc,pr]=cell.split(',').map(Number);
-  mat.onBeforeCompile=(sh)=>{
-    sh.uniforms.patTex={value:tex};sh.uniforms.patScale={value:scale};
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPatP;varying vec3 vPatN;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\nvPatP=position;vPatN=normal;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D patTex;uniform float patScale;varying vec3 vPatP;varying vec3 vPatN;')
-      .replace('#include <map_fragment>',`#include <map_fragment>
-      { vec2 cc=floor(vMapUv*vec2(8.,4.));
-        if(abs(cc.x-${pc}.)<.5&&abs(cc.y-${pr}.)<.5){
-          vec3 n=abs(normalize(vPatN));n/=(n.x+n.y+n.z);vec3 p=vPatP*patScale;
-          vec3 pat=texture2D(patTex,p.zy).rgb*n.x+texture2D(patTex,p.xz).rgb*n.y+texture2D(patTex,p.xy).rgb*n.z;
-          diffuseColor.rgb*=pat;
-        } }`);
-  };
-  mat.customProgramCacheKey=()=>'pat'+cell+scale;
 }
 
 const M=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:o.r??.75,metalness:o.m??0,flatShading:o.flat??true,
@@ -112,10 +88,11 @@ function sculptCheeks(mesh,head,variant){
     point.fromBufferAttribute(positions,i).applyMatrix4(toHead);
     const x=Math.abs(point.x), y=point.y;
     if(variant!=='D'){
-      // The source portraits narrow progressively below the cheekbone.
+      // The illustrations carry the cheek into a broad, short chin.
       const lower=1-THREE.MathUtils.smoothstep(y,.005,.36);
-      point.x*=1-.29*lower;
-      point.y-=.045*lower*Math.max(0,1-x/.38);
+      point.x*=1+.044*lower;
+      point.y+=.038*lower*Math.max(0,1-x/.38);
+      point.z-=.024*THREE.MathUtils.smoothstep(point.z,.454,.515)*Math.exp(-((x/.085)**2+((y-.28)/.080)**2));
     }
     const cheek=Math.exp(-(((x-.265)/.098)**2+((y-.225)/.082)**2));
     const jaw=Math.exp(-(((x-.245)/.13)**2+((y-.098)/.072)**2));
@@ -221,10 +198,10 @@ function buildHair(style) {
   top.name = 'perm-crown';
   hair.userData.top = top;
 
-  const shadow = new THREE.Color(swept ? '#605355' : silver ? '#81766d' : '#211b19');
-  const mid = new THREE.Color(swept ? '#867676' : silver ? '#b5a79c' : '#392f2a');
-  const highlight = new THREE.Color(swept ? '#a39391' : silver ? '#e2d9cb' : '#62524a');
-  const material = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86,flatShading:true});
+  const shadow = new THREE.Color(swept ? '#4e4140' : silver ? '#6c6570' : '#262227');
+  const mid = new THREE.Color(swept ? '#82716d' : silver ? '#b1aab3' : '#49474e');
+  const highlight = new THREE.Color(swept ? '#b1a099' : silver ? '#e0d9df' : '#787681');
+  const material = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86,flatShading:swept});
   const height = swept ? .475 : silver ? .394 : .421;
   const width = swept ? .542 : silver ? .488 : .539;
   const depth = swept ? .518 : silver ? .480 : .494;
@@ -245,7 +222,7 @@ function buildHair(style) {
     // D gets an asymmetric curved side-part framing the forehead like tailor-D.webp
     const part = swept
       ? (.139*Math.exp(-((angle - .18)**2)/.27) - .065*Math.exp(-((angle + .90)**2)/.22))*front
-      : ((silver ? .098 : .118)*Math.exp(-((angle-.22)**2)/.37)+.020*Math.cos(7*angle+.5))*front;
+      : ((silver ? .061 : .057)*Math.exp(-((angle-.22)**2)/.37)+.025*Math.cos(7*angle+.5))*front;
     const hem = part + (swept ? .115 : silver ? .182 : .148) + (swept ? .425 : .431)*front**.55
       + (swept ? .155 : .208)*temple + bend + .018*Math.sin(angle+.5)*front - templeDip;
     return Math.acos(THREE.MathUtils.clamp((hem-centerY)/height,-.98,.98));
@@ -261,14 +238,19 @@ function buildHair(style) {
       angle=Math.atan2(Math.sin(angle),Math.cos(angle));
       // Tilt the combed sections from the side part toward the low bun.
       const poleFade = THREE.MathUtils.smoothstep(polar, .08, .52);
-      const streak = Math.cos(6.5*sx + 10.5*sy - 4.2*sz + 2.6*Math.sin(2.3*sx+sz));
+      const rear = THREE.MathUtils.smoothstep(-sz, .22, .73);
+      const frontStreak = Math.cos(6.5*sx + 10.5*sy - 4.2*sz + 2.6*Math.sin(2.3*sx+sz));
+      // Broad diagonal sections converge into the bun from both sides.
+      const section = 15*sy + 5.4*sx + 5*sz - 3.5*sx*sx;
+      const streak = THREE.MathUtils.lerp(frontStreak, Math.cos(section), rear);
       const sideWave = Math.sin(3.8*sz - 4.8*sy + 2.5*sx) * poleFade;
       // Lush wavy crest above the right-front & left-front temples (tailor-D silhouette!)
       const frontLobeL = Math.exp(-((angle + .54)**2)/.42) * Math.exp(-((polar - .78)**2)/.26);
       const frontLobeR = Math.exp(-((angle + .95)**2)/.36) * Math.exp(-((polar - .82)**2)/.24);
       const partDip = Math.exp(-((angle - .18)**2)/.09) * Math.exp(-((polar - .68)**2)/.22);
-      const volume = .028*streak + .033*sideWave + .074*frontLobeL + .056*frontLobeR - .046*partDip;
-      const shade = THREE.MathUtils.clamp(.5 + .40*streak + .20*sideWave, 0, 1);
+      const volume = THREE.MathUtils.lerp(.028,.020,rear)*streak + .033*sideWave + .074*frontLobeL + .056*frontLobeR - .046*partDip;
+      const shade = THREE.MathUtils.clamp(.52 + .34*streak + .15*sideWave
+        - .23*rear*(.5-.5*Math.cos(section))**4, 0, 1);
       return {disp: volume, shade};
     }
     // Organic multi-directional 3D perm curl clusters for A & C — completely pole-free!
@@ -284,7 +266,7 @@ function buildHair(style) {
     const puffs=.49*c1+.26*c2+.13*c3+.25*curl;
     // Gentle side-swept top loft over the forehead like halmae-perm-study.webp
     const crownLoft = Math.max(0, sy) * (.028 + .022*Math.sin(angle + .6));
-    const amp = silver ? .062 : .076;
+    const amp = silver ? .028 : .036;
     const disp = amp * (puffs + .22) * (.45 + .55*sinP) + crownLoft;
     const shade = THREE.MathUtils.clamp(.52 + .60*puffs + .14*Math.cos(2*curlPhase-.65), 0, 1);
     return {disp, shade};
@@ -306,7 +288,7 @@ function buildHair(style) {
     const sinPolar = Math.sin(polar);
     const x = Math.sin(angle)*sinPolar;
     const z = Math.cos(angle)*sinPolar;
-    const disp=waveValue(angle,polar).disp+(swept ? .014 : silver ? .022 : .035)*lockRelief(angle,polar/hem);
+    const disp=waveValue(angle,polar).disp+(swept ? .014 : .007)*lockRelief(angle,polar/hem);
     const edge = THREE.MathUtils.smoothstep(polar/hem,.56,1);
     const nape = napeWeight(angle)*edge;
     const rear = -Math.cos(angle);
@@ -341,6 +323,12 @@ function buildHair(style) {
       const angle = i*tau/sides, hem = hairline(angle);
       const polar = u*hem;
       scalp(row===0 ? 0 : angle,polar,hem,point);
+      if(!swept){
+        const recess=.036*(1-.85*THREE.MathUtils.smoothstep(u,.79,1));
+        point.x*=1-recess/width;
+        point.z=centerZ+(point.z-centerZ)*(1-recess/depth);
+        point.y-=recess*Math.cos(polar);
+      }
       if(row>rows){
         const inset = silver ? .93 : swept ? .86 : .84;
         point.x*=inset;
@@ -361,6 +349,51 @@ function buildHair(style) {
   const underside=cap.positions.length/3;
   addVertex(cap,point.set(0,.36,centerZ),shadow);
   for(let i=0;i<sides;i++)cap.indices.push(innerRim+i,underside,innerRim+(i+1)%sides);
+  if(!swept){
+    // Each overlapping lock is a little carved dome with a raised spiral.
+    // They share the cap geometry so the curls move/occlude with the scalp.
+    const normal=new THREE.Vector3(), tangent=new THREE.Vector3(), across=new THREE.Vector3();
+    const hub=new THREE.Vector3();
+    const bands=[[.13,6,.158],[.38,10,.149],[.64,12,.145],[.89,14,.136]];
+    const segments=16, rings=4;
+    for(const [u,count,radius] of bands){
+      for(let j=0;j<count;j++){
+        const a=tau*(j+(u<.5 ? .15 : .53))/count+.11*Math.sin(j*5+u*9);
+        const hem=hairline(a),polar=u*hem;
+        scalp(a,polar,hem,hub);
+        normal.set(Math.sin(a)*Math.sin(polar),Math.cos(polar),Math.cos(a)*Math.sin(polar));
+        tangent.set(Math.cos(a),0,-Math.sin(a));
+        across.crossVectors(normal,tangent);
+        const width=radius*(silver ? .85 : 1)*(.92+.13*Math.cos(j*4.6+u))
+          *(1+.16*THREE.MathUtils.smoothstep(-Math.cos(a),.15,.8));
+        const relief=width*(silver ? .48 : .67);
+        const first=cap.positions.length/3;
+        for(let row=0;row<=rings+2;row++){
+          // Return the visible edge into the scalp. A flat edge left in the
+          // tangent plane can show daylight when viewed from the nape.
+          const buried=row>rings;
+          const r=buried ? (row===rings+1 ? .80 : 0) : row/rings;
+          for(let k=0;k<segments;k++){
+            const theta=tau*k/segments;
+            const spiral=(.5+.5*Math.cos(theta-9.2*r+.86*j))**2.8;
+            const edge=Math.sqrt(Math.max(0,1-r*r));
+            const groove=r*edge*(spiral-.23);
+            point.copy(hub)
+              .addScaledVector(tangent,width*r*Math.cos(theta))
+              .addScaledVector(across,width*.91*r*Math.sin(theta))
+              .addScaledVector(normal,buried ? -.122 : -.018+relief*edge+.086*groove);
+            color.copy(shadow).lerp(mid,.60+.30*edge).lerp(highlight,spiral*(.18+.66*edge)*Math.min(1,r*3));
+            if(buried)color.copy(shadow);
+            addVertex(cap,point,color);
+            if(row){
+              const p=first+(row-1)*segments+k, q=first+(row-1)*segments+(k+1)%segments;
+              cap.indices.push(p,p+segments,q,q,p+segments,q+segments);
+            }
+          }
+        }
+      }
+    }
+  }
   // Split faces cleanly INSIDE the straw hat crown so no sky gap leaks below the brim.
   if(silver){
     const bodyIndices=[], remap=new Map();
@@ -385,19 +418,18 @@ function buildHair(style) {
     cap.indices=bodyIndices.map(k=>bodyMap.get(k));
   }
   if(swept){
-    // Plump coiled low chignon bun nestled cleanly into the nape
-    const coil=new THREE.SphereGeometry(1,26,14);
+    // Broad wrapped planes on the low chignon. Its front is buried in the nape.
+    const coil=new THREE.SphereGeometry(1,18,10);
     const knot=coil.attributes.position;
     const cols=[];
     const cTmp=new THREE.Color();
     for(let i=0;i<knot.count;i++){
       const x=knot.getX(i),y=knot.getY(i),z=knot.getZ(i);
-      const a=Math.atan2(x,z);
-      const wrap=Math.cos(4*a + 5.0*y);
-      const twist=Math.sin(2*a - 3.2*y);
-      const radius=1 + .061*(1-y*y)*wrap + .035*twist;
-      knot.setXYZ(i,x*radius,y*(1+.04*(1-y*y)*wrap),z*radius);
-      const sh=THREE.MathUtils.clamp(.48 + .38*wrap + .14*twist, 0, 1);
+      const wrap=Math.cos(12*(.78*x+.42*y-.24*z)+2.1*y*y);
+      const fold=(.5-.5*wrap)**3;
+      const radius=1+.062*wrap-.057*fold;
+      knot.setXYZ(i,x*radius,y*radius,z*radius);
+      const sh=THREE.MathUtils.clamp(.52+.32*wrap-.25*fold+.12*y,0,1);
       if(sh>.65) cTmp.copy(mid).lerp(highlight,(sh-.65)/.35);
       else cTmp.copy(shadow).lerp(mid,.20+.80*(sh/.65));
       cols.push(cTmp.r,cTmp.g,cTmp.b);
@@ -406,8 +438,8 @@ function buildHair(style) {
     coil.computeVertexNormals();
     const bun=new THREE.Mesh(coil,material);
     bun.name='low-chignon';
-    bun.scale.set(.285,.220,.242);
-    bun.position.set(.070,.235,-.486);
+    bun.scale.set(.315,.228,.246);
+    bun.position.set(.063,.244,-.498);
     bun.rotation.set(-.10,.08,.18);
     hair.add(bun);
     const tie=new THREE.Mesh(new THREE.TorusGeometry(.168,.028,6,18),M('#453c3d'));
@@ -486,7 +518,7 @@ function makeEye(side, variant, materials) {
   map.colorSpace = THREE.SRGBColorSpace;
   const sclera = new THREE.MeshStandardMaterial({map, roughness:.48});
   const width = variant === 'A' ? .077 : .073;
-  const height = variant === 'A' ? .050 : .054;
+  const height = variant === 'D' ? .054 : .049;
   // Bottom to top: lower lid, exposed eye, lash, upper lid, fold and brow pad.
   const bands = [materials.lid, sclera, materials.lash, materials.lid, materials.fold, materials.lid];
   const columns = 16;
@@ -554,17 +586,23 @@ function buildFaceRig(variant,skinMat){
   // 얼굴 살은 몸 텍스처의 피부 칸을 그대로 써서 색·명암이 이어지게 해요
   const sk=(g)=>{const n=g.attributes.position.count;const uv=new Float32Array(n*2);for(let i=0;i<n;i++){uv[i*2]=.0625;uv[i*2+1]=.17;}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));return g;};
   const grp=new THREE.Group();grp.name='face-rig';
-  const skinHex=variant==='A'?'#ffe0cc':'#fbdcc6';
   const skin=skinMat,skinS=M(variant==='A'?'#f3c2aa':'#eebfa5',{flat:false,opacity:.55});
   const line=M('#bb8972',{flat:false}),lip=M('#ac6565',{flat:false}),dark=M('#5a1f26',{flat:false}),tooth=M('#fff8ec',{flat:false});
   const lidM=M(variant==='D'?'#edc2a5':'#d7af95',{flat:false}),lash=M('#513a34',{flat:false}),browM=M(variant==='A'?'#493b39':'#95877c');
   // --- 코: 미간에서 내려오는 콧대 + 둥근 코끝 + 콧방울 + 콧구멍. 눈머리 쪽 그늘로 눈과 이어요.
   const nose=new THREE.Group();nose.name='nose';grp.add(nose);
-  const bridge=new THREE.Mesh(sk(new THREE.CapsuleGeometry(.028,.12,4,8)),skin);bridge.position.set(0,.335,.47);bridge.rotation.x=-.42;nose.add(bridge);
-  const tip=new THREE.Mesh(sk(new THREE.SphereGeometry(.048,14,10)),skin);tip.scale.set(1,.92,.85);tip.position.set(0,.262,.528);nose.add(tip);
+  if(variant==='D'){
+    const bridge=new THREE.Mesh(sk(new THREE.CapsuleGeometry(.028,.12,4,8)),skin);bridge.position.set(0,.335,.47);bridge.rotation.x=-.42;nose.add(bridge);
+  }
+  const tip=new THREE.Mesh(sk(new THREE.SphereGeometry(.048,14,10)),skin);
+  tip.scale.set(variant==='D' ? 1 : 1.16,variant==='D' ? .92 : .73,.85);
+  tip.position.set(0,.262,variant==='D' ? .528 : .494);nose.add(tip);
   for(const sd of [-1,1]){const al=new THREE.Mesh(sk(new THREE.SphereGeometry(.029,10,8)),skin);al.position.set(sd*.043,.238,.505);nose.add(al);
     const nh=new THREE.Mesh(new THREE.CircleGeometry(.009,8),dark);nh.position.set(sd*.022,.218,.522);nh.rotation.x=Math.PI/2+.15;nh.scale.set(1.4,1,1);nose.add(nh);
-    const sh=new THREE.Mesh(new THREE.CircleGeometry(.05,14),skinS);sh.position.set(sd*.09,.35,.448);sh.rotation.y=sd*.45;sh.scale.set(.6,1,1);grp.add(sh);} // 눈머리 그늘
+    if(variant==='D'){
+      const sh=new THREE.Mesh(new THREE.CircleGeometry(.05,14),skinS);sh.position.set(sd*.09,.35,.448);sh.rotation.y=sd*.45;sh.scale.set(.6,1,1);grp.add(sh);
+    }
+  }
   const scrunch=new THREE.Group();scrunch.visible=false;nose.add(scrunch); // 코 찡긋 주름
   for(const k of [0,1]){const w=new THREE.Mesh(new THREE.TorusGeometry(.03,.006,4,8,Math.PI*.8),line);w.position.set(0,.36+k*.022,.49);w.rotation.z=Math.PI*.1;scrunch.add(w);}
   const reliefStart=grp.children.length;
@@ -577,7 +615,7 @@ function buildFaceRig(variant,skinMat){
   blushM.map.colorSpace=THREE.SRGBColorSpace;blushM.depthWrite=false;
   blushM.polygonOffset=true;blushM.polygonOffsetFactor=-4;blushM.polygonOffsetUnits=-4; // 볼 곡면 사이로 파고들어 조각나 보이지 않게
   const cheeks=[];
-  for(const x of [-.29,.29]){const b=new THREE.Mesh(new THREE.PlaneGeometry(.15,.13,5,4),blushM);b.position.set(x,.22,.425);b.rotation.y=x*1.1;grp.add(b);cheeks.push(b);}
+  for(const x of [-.29,.29]){const b=new THREE.Mesh(new THREE.PlaneGeometry(variant==='D' ? .15 : .207,variant==='D' ? .13 : .154,5,4),blushM);b.position.set(x,.22,.425);b.rotation.y=x*1.1;grp.add(b);cheeks.push(b);}
   // --- 이마 주름 (놀라면 진해지고 많아져요)
   const fw=[];for(const [y,w] of [[.5,.17],[.555,.13],[.6,.1]]){const t=new THREE.Mesh(new THREE.TorusGeometry(w,.004,4,18,Math.PI*.5),line);t.position.set(0,y-w*.8,.455);t.rotation.z=Math.PI*.25;grp.add(t);fw.push(t);}
   for(const x of [-.14,.14]){const t=new THREE.Mesh(new THREE.TorusGeometry(.08,.008,4,10,Math.PI*.45),line);t.position.set(x*1.05,.17,.47);t.rotation.z=x>0?-.35:Math.PI*.8;grp.add(t);}
@@ -594,11 +632,14 @@ function buildFaceRig(variant,skinMat){
     const bag=new THREE.Mesh(sk(pad),skin);bag.position.set(sd*.175,variant==='D' ? .292 : .326,.45);
     grp.add(bag);
   }
-  const chin=new THREE.Mesh(new THREE.TorusGeometry(.06,.008,4,10,Math.PI*.6),line);chin.position.set(0,.045,.4);chin.rotation.z=Math.PI*1.2;grp.add(chin);
+  if(variant==='D'){
+    const chin=new THREE.Mesh(new THREE.TorusGeometry(.06,.008,4,10,Math.PI*.6),line);
+    chin.position.set(0,.045,.4);chin.rotation.z=Math.PI*1.2;grp.add(chin);
+  }
   const relief=grp.children.slice(reliefStart);
   // --- 눈
   const eyes=[];
-  const eyeLift=variant==='D' ? 0 : .035;
+  const eyeLift=0;
   for(const sd of [-1,1]){
     const eye=makeEye(sd,variant,{lid:lidM,lash,fold:line});
     eye.group.position.y+=eyeLift;
@@ -634,7 +675,7 @@ function buildFaceRig(variant,skinMat){
         const x=i/8-1, pad=1-x*x, y=(tailorSmile ? .030 : bend)*x*x+tilt*x;
         const thick=upper ? .012*(1-.4*Math.exp(-25*x*x)) : -.016;
         for(const [dy,z] of [[0,0],[thick*.5,.007],[thick,-.002]])
-          vertices.push(x*(tailorSmile ? .082 : .064),y+dy*pad,z*pad-.005*x*x);
+          vertices.push(x*(tailorSmile || variant!=='D' ? .082 : .064),y+dy*pad,z*pad-.005*x*x);
         if(i>0) for(let j=0;j<2;j++){
           const n=3*i+j;
           if(upper) indices.push(n-3,n,n-2,n,n+1,n-2);
@@ -659,14 +700,16 @@ function buildFaceRig(variant,skinMat){
   const points=[], triangles=[];
   const smileSegments=20;
   const smileMaterials=[lip,dark,tooth,lip];
-  const crossSection=[
+  const crossSection=variant==='C' ? [
+    [-.064,.001],[-.049,.007],[.006,.005],[.023,.006],[.029,.002]
+  ] : [
     [-.046,.001],[-.034,.007],[-.016,.005],[-.003,.006],[.007,.002]
   ];
   for(let i=0;i<=smileSegments;i++){
     const x=2*i/smileSegments-1, fullness=1-x*x;
-    const smileY=.047+.019*x*x;
+    const smileY=variant==='C' ? .018+.045*x*x : .047+.019*x*x;
     const front=.010-.021*x*x;
-    for(const [y,z] of crossSection) points.push(.091*x,smileY+y*fullness,front+z*fullness);
+    for(const [y,z] of crossSection) points.push((variant==='C' ? .134 : .091)*x,smileY+y*fullness*(variant==='C' ? 1.42 : 1),front+z*fullness);
   }
   for(let band=0;band<smileMaterials.length;band++){
     const start=triangles.length;
@@ -681,7 +724,10 @@ function buildFaceRig(variant,skinMat){
   shapes.grin=new THREE.Mesh(grin,smileMaterials);
   for(const k in shapes){shapes[k].position.z+=.005;mouth.add(shapes[k]);}
   // --- 표정 적용 (값 사이를 부드럽게 섞어요; 입 모양은 중간에 바뀌어요)
-  const cur={...EXPR.neutral,bT:[...EXPR.neutral.bT],bY:[...EXPR.neutral.bY]};
+  const neutral=variant==='A'
+    ? {...EXPR.neutral,oL:.76,oR:.87,bY:[-.008,.017],mouth:'smirk',blush:.40,fw:.38}
+    : variant==='C' ? {...EXPR.neutral,oL:.74,oR:.74,blush:.60,fw:.38} : EXPR.neutral;
+  const cur={...neutral,bT:[...neutral.bT],bY:[...neutral.bY]};
   let blinkWeight=0;
   const apply=(P)=>{
     for(const E of eyes){const L=E.sd<0;const o=L?P.oL:P.oR;
@@ -692,8 +738,8 @@ function buildFaceRig(variant,skinMat){
     fw.forEach((t,i)=>{t.visible=P.fw>i*.5;t.scale.setScalar(1+(P.fw-1)*.08);});
     scrunch.visible=P.sc>.5;nose.position.y=P.sc*.008;crows.forEach(c=>c.scale.x=1+P.happy*.6+P.sc*.3);
   };
-  let target=EXPR.neutral,blend=1,from=null,dur=.15;
-  grp.userData.set=(name,d=.15)=>{const T=EXPR[name]||EXPR.neutral;from={...cur,bT:[...cur.bT],bY:[...cur.bY]};target={...T};blend=d>0?0:1;dur=d;if(d<=0){Object.assign(cur,T,{bT:[...T.bT],bY:[...T.bY]});apply(cur);}};
+  let target=neutral,blend=1,from=null,dur=.15;
+  grp.userData.set=(name,d=.15)=>{const T=name==='neutral' ? neutral : EXPR[name]||neutral;from={...cur,bT:[...cur.bT],bY:[...cur.bY]};target={...T};blend=d>0?0:1;dur=d;if(d<=0){Object.assign(cur,T,{bT:[...T.bT],bY:[...T.bY]});apply(cur);}};
   grp.userData.tick=(dt)=>{if(blend>=1||!from)return;blend=Math.min(1,blend+dt/dur);const k=blend*blend*(3-2*blend);
     for(const key of ['oL','oR','iris','lx','blush','fw','sc','happy'])cur[key]=THREE.MathUtils.lerp(from[key],target[key],k);
     for(const i of [0,1]){cur.bT[i]=THREE.MathUtils.lerp(from.bT[i],target.bT[i],k);cur.bY[i]=THREE.MathUtils.lerp(from.bY[i],target.bY[i],k);}
@@ -711,8 +757,25 @@ function buildFaceRig(variant,skinMat){
       const hit=ray.intersectObjects(skinSurfaces,false)[0];
       if(hit)brow.position.z=grp.worldToLocal(hit.point).z-(variant==='C' ? .012 : 0);
     }
+    if(variant!=='D'){
+      ray.set(grp.localToWorld(local.set(0,mouth.position.y,1.4)),dir);
+      const hit=ray.intersectObjects(skinSurfaces,false)[0];
+      if(hit)mouth.position.z=grp.worldToLocal(hit.point).z+.010;
+    }
+    if(variant==='C'){
+      const pos=shapes.grin.geometry.attributes.position;
+      for(let i=0;i<pos.count;i++){
+        const height=mouth.position.y+pos.getY(i);
+        ray.set(grp.localToWorld(local.set(pos.getX(i),height,1.4)),dir);
+        const hit=ray.intersectObjects(skinSurfaces,false)[0];
+        if(hit)pos.setZ(i,grp.worldToLocal(hit.point).z-mouth.position.z+.011+pos.getZ(i));
+      }
+      shapes.grin.geometry.computeVertexNormals();
+      shapes.grin.geometry.computeBoundingSphere();
+    }
     for(const mark of relief){
-      const pos=mark.geometry.attributes.position;
+      const geometry=mark.geometry,pos=geometry.attributes.position;
+      const projected=new Set();
       for(let i=0;i<pos.count;i++){
         local.fromBufferAttribute(pos,i);
         const depth=local.z;
@@ -720,10 +783,23 @@ function buildFaceRig(variant,skinMat){
         ray.set(grp.localToWorld(local),dir);
         const hit=ray.intersectObjects(skinSurfaces,false)[0];
         if(!hit)continue;
-        grp.worldToLocal(hit.point);hit.point.z+=.004+depth*.55;
+        grp.worldToLocal(hit.point);
+        if(variant!=='D' && hit.point.z<.22)continue;
+        projected.add(i);
+        hit.point.z+=.004+depth*.55;
         mark.worldToLocal(grp.localToWorld(hit.point));pos.setXYZ(i,hit.point.x,hit.point.y,hit.point.z);
       }
-      pos.needsUpdate=true;mark.geometry.computeVertexNormals();mark.geometry.computeBoundingSphere();
+      if(variant!=='D' && projected.size<pos.count){
+        // An unprojected corner outside the rounded cheek would stretch
+        // the relief into a line when it was seen at a grazing angle.
+        const indices=[];
+        for(let i=0;i<geometry.index.count;i+=3){
+          const a=geometry.index.getX(i),b=geometry.index.getX(i+1),c=geometry.index.getX(i+2);
+          if(projected.has(a) && projected.has(b) && projected.has(c))indices.push(a,b,c);
+        }
+        geometry.setIndex(indices);
+      }
+      pos.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingSphere();
     }
   };
   grp.userData.mouth=mouth;grp.userData.expr=EXPR;
@@ -733,12 +809,17 @@ function buildFaceRig(variant,skinMat){
 
 function buildSunglasses(){
   const grp=new THREE.Group();grp.name='sunglasses';
-  const gold=M('#e2b43c',{r:.35,m:.6,flat:false}),lens=M('#5a2a12',{opacity:.78,r:.2,flat:false});
-  for(const x of [-.15,.15]){
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(.13,.018,6,20),gold);rim.position.set(x,0,0);grp.add(rim);
-    const l=new THREE.Mesh(new THREE.CircleGeometry(.125,20),lens);l.position.set(x,0,-.005);grp.add(l);}
-  const br=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.06,6),gold);br.rotation.z=Math.PI/2;grp.add(br);
-  for(const s of [-1,1]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.02,.02,.42),gold);arm.position.set(s*.28,0,-.21);grp.add(arm);}
+  const bronze=M('#856453',{r:.37,m:.33,flat:false}),lens=M('#514046',{opacity:.58,r:.25,flat:false});
+  lens.depthWrite=false;
+  for(const x of [-.172,.172]){
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(.146,.013,7,24),bronze);rim.position.set(x,0,0);grp.add(rim);
+    const l=new THREE.Mesh(new THREE.CircleGeometry(.143,24),lens);l.position.set(x,0,-.004);grp.add(l);}
+  const br=new THREE.Mesh(new THREE.TorusGeometry(.032,.009,6,10,Math.PI),bronze);br.position.y=-.007;grp.add(br);
+  for(const s of [-1,1]){
+    const wing=clothTrim([[s*.317,.025,0],[s*.376,.022,-.138],[s*.426,.006,-.35],[s*.419,-.026,-.46]]
+      .map(p=>new THREE.Vector3(...p)),bronze,.010);
+    grp.add(wing);
+  }
   return grp;
 }
 function buildRoundGlasses(tailor=false){
@@ -746,7 +827,7 @@ function buildRoundGlasses(tailor=false){
   const rimMat=tailor ? M('#252022',{r:.42,m:.25,flat:false}) : M('#3a3a3a',{r:.4,m:.5,flat:false});
   const lens=M('#e8f4ff',{opacity:.22,r:.05,flat:false});
   const gold=M('#c99c52',{m:.58,r:.32,flat:false});
-  const radius=tailor ? .119 : .10, tube=tailor ? .0145 : .012, sep=tailor ? .146 : .14;
+  const radius=tailor ? .119 : .074, tube=tailor ? .0145 : .0085, sep=tailor ? .146 : .107;
   for(const x of [-sep,sep]){
     const rim=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,24),rimMat);rim.position.x=x;grp.add(rim);
     const l=new THREE.Mesh(new THREE.CircleGeometry(radius-.005,22),lens);l.position.set(x,0,-.004);grp.add(l);
@@ -763,67 +844,73 @@ function buildRoundGlasses(tailor=false){
         [.448,.006,-.39],[.435,-.030,-.445]].map(([x,y,z])=>new THREE.Vector3(side*x,y,z)));
       grp.add(new THREE.Mesh(new THREE.TubeGeometry(path,14,.0085,6,false),temples));
     }else{
-      const arm=new THREE.Mesh(new THREE.BoxGeometry(.015,.015,.42),rimMat);
-      arm.position.set(side*.25,0,-.21);grp.add(arm);
+      const path=[[sep+radius,.017,0],[.255,.031,-.095],[.376,.051,-.24],[.437,.030,-.405]];
+      grp.add(clothTrim(path.map(([x,y,z])=>new THREE.Vector3(x*side,y,z)),rimMat,.007));
     }
   }
   return grp;
 }
 function buildStrawHat(){
   const grp=new THREE.Group();grp.name='straw-hat';
-  const straw=M('#e3c27a'),strawD=M('#c9a45a'),band=M('#d8342c');
-  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.95,1.0,.05,18),straw);grp.add(brim);
-  const crown=new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,.36,14),strawD);crown.position.y=.2;grp.add(crown);
-  const top=new THREE.Mesh(new THREE.SphereGeometry(.42,14,6,0,Math.PI*2,0,Math.PI/2),strawD);top.scale.y=.35;top.position.y=.38;grp.add(top);
-  const b=new THREE.Mesh(new THREE.CylinderGeometry(.535,.535,.12,14,1,true),band);b.position.y=.09;grp.add(b);
-  // 두건 매듭 꼬리
-  for(const r of [-.35,.35]){const tail=new THREE.Mesh(new THREE.BoxGeometry(.1,.26,.03),band);tail.position.set(-.5,-.02,-.2+r*.3);tail.rotation.set(0,Math.PI/2,r);grp.add(tail);}
+  const straw=M('#e8c174'),band=M('#b9322c');
+  const brim=garmentLathe([[0,-.028],[.52,-.028],[.80,-.044],[1.015,-.020],[1.023,.003],[.88,.025],[.58,.055],[0,.055]],straw,36);
+  const bp=brim.geometry.attributes.position;
+  for(let i=0;i<bp.count;i++){
+    const x=bp.getX(i),z=bp.getZ(i),r=Math.hypot(x,z);
+    bp.setY(i,bp.getY(i)+.055*r*r*Math.sin(2*Math.atan2(x,z)+.7));
+  }
+  brim.geometry.computeVertexNormals();grp.add(brim);
+  const crown=garmentLathe([[.53,.033],[.518,.139],[.482,.270],[.421,.379],[.29,.46],[.12,.504],[0,.511]],straw,26);
+  grp.add(crown);
+  grp.add(garmentLathe([[.537,.05],[.532,.087],[.520,.151],[.508,.169]],band,26));
+  const knot=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),band);knot.scale.set(.073,.069,.048);knot.position.set(.04,.105,-.528);grp.add(knot);
+  for(const sd of [-1,1]){
+    const tail=new THREE.Mesh(new THREE.SphereGeometry(1,10,7),band);
+    tail.scale.set(.064,.154,.019);
+    tail.position.set(sd*.116,.054,-.59);tail.rotation.set(-.44,0,-sd*.77);grp.add(tail);
+  }
+  const weave=M('#c99f5e',{r:.9});
+  for(const r of [.625,.704,.787,.877,.957]){
+    const rim=new THREE.TorusGeometry(r,.003,4,36);rim.rotateX(Math.PI/2);
+    const p=rim.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),z=p.getZ(i);
+      const height=r<=.88 ? .055-.030*(r-.58)/.30 : .025-.022*(r-.88)/.143;
+      p.setY(i,p.getY(i)+height+.055*r*r*Math.sin(2*Math.atan2(x,z)+.7));
+    }
+    grp.add(new THREE.Mesh(rim,weave));
+  }
   return grp;
 }
-function buildGoldChain(body,chest,K){
-  const chain=new THREE.Group();chain.name='gold-chain';
-  const gold=M('#e2b43c',{r:.3,m:.7,flat:false});
-  const points=[];
-  for(let i=0;i<=24;i++){
-    const a=Math.PI*i/24;
-    const h=K.hit(body,.208*Math.cos(a),1.125-.165*Math.sin(a));
-    if(h)points.push(h.p.addScaledVector(h.n,.014));
+
+function buildForeheadScarf(){
+  const scarf=new THREE.Group();scarf.name='red-forehead-scarf';
+  const red=M('#a42d2d',{flat:false});
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(.439,.461,.105,28,1,true,-1.34,2.68),red);
+  band.position.set(0,.655,-.065);
+  band.scale.z=1.05;scarf.add(band);
+  const edge=clothTrim(Array.from({length:13},(_,i)=>{
+    const a=-1.30+i*2.6/12;
+    return new THREE.Vector3(.451*Math.sin(a),.686,-.060+.47*Math.cos(a));
+  }),M('#d85951'),.008);
+  scarf.add(edge);
+  return scarf;
+}
+
+function buildPaperFan(){
+  const fan=new THREE.Group();fan.name='nap-paper-fan';
+  const geo=new THREE.CircleGeometry(.240,24,.15,Math.PI-.30);
+  const rgb=[], cream=new THREE.Color('#f4e4bf'), shadow=new THREE.Color('#bfa47a');
+  for(let i=0;i<geo.attributes.position.count;i++){
+    const tint=i%2 ? cream : shadow;
+    rgb.push(tint.r,tint.g,tint.b);
   }
-  const curve=new THREE.CatmullRomCurve3(points);
-  chain.add(new THREE.Mesh(new THREE.TubeGeometry(curve,32,.017,6,false),gold));
-  const pendant=new THREE.Mesh(new THREE.CylinderGeometry(.048,.048,.014,12),gold);
-  const h=K.hit(body,0,.918);
-  pendant.position.copy(h.p).addScaledVector(h.n,.011);
-  pendant.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),h.n);
-  chain.add(pendant);
-  return K.place(chain,chest);
-}
-function buildPatches(body,chest,K){
-  const group=new THREE.Group();group.name='denim-patches';
-  const patches=[
-    [.19,.92,new THREE.CircleGeometry(.055,5),'#ffd23f',0],
-    [-.19,.84,new THREE.ConeGeometry(.042,.125,8),'#d62828',2.4],
-    [.06,.72,new THREE.SphereGeometry(.048,10,6,0,Math.PI*2,Math.PI/2,Math.PI/2),'#ffffff',0]
-  ];
-  for(const [x,y,geometry,color,angle] of patches){
-    const {p,n}=K.hit(body,x,y);
-    const patch=new THREE.Mesh(geometry,M(color));
-    patch.position.copy(p).addScaledVector(n,.006);
-    patch.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),n);
-    patch.rotateZ(angle);patch.scale.z=.25;
-    group.add(patch);
-  }
-  return K.place(group,chest);
-}
-function buildApron(tex){
-  const g=new THREE.CylinderGeometry(.4,.47,.5,16,1,true,-Math.PI*.42,Math.PI*.84);
-  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:tex,roughness:.85,side:THREE.DoubleSide,flatShading:true}));
-  m.name='apron';return m;
-}
-function buildTosi(tex){
-  const g=new THREE.CylinderGeometry(.115,.13,.26,10,1,true);
-  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:tex,roughness:.85,side:THREE.DoubleSide,flatShading:true}));
-  m.rotation.z=Math.PI/2;m.name='tosi';return m;
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
+  fan.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,side:THREE.DoubleSide})));
+  const grip=new THREE.Mesh(new THREE.BoxGeometry(.026,.139,.024),M('#8d6848'));
+  grip.position.y=-.049;fan.add(grip);
+  fan.visible=false;
+  return fan;
 }
 function buildSpeech(){
   const cv=document.createElement('canvas');cv.width=1024;cv.height=320;
@@ -842,76 +929,294 @@ function buildSpeech(){
 }
 
 // ---------- 몸 표면에 붙이는 디테일 (바인드 자세에서 레이캐스트로 표면을 찾고 가장 가까운 뼈에 붙여요) ----------
-function surfaceKit(model,bones){
-  const rc=new THREE.Raycaster();
-  const hit=(mesh,x,y,back=false)=>{rc.set(new THREE.Vector3(x,y,back?-3:3),new THREE.Vector3(0,0,back?1:-1));
-    const h=rc.intersectObject(mesh,false)[0];if(!h)return null;
-    const n=h.face.normal.clone().transformDirection(mesh.matrixWorld);if((back?-1:1)*n.z<0)n.negate();return {p:h.point,n};};
-  const boneFor=y=>y>.9?bones.chest:y>.6?bones.spine:bones.hips;
-  const place=(obj,bone)=>{model.add(obj);obj.updateMatrixWorld(true);bone.attach(obj);obj.traverse(m=>{if(m.isMesh)m.castShadow=true;});return obj;};
-  // 표면 위 한 점에 납작한 물체를 법선 방향으로 붙여요
-  const stick=(mesh,x,y,obj,{back=false,off=.006,bone=null,spin=0}={})=>{const h=hit(mesh,x,y,back);if(!h)return null;
-    obj.position.copy(h.p).addScaledVector(h.n,off);obj.lookAt(h.p.clone().add(h.n));obj.rotateZ(spin);return place(obj,bone||boneFor(y));};
-  // 표면을 따라가는 띠·선 (2D 점 목록 → 표면 위 튜브)
-  const strip=(mesh,pts,mat,{r=.012,back=false,off=.008,bone=null,seg=6}={})=>{const vs=[];
-    for(const [x,y] of pts){const h=hit(mesh,x,y,back);if(h)vs.push(h.p.clone().addScaledVector(h.n,off));}
-    if(vs.length<2)return null;const curve=new THREE.CatmullRomCurve3(vs);
-    const m=new THREE.Mesh(new THREE.TubeGeometry(curve,vs.length*6,r,seg,false),mat);
-    const yAvg=pts.reduce((a,p)=>a+p[1],0)/pts.length;return place(m,bone||boneFor(yAvg));};
-  // 점선 바느질 (표면을 따라 짧은 막대)
-  const stitch=(mesh,pts,mat,{back=false,step=.035,bone=null}={})=>{const vs=[];
-    for(const [x,y] of pts){const h=hit(mesh,x,y,back);if(h)vs.push([h.p.clone().addScaledVector(h.n,.009),h.n]);}
-    if(vs.length<2)return;const curve=new THREE.CatmullRomCurve3(vs.map(v=>v[0]));const L=curve.getLength();const geos=[];const o=new THREE.Object3D();
-    for(let d=0;d<L;d+=step){const t=d/L,p=curve.getPointAt(t),tan=curve.getTangentAt(t);
-      o.position.copy(p);o.lookAt(p.clone().add(tan));o.updateMatrix();geos.push(new THREE.BoxGeometry(.006,.006,step*.55).applyMatrix4(o.matrix));}
-    const g=new THREE.Mesh(mergeGeometries(geos),mat); // 바늘땀은 한 덩어리로 합쳐 그리기 횟수를 줄여요
-    const yAvg=pts.reduce((a,p)=>a+p[1],0)/pts.length;model.add(g);g.updateMatrixWorld(true);(bone||boneFor(yAvg)).attach(g);};
-  return {hit,stick,strip,stitch,place};
+function surfaceKit(model){
+  const place=(obj,bone)=>{
+    model.add(obj);obj.updateMatrixWorld(true);bone.attach(obj);
+    obj.traverse(m=>{if(m.isMesh)m.castShadow=true;});
+    return obj;
+  };
+  return {place};
 }
-const ring=(r,t,mat)=>new THREE.Mesh(new THREE.TorusGeometry(r,t,6,18),mat);
 
-function detailA(model,bones,K){
-  const body=model.getObjectByName('Rogue_Body');
-  const teal=M('#1fb3a5'),yellow=M('#ffd23f'),white=M('#f7f4ee'),metal=M('#d8dde2',{r:.3,m:.7,flat:false}),pink=M('#c81e62');
-  // 지퍼: 이빨 + 손잡이
-  for(let y=.66;y<=.95;y+=.022){const z=new THREE.Mesh(new THREE.BoxGeometry(.03,.009,.008),metal);K.stick(body,0,y,z,{off:.004});}
-  const pull=new THREE.Mesh(new THREE.BoxGeometry(.03,.07,.012),metal);K.stick(body,.025,.9,pull,{off:.012});
-  // 90년대 배색 갈매기 줄 (청록·노랑)
-  K.strip(body,[[-.34,.92],[-.2,.82],[0,.76],[.2,.82],[.34,.92]],teal,{r:.028});
-  K.strip(body,[[-.35,.86],[-.2,.755],[0,.7],[.2,.755],[.35,.86]],yellow,{r:.014});
-  K.strip(body,[[-.34,.92],[-.2,.82],[0,.76],[.2,.82],[.34,.92]],teal,{r:.028,back:true});
-  // 가슴 주머니 덮개 + 똑딱단추
-  const flap=new THREE.Mesh(new THREE.BoxGeometry(.13,.045,.02),pink);K.stick(body,.2,.71,flap,{off:.012});
-  const snap=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.012,10),metal);snap.rotation.x=Math.PI/2;K.stick(body,.2,.7,snap,{off:.024});
-  // 소매 끝 고무단 줄무늬
-  for(const sd of ['l','r']){const b=bones['lowerarm'+sd];const x=(sd==='l'?1:-1)*.6;
-    for(const dx of [0,.035]){const r=ring(.112,.012,dx?yellow:teal);r.rotation.y=Math.PI/2;r.position.set(x-(sd==='l'?dx:-dx),1.107,0);K.place(r,b);}}
-  // 운동화 밑창·줄·끈
-  for(const sd of ['l','r']){const x=sd==='l'?.168:-.168;const f=bones['foot'+sd];
-    const sole=new THREE.Mesh(new THREE.BoxGeometry(.25,.045,.4),M('#e9e2d6'));sole.position.set(x,.022,.065);K.place(sole,f);
-    const st=new THREE.Mesh(new THREE.BoxGeometry(.012,.04,.22),pink);st.position.set(x+(sd==='l'?.122:-.122),.1,.08);st.rotation.x=-.25;K.place(st,f);
-    for(const k of [0,1,2]){const l=new THREE.Mesh(new THREE.BoxGeometry(.11,.012,.016),pink);l.position.set(x,.17-k*.02,.17+k*.03);l.rotation.x=-.6;K.place(l,f);}}
+// The approved A/C concepts use broad blocks of fabric on the same joints.
+function coatTexture(market,apronMap){
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=512;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(512,512);
+  const polygon=(fill,points)=>{
+    ctx.fillStyle=fill;ctx.beginPath();
+    points.forEach(([x,y],i)=>i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+    ctx.closePath();ctx.fill();
+  };
+  ctx.fillStyle=market ? '#24a9a6' : '#54758a';
+  ctx.fillRect(0,0,1,1);
+  if(market){
+    polygon('#287c9a',[[.15,0],[.85,0],[.79,.48],[.78,.93],[.22,.93],[.21,.48]]);
+    polygon('#ee4a94',[[.25,.36],[.39,.28],[.42,0],[.58,0],[.62,.28],[.75,.36],[.75,.64],[.25,.64]]);
+    polygon('#29b9af',[[.30,0],[.425,0],[.385,.50],[.30,.46]]);
+    polygon('#29b9af',[[.575,0],[.70,0],[.70,.46],[.615,.50]]);
+    polygon('#20a4a7',[[.25,.64],[.75,.64],[.74,.96],[.26,.96]]);
+    polygon('#f1e3c9',[[.425,0],[.575,0],[.536,.18],[.5,.36],[.464,.18]]);
+    ctx.fillStyle='#187a85';ctx.fillRect(0,.93,1,.07);
+  }else{
+    // A light collar, dark wash at the seams and an open front over the apron.
+    const wash=ctx.createLinearGradient(0,0,1,1);
+    wash.addColorStop(0,'#3f5a6a');wash.addColorStop(.38,'#7292a2');wash.addColorStop(.76,'#526f82');wash.addColorStop(1,'#3f5a6a');
+    ctx.fillStyle=wash;ctx.fillRect(0,0,1,1);
+    polygon('#e8dec4',[[.327,0],[.673,0],[.59,.29],[.563,.39],[.56,1],[.44,1],[.437,.39],[.41,.29]]);
+    for(let y=.40;y<1;y+=.15)ctx.drawImage(apronMap.image,.441,y,.118,.151);
+    for(const x of [.15,.30,.37,.63,.70,.85]){
+      ctx.fillStyle='#394f60';ctx.fillRect(x,.26,.006,.71);
+      ctx.fillStyle='#8ca1a8';ctx.fillRect(x+.006,.26,.003,.71);
+    }
+    ctx.fillStyle='#415d6d';ctx.fillRect(0,.91,1,.035);
+    ctx.fillStyle='#8ca1a8';ctx.fillRect(0,.93,1,.008);
+  }
+  const texture=new THREE.CanvasTexture(canvas);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  texture.anisotropy=4;
+  return texture;
 }
-function detailC(model,bones,K){
+
+function clothTrim(points,material,radius){
+  return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),points.length*3,radius,6,false),material);
+}
+
+function coatPanel(points,material){
+  const geometry=new THREE.BufferGeometry();
+  geometry.setFromPoints(points);
+  geometry.setIndex([0,1,2,0,2,3]);
+  geometry.computeVertexNormals();
+  return new THREE.Mesh(geometry,material);
+}
+
+function buildStreetCoat(market,apronMap){
+  const coat=new THREE.Group();
+  coat.name=market ? 'color-block-windbreaker' : 'denim-jacket';
+  const profile=[
+    [.475,.398,.335],[.51,.424,.357],[.57,.458,.385],[.70,.463,.389],
+    [.86,.449,.373],[1.01,.424,.355],[1.11,.365,.320],[1.18,.264,.236],[1.225,.191,.178]
+  ];
+  const trim=M(market ? '#2b8595' : '#9baeb6',{flat:false});
+  const seam=M(market ? '#226174' : '#364e61');
+  const lapel=M(market ? '#e44190' : '#7796a6');
+  const steps=48;
+  const pos=[],uv=[],idx=[];
+  function surface(angle,y,offset=0){
+    const i=Math.max(1,profile.findIndex(row=>row[0]>=y));
+    const [y0,w0,d0]=profile[i-1], [y1,w1,d1]=profile[i];
+    const t=THREE.MathUtils.clamp((y-y0)/(y1-y0),0,1);
+    const puff=.018*Math.cos(5*angle+.65)*Math.exp(-((y-.57)**2)/.009);
+    return new THREE.Vector3(
+      (THREE.MathUtils.lerp(w0,w1,t)+offset+puff)*Math.sin(angle),
+      y+.039*(1-THREE.MathUtils.smoothstep(y,.57,.88)),
+      -.023+(THREE.MathUtils.lerp(d0,d1,t)+offset+puff)*Math.cos(angle)
+    );
+  }
+  profile.forEach(([y],row)=>{
+    for(let i=0;i<=steps;i++){
+      const f=i/steps,a=(f-.5)*Math.PI*2;
+      pos.push(...surface(a,y).toArray());uv.push(f,(y-.475)/.75);
+      if(row && i){
+        const p=row*(steps+1)+i;
+        idx.push(p-steps-2,p-steps-1,p,p-steps-2,p,p-1);
+      }
+    }
+  });
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  geometry.setIndex(idx);geometry.computeVertexNormals();
+  coat.add(new THREE.Mesh(geometry,M('#ffffff',{map:coatTexture(market,apronMap),r:.91,flat:false})));
+
+  for(const side of [-1,1]){
+    const collar=[
+      surface(side*1.18,1.215,.006),surface(side*.42,1.18,.016),
+      surface(side*.14,market ? .968 : 1.02,.018),surface(side*.60,1.065,.076)
+    ];
+    const collarTop=coatPanel(collar,lapel);
+    collarTop.material.side=THREE.DoubleSide;coat.add(collarTop);
+    coat.add(clothTrim(collar.slice(0,3),trim,.012));
+    const pocketY=market ? .64 : .875;
+    const b=side*(market ? .51 : .48);
+    const pocket=[
+      surface(b-.16,pocketY+.043,.017),surface(b+.16,pocketY+.043,.017),
+      surface(b+.15,pocketY-.04,.016),surface(b-.15,pocketY-.056,.017)
+    ];
+    if(market){
+      coat.add(clothTrim([surface(side*.48,.727,.011),surface(side*.62,.668,.015),surface(side*.78,.602,.014)],trim,.015));
+    }else{
+      const flap=coatPanel(pocket,seam);
+      flap.material.side=THREE.DoubleSide;coat.add(flap);
+      coat.add(clothTrim(pocket.slice(0,2),trim,.006));
+      const stud=new THREE.Mesh(new THREE.SphereGeometry(.015,8,6),M('#cbb591',{r:.46,m:.3}));
+      stud.position.copy(surface(b,pocketY,.025));coat.add(stud);
+    }
+  }
+  if(market){
+    coat.add(clothTrim([.51,.68,.82,.955].map(y=>surface(0,y,.010)),seam,.013));
+    const pull=new THREE.Mesh(new THREE.BoxGeometry(.024,.049,.015),trim);
+    pull.position.copy(surface(.025,.94,.023));coat.add(pull);
+    const chain=new THREE.Group();chain.name='gold-chain';
+    const links=[];
+    for(let i=0;i<17;i++){
+      const t=i/16,a=THREE.MathUtils.lerp(-.79,.79,t);
+      const point=surface(a,1.185-.11*Math.sin(Math.PI*t),.028);
+      const link=new THREE.TorusGeometry(.021,.006,5,9);
+      link.scale(1.25,.8,1);link.rotateY(i%2 ? .49 : -.24);
+      link.rotateZ(.62*(t-.5));
+      link.translate(...point.toArray());links.push(link);
+    }
+    chain.add(new THREE.Mesh(mergeGeometries(links),M('#dfa931',{r:.37,m:.55,flat:false})));
+    for(const g of links)g.dispose();
+    coat.add(chain);
+    return {coat,chain};
+  }
+  const patches=new THREE.Group();patches.name='denim-patches';
+  for(const [a,y,tint] of [[-.83,1.011,'#db5227'],[.79,1.012,'#f579a7'],[-.63,.754,'#f0c366'],[.72,.66,'#aec9d8']]){
+    const patch=new THREE.Group();
+    const background=new THREE.Mesh(new THREE.CircleGeometry(.047,8),M('#ece1b2'));
+    patch.add(background);
+    if(tint==='#f579a7'){
+      for(let i=0;i<5;i++){
+        const theta=i*Math.PI*2/5,petal=new THREE.Mesh(new THREE.CircleGeometry(.020,8),M(tint));
+        petal.position.set(.027*Math.cos(theta),.027*Math.sin(theta),.001);patch.add(petal);
+      }
+      const center=new THREE.Mesh(new THREE.CircleGeometry(.015,10),M('#f3c34d'));center.position.z=.003;patch.add(center);
+    }else{
+      const badge=new THREE.Mesh(new THREE.CircleGeometry(.039,9),M(tint));
+      badge.position.z=.002;patch.add(badge);
+    }
+    patch.position.copy(surface(a,y,.015));patch.rotation.y=a;patches.add(patch);
+  }
+  coat.add(patches);
+  return {coat,patches};
+}
+
+function garmentLathe(profile,material,sides=16){
+  return new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),sides),material);
+}
+
+function roundedShape(material,{x=0,y,z,width,height,length,bottom=0}){
+  const geo=new THREE.SphereGeometry(1,16,8);
+  const p=geo.attributes.position;
+  for(let i=0;i<p.count;i++)p.setXYZ(i,x+width*p.getX(i),Math.max(bottom,y+height*p.getY(i)),z+length*p.getZ(i));
+  geo.computeVertexNormals();
+  return new THREE.Mesh(geo,material);
+}
+
+function buildStreetFoot(market,side){
+  const shoe=new THREE.Group();
+  shoe.name=market ? 'color-block-trainer' : 'red-rubber-boot';
+  const white=M('#f1eadc',{flat:false}), sole=M(market ? '#4d454e' : '#a47945');
+  const upper=M(market ? '#eee4d9' : '#c23f39',{r:market ? .86 : .54,flat:false});
+  shoe.add(roundedShape(sole,{y:.022,z:.071,width:.154,height:.038,length:.224}));
+  shoe.add(roundedShape(market ? white : upper,{y:.067,z:.07,width:.154,height:.056,length:.226,bottom:.025}));
+  shoe.add(roundedShape(upper,{y:.111,z:.086,width:.143,height:.085,length:.204,bottom:.054}));
+  if(market){
+    const heel=roundedShape(M('#824994'),{y:.137,z:-.083,width:.134,height:.060,length:.081,bottom:.092});
+    shoe.add(heel);
+    const ankle=garmentLathe([[.09,.13],[.104,.166],[.101,.205],[.087,.216]],white);
+    shoe.add(ankle);
+    const tongue=roundedShape(M('#df6961'),{y:.165,z:.072,width:.071,height:.037,length:.073,bottom:.148});
+    shoe.add(tongue);
+    for(const sign of [-1,1]){
+      shoe.add(roundedShape(M('#239e9d'),{x:sign*.117,y:.104,z:.091,width:.032,height:.033,length:.084,bottom:.078}));
+    }
+    for(let i=0;i<3;i++){
+      const z=.116+i*.029,y=.207-i*.011;
+      shoe.add(clothTrim([[-.063,y-.013,z],[0,y,z+.012],[.063,y-.013,z]].map(p=>new THREE.Vector3(...p)),white,.013));
+    }
+  }else{
+    const shaft=garmentLathe([[.097,.077],[.133,.119],[.121,.19],[.129,.257],[.126,.269],[.107,.269],[.103,.236]],upper);
+    shaft.position.z=-.016;shoe.add(shaft);
+  }
+  shoe.position.x=side*.170;
+  return shoe;
+}
+
+function buildStreetClothes(model,bones,K,variant){
+  const market=variant==='A';
   const body=model.getObjectByName('Rogue_Body');
-  const thread=M('#e8a33d'),btn=M('#b9b2a4',{r:.35,m:.6,flat:false}),denimD=M('#3d5f94');
-  // 앞여밈 띠 + 단추
-  K.strip(body,[[.035,.66],[.035,.8],[.035,.95]],denimD,{r:.016});
-  for(const y of [.7,.78,.86]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.012,10),btn);b.rotation.x=Math.PI/2;K.stick(body,.035,y,b,{off:.02});}
-  // 가슴 주머니 2개 (덮개 + 바느질 + 단추)
-  for(const sd of [-1,1]){const fx=sd*.2;
-    const flap=new THREE.Mesh(new THREE.BoxGeometry(.13,.05,.02),denimD);K.stick(body,fx,.86,flap,{off:.012});
-    K.stitch(body,[[fx-.07,.84],[fx-.07,.74],[fx+.07,.74],[fx+.07,.84]],thread);
-    const b=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,.012,10),btn);b.rotation.x=Math.PI/2;K.stick(body,fx,.85,b,{off:.026});}
-  // 어깨 요크 바느질 (앞·뒤)
-  K.stitch(body,[[-.36,.93],[-.15,.9],[.15,.9],[.36,.93]],thread);
-  K.stitch(body,[[-.36,.93],[0,.88],[.36,.93]],thread,{back:true});
-  // 앞치마 허리끈과 뒤 리본
-  K.strip(body,[[-.36,.6],[-.2,.62],[0,.62],[.2,.62],[.36,.6]],M('#fbf1c7'),{r:.02});
-  const bow=new THREE.Group();for(const sd of [-1,1]){const lp=new THREE.Mesh(new THREE.TorusGeometry(.045,.016,5,10),M('#fbf1c7'));lp.position.x=sd*.05;lp.scale.y=.7;bow.add(lp);}
-  K.stick(body,0,.61,bow,{back:true,off:.02});
-  // 장화 윗단
-  for(const sd of ['l','r']){const x=sd==='l'?.168:-.168;const r=ring(.12,.022,M('#a81d1d'));r.rotation.x=Math.PI/2;r.position.set(x,.215,.04);K.place(r,bones['lowerleg'+sd]);}
+  body.visible=false;
+  const apronMap=market ? null : floralTexture({bg:'#5a5440',petals:['#e69565','#e6c276','#d46a53','#f4d9aa'],center:'#f2c755',leaf:'#85824b',count:26,seed:14});
+  const outfit=buildStreetCoat(market,apronMap);
+  K.place(outfit.coat,bones.chest);
+  const neck=garmentLathe([[.163,1.12],[.175,1.21],[.164,1.26],[.134,1.34],[0,1.36]],body.material);
+  const neckUV=neck.geometry.attributes.uv;
+  for(let i=0;i<neckUV.count;i++)neckUV.setXY(i,.0625,.17);
+  K.place(neck,bones.chest);
+  const trousersMap=market ? floralTexture({bg:'#82305f',petals:['#cb689f','#b46cbe','#de789b'],center:'#e39960',leaf:'#769147',count:16,seed:23}) : null;
+  if(trousersMap)trousersMap.repeat.set(1.5,1);
+  const cloth=M(market ? '#ffffff' : '#536e73',{map:trousersMap,r:.92,flat:false});
+  const seat=garmentLathe([[0,.378],[.219,.398],[.310,.455],[.339,.53],[.329,.587]],cloth,20);
+  seat.name='trouser-seat';seat.scale.z=.79;K.place(seat,bones.hips);
+  const cuff=M(market ? '#852a5d' : '#94a3a6');
+  const sky=M(market ? '#278eaa' : '#5f8096',{flat:false});
+  const pink=M('#e74591',{flat:false});
+  const tosiMap=market ? null : floralTexture({bg:'#a95365',petals:['#f6b557','#e4879a','#e9dab2'],center:'#e88e3f',leaf:'#609554',count:14,seed:19});
+  if(tosiMap)tosiMap.repeat.set(1.6,.77);
+  const forearm=market ? pink : M('#ffffff',{map:tosiMap,flat:false});
+  const cuffSleeve=M(market ? '#239c9e' : '#8da2ac');
+  const tosi={};
+  for(const arm of ['ArmLeft','ArmRight']){
+    const hand=model.getObjectByName('Rogue_'+arm);
+    stripCells(hand,new Set(['5,0','6,0','0,1','1,1','3,0']));
+    const pos=hand.geometry.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i);
+      const taper=.78+.22*THREE.MathUtils.smoothstep(Math.abs(x),.69,.83);
+      pos.setY(i,1.106+(pos.getY(i)-1.106)*taper);
+      pos.setZ(i,pos.getZ(i)*taper);
+    }
+    hand.geometry.computeVertexNormals();
+    hand.geometry.computeBoundingSphere();
+  }
+  for(const side of [-1,1]){
+    const sd=side>0 ? 'l' : 'r';
+    model.getObjectByName(side>0 ? 'Rogue_LegLeft' : 'Rogue_LegRight').visible=false;
+    const hip=garmentLathe([[.144,.283],[.17,.311],[.197,.400],[.188,.526],[.151,.639]],cloth);
+    hip.scale.z=1.02;hip.position.x=side*.170;K.place(hip,bones['upperleg'+sd]);
+    const shin=garmentLathe([[.115,.169],[.132,.197],[.171,.228],[.180,.276],[.157,.340],[.139,.373]],cloth);
+    shin.scale.z=1.05;shin.position.x=side*.170;K.place(shin,bones['lowerleg'+sd]);
+    const trouserCuff=garmentLathe([[.113,.175],[.131,.180],[.138,.213],[.131,.222]],cuff);
+    trouserCuff.position.x=side*.170;K.place(trouserCuff,bones['lowerleg'+sd]);
+
+    const shoulder=garmentLathe([[0,-.061],[.137,-.034],[.178,.057],[.174,.172],[.149,.270]],sky);
+    shoulder.position.set(side*.242,1.106,0);
+    shoulder.rotation.z=-side*Math.PI/2;K.place(shoulder,bones['upperarm'+sd]);
+    const shoulderLining=roundedShape(sky,{x:side*.349,y:1.087,z:-.007,width:.127,height:.133,length:.158});
+    K.place(shoulderLining,bones.chest);
+    const sleeve=garmentLathe([[.134,0],[.169,.061],[.163,.162],[.145,.243],[.131,.275]],forearm);
+    sleeve.position.set(side*.455,1.106,0);
+    sleeve.rotation.z=-side*Math.PI/2;K.place(sleeve,bones['lowerarm'+sd]);
+    tosi[sd]=sleeve;
+    const wrist=garmentLathe([[.131,0],[.134,.017],[.116,.044],[.092,.044]],cuffSleeve);
+    wrist.position.set(side*.714,1.106,0);
+    wrist.rotation.z=-side*Math.PI/2;K.place(wrist,bones['lowerarm'+sd]);
+    if(market){
+      const elbow=roundedShape(sky,{y:1.11,z:-.135,width:.061,height:.080,length:.021,x:side*.552});
+      K.place(elbow,bones['lowerarm'+sd]);
+    }
+    K.place(buildStreetFoot(market,side),bones['foot'+sd]);
+  }
+  if(market)return {coat:outfit.coat,chain:outfit.chain};
+  apronMap.repeat.set(1.55,1.2);
+  const apron=new THREE.Mesh(new THREE.LatheGeometry([[.442,.307],[.454,.334],[.403,.451],[.361,.573]]
+    .map(p=>new THREE.Vector2(...p)),22,-1.04,2.08),M('#ffffff',{map:apronMap,r:.92,flat:false}));
+  apron.name='floral-apron';
+  apron.material.side=THREE.DoubleSide;
+  K.place(apron,bones.hips);
+  const tieMat=M('#a67d4c');
+  const belt=garmentLathe([[.382,.538],[.385,.565]],tieMat,28);
+  K.place(belt,bones.hips);
+  for(const side of [-1,1]){
+    const bow=clothTrim([[0,.555,-.392],[side*.112,.603,-.412],[side*.100,.537,-.427],[0,.555,-.392],
+      [side*.045,.455,-.414]].map(p=>new THREE.Vector3(...p)),tieMat,.018);
+    K.place(bow,bones.hips);
+  }
+  return {coat:outfit.coat,patches:outfit.patches,apron,tosiL:tosi.l,tosiR:tosi.r};
 }
 
 function stripCells(mesh, dropSet){
@@ -947,10 +1252,11 @@ function makeKnitTextures({base='#8c2f4f',dark='#6b203a',light='#a84266',ribbed=
       for(let y=0;y<S;y+=10){cx.beginPath();cx.moveTo(x+cw*.4,y);cx.lineTo(x+cw*.85,y+3);cx.stroke();}
     }
   }else{
-    // Cozy V-stitch knit fabric + subtle cable columns
-    const wales=16,rows=24,cw=S/wales,rh=S/rows;
+    // Alternating raised stitches follow the grain across the back and sleeves.
+    const wales=18,rows=26,cw=S/wales,rh=S/rows;
     for(let c=0;c<wales;c++){
       const x=c*cw, cable=(c%4===1||c%4===2);
+      cx.globalAlpha=1;
       if(cable){
         cx.fillStyle='rgba(255,210,225,.07)';cx.fillRect(x,0,cw,S);
         bx.fillStyle='#9e9e9e';bx.fillRect(x+1,0,cw-2,S);
@@ -960,12 +1266,16 @@ function makeKnitTextures({base='#8c2f4f',dark='#6b203a',light='#a84266',ribbed=
       }
       for(let r=0;r<rows;r++){
         const y=r*rh;
-        cx.strokeStyle=light;cx.globalAlpha=.48;cx.lineWidth=2.1;
-        cx.beginPath();cx.moveTo(x+2,y+2);cx.lineTo(x+cw*.5,y+rh-1);cx.lineTo(x+cw-2,y+2);cx.stroke();
-        cx.strokeStyle=dark;cx.globalAlpha=.42;cx.lineWidth=1.5;
-        cx.beginPath();cx.moveTo(x+1,y+rh*.5);cx.lineTo(x+cw*.5,y+rh+1);cx.lineTo(x+cw-1,y+rh*.5);cx.stroke();
-        bx.strokeStyle='#dcdcdc';bx.lineWidth=2.0;
-        bx.beginPath();bx.moveTo(x+2,y+2);bx.lineTo(x+cw*.5,y+rh-1);bx.lineTo(x+cw-2,y+2);bx.stroke();
+        for(const [ctx,tint,width,alpha,offset] of [
+          [cx,dark,4,.78,1.2],[cx,light,2.2,.82,0],[bx,'#dfdfdf',3,1,0]
+        ]){
+          ctx.strokeStyle=tint;ctx.globalAlpha=alpha;ctx.lineWidth=width;ctx.lineCap='round';
+          ctx.beginPath();
+          ctx.moveTo(x+2,y+1.6+offset);
+          ctx.quadraticCurveTo(x+cw*.24,y+rh*.70+offset,x+cw*.5,y+rh-1.7+offset);
+          ctx.quadraticCurveTo(x+cw*.76,y+rh*.70+offset,x+cw-2,y+1.6+offset);
+          ctx.stroke();
+        }
       }
     }
     cx.globalAlpha=1;
@@ -1132,15 +1442,15 @@ function detailTailor(model,bones,K){
     if(leg)stripCells(leg,new Set(['3,2']));
   }
 
-  const knit=makeKnitTextures({base:'#973450',dark:'#72243e',light:'#b6496b',ribbed:false,repeatX:1.8,repeatY:1.2});
-  const ribTex=makeKnitTextures({base:'#7d2746',dark:'#5d1a32',light:'#9d3b5d',ribbed:true,repeatX:10,repeatY:1.5});
-  const cuffTex=makeKnitTextures({base:'#7d2746',dark:'#5d1a32',light:'#9d3b5d',ribbed:true,repeatX:4,repeatY:1.2});
-  const sleeveTex=makeKnitTextures({base:'#973450',dark:'#72243e',light:'#b6496b',ribbed:false,repeatX:3,repeatY:2.2});
+  const knit=makeKnitTextures({base:'#91334e',dark:'#691d37',light:'#b24b68',repeatX:1.9,repeatY:1.4});
+  const ribTex=makeKnitTextures({base:'#7d2746',dark:'#5d1a32',light:'#9d3b5d',ribbed:true,repeatX:3,repeatY:1.5});
+  const cuffTex=makeKnitTextures({base:'#7d2746',dark:'#5d1a32',light:'#9d3b5d',ribbed:true,repeatX:2,repeatY:1.2});
+  const sleeveTex=makeKnitTextures({base:'#91334e',dark:'#691d37',light:'#b24b68',repeatX:1.3,repeatY:.55});
   const tapeTex=makeTapeTexture();
   const ginghamTex=makeGinghamTexture();
   const slacksTex=makeSlacksTexture();
 
-  const fabric=new THREE.MeshStandardMaterial({map:knit.map,bumpMap:knit.bump,bumpScale:.014,roughness:.88,flatShading:false,side:THREE.DoubleSide});
+  const fabric=new THREE.MeshStandardMaterial({map:knit.map,bumpMap:knit.bump,bumpScale:.020,roughness:.88,flatShading:false,side:THREE.DoubleSide});
   const ribMat=new THREE.MeshStandardMaterial({map:ribTex.map,bumpMap:ribTex.bump,bumpScale:.018,roughness:.88,flatShading:false,side:THREE.DoubleSide});
   const sleeveMat=new THREE.MeshStandardMaterial({map:sleeveTex.map,bumpMap:sleeveTex.bump,bumpScale:.013,roughness:.88,flatShading:false});
   const cuffMat=new THREE.MeshStandardMaterial({map:cuffTex.map,bumpMap:cuffTex.bump,bumpScale:.018,roughness:.88,flatShading:false});
@@ -1475,12 +1785,11 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
   model.traverse(o=>{if(o.isBone)bones[o.name]=o;
     if(o.isMesh){if(!KEEP.test(o.name)){o.visible=false;return;}o.castShadow=true;mat=o.material;}});
   const newMat=mat.clone();newMat.map=recolorTexture(mat.map.image,V.cells,variant==='D');newMat.roughness=.8;
-  if(V.pattern)patchPattern(newMat,{cell:V.pattern.cell,tex:floralTexture(),scale:V.pattern.scale});
   model.traverse(o=>{if(o.isMesh&&KEEP.test(o.name)){o.material=newMat;if(o.name==='Rogue_Head')dropHair(o);}});
   model.updateMatrixWorld(true);
-  const K=surfaceKit(model,bones);
+  const K=surfaceKit(model);
 
-  const head=bones.head,chest=bones.chest,spine=bones.spine,hips=bones.hips;
+  const head=bones.head,chest=bones.chest,spine=bones.spine;
   const restRot={spine:spine.rotation.x,chest:chest.rotation.x,head:head.rotation.x};
   const add=(bone,obj,p,r=[0,0,0],s=1)=>{obj.position.set(...p);obj.rotation.set(...r);if(typeof s==='number')obj.scale.setScalar(s);else obj.scale.set(...s);
     obj.traverse(m=>{if(m.isMesh)m.castShadow=bone!==head;});bone.add(obj);return obj;};
@@ -1495,38 +1804,18 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
   headMesh.boundingSphere=null;headMesh.boundingBox=null;headMesh.frustumCulled=false;
   parts.hair=add(head,buildHair(V.hair),[0,0,0]);
   if(variant==='A'){
-    parts.glasses=add(head,buildSunglasses(),[0,.33,.53],[.12,0,0]);
+    parts.glasses=add(head,buildSunglasses(),[0,.348,.523],[.12,0,0]);
     parts.glasses.userData.nose=parts.glasses.position.clone();parts.glasses.userData.forehead=new THREE.Vector3(0,.66,.46);
-    parts.chain=buildGoldChain(model.getObjectByName('Rogue_Body'),chest,K);
-    detailA(model,bones,K);
-    const ft=floralTexture();ft.repeat.set(2,1);const fm=new THREE.MeshStandardMaterial({map:ft,roughness:.85,flatShading:true});
-    const cuffM=M('#a0144e');
-    for(const sd of ['l','r']){const x=sd==='l'?.171:-.171;
-      const thigh=new THREE.Mesh(new THREE.LatheGeometry([[.13,.29],[.185,.34],[.19,.43],[.165,.53]].map(p=>new THREE.Vector2(p[0],p[1])),12),fm);
-      thigh.position.set(x,0,0);
-      const shin=new THREE.Group();
-      const sm=new THREE.Mesh(new THREE.LatheGeometry([[.115,.2],[.165,.25],[.17,.3],[.15,.34]].map(p=>new THREE.Vector2(p[0],p[1])),12),fm);shin.add(sm);
-      const cuff=ring(.115,.022,cuffM);cuff.rotation.x=Math.PI/2;cuff.position.y=.205;shin.add(cuff);
-      // 몸빼 고무줄 주름 (허벅지 위)
-      for(const k of [0,1,2,3,4,5]){const a=k/6*Math.PI*2;const pl=new THREE.Mesh(new THREE.BoxGeometry(.012,.12,.02),M('#9c1450'));pl.position.set(Math.cos(a)*.188,.44,Math.sin(a)*.188);pl.rotation.y=-a;thigh.add(pl);}
-      shin.position.set(x,0,0);
-      K.place(thigh,bones['upperleg'+sd]);K.place(shin,bones['lowerleg'+sd]);}
+    Object.assign(parts,buildStreetClothes(model,bones,K,variant));
+    parts.fan=buildPaperFan();parts.fan.position.set(-.154,.891,.540);
+    parts.fan.rotation.set(-.16,.21,-.34);K.place(parts.fan,bones.chest);
   }else if(variant==='D'){
     parts.glasses=add(head,buildRoundGlasses(true),[0,.365,.5]);
     detailTailor(model,bones,K);
   }else{
-    parts.glasses=add(head,buildRoundGlasses(),[0,.365,.5]);
-    parts.patches=buildPatches(model.getObjectByName('Rogue_Body'),chest,K);
-    detailC(model,bones,K);
-    const ap=floralTexture({bg:'#fbf1c7',petal:'#ef6f6c',center:'#ffd23f',leaf:'#6aa84f',seed:3});ap.repeat.set(2,1);
-    parts.apron=add(hips,buildApron(ap),[0,.05,.02]);
-    // 앞치마 밑단 프릴 + 주머니
-    const fr=new THREE.Group();for(let k=0;k<11;k++){const a=-Math.PI*.42+k*(Math.PI*.84/10);const sc=new THREE.Mesh(new THREE.SphereGeometry(.04,8,4,0,Math.PI*2,0,Math.PI/2),M('#ef6f6c'));
-      sc.position.set(Math.sin(a)*.475,-.25,Math.cos(a)*.475);sc.rotation.x=Math.PI;fr.add(sc);}parts.apron.add(fr);
-    const pk=new THREE.Mesh(new THREE.BoxGeometry(.18,.11,.02),M('#ef6f6c'));pk.position.set(.12,-.06,.45);pk.rotation.y=.25;parts.apron.add(pk);
-    const tt=floralTexture({bg:'#2f6db5',petal:'#ffd23f',center:'#ffffff',leaf:'#ff8fc8',seed:5,count:7});tt.repeat.set(2,1);
-    parts.tosiL=add(bones.lowerarml,buildTosi(tt),[0,.13,0]);parts.tosiR=add(bones.lowerarmr,buildTosi(tt),[0,.13,0]);
-    for(const t of [parts.tosiL,parts.tosiR])for(const y of [-.13,.13]){const r=ring(.12,.014,M('#ffd23f'));r.rotation.x=Math.PI/2;r.position.y=y;t.add(r);}
+    parts.glasses=add(head,buildRoundGlasses(),[0,.315,.50]);
+    Object.assign(parts,buildStreetClothes(model,bones,K,variant));
+    parts.headScarf=add(head,buildForeheadScarf(),[0,0,0]);
     parts.hat=buildStrawHat();parts.hat.traverse(m=>{if(m.isMesh)m.castShadow=true;});
     parts.hat.userData.onHead={p:STRAW_HAT_POSITION.clone(),r:STRAW_HAT_ROTATION.clone()};
     add(head,parts.hat,STRAW_HAT_POSITION.toArray(),STRAW_HAT_ROTATION.toArray());parts.hair.userData.top.visible=false;
@@ -1538,7 +1827,7 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
   // 동작
   // The GLB animates head.scale even in Idle. Apply the portrait proportions
   // to every scale key so blending, naps and wake-up retain the same face.
-  const portraitScale=variant==='D' ? [1.015,1.02,.98] : [.86,1.17,.98];
+  const portraitScale=variant==='D' ? [1.015,1.02,.98] : variant==='A' ? [.84,.83,.91] : [.89,.87,.93];
   head.scale.multiply(new THREE.Vector3(...portraitScale));
   const mixer=new THREE.AnimationMixer(model), clips={};
   for(const clip of gltf.animations){
@@ -1591,12 +1880,16 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
     expr,expressions:Object.keys(EXPR),
     nap(){state='nap';hunch=0;settle('Lie_Idle',.5);play('Lie_Idle',{fade:0});
       expr('sleep',0);
+      if(parts.fan)parts.fan.visible=true;
+      if(parts.headScarf)parts.headScarf.visible=false;
       if(variant==='A'){parts.glasses.position.copy(parts.glasses.userData.forehead);parts.glasses.rotation.set(-.35,0,0);}
       if(parts.hat){parts.hair.userData.top.visible=true;}
       if(parts.hat)putDown(parts.hat,.9,-.1,new THREE.Quaternion()); // 머리맡에 벗어 둔 밀짚모자
       if(parts.hoe)putDown(parts.hoe,-.55,-.45,new THREE.Quaternion().setFromEuler(new THREE.Euler(0,.4,Math.PI/2))); // 등 뒤에 눕혀 둔 호미
       api.say('');},
     stand(){state='idle';hunch=1;play('Idle');expr('neutral',0);
+      if(parts.fan)parts.fan.visible=false;
+      if(parts.headScarf)parts.headScarf.visible=true;
       if(parts.hat){parts.hair.userData.top.visible=false;head.add(parts.hat);parts.hat.position.copy(parts.hat.userData.onHead.p);parts.hat.rotation.copy(parts.hat.userData.onHead.r);parts.hat.scale.setScalar(1);}
       if(parts.hoe)parts.hoe.userData.grab();
       if(variant==='A'){parts.glasses.position.copy(parts.glasses.userData.nose);parts.glasses.rotation.set(.12,0,0);}},
@@ -1606,6 +1899,7 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
     // 벌떡 깨기: 눈 번쩍 → 튕겨 일어남(모자·호미 집기) → 호통 → 대기
     playGag(line='아이고 이 문디 자식아!\n할매 잠 다 깼다 아이가!'){
       return new Promise(res=>{state='gag';t=0;hunch=0;react=null;parts.mouth.scale.setScalar(1);api.say('');expr('shock',.08);sfx('wake');
+        if(parts.fan)parts.fan.visible=false;
         gag={line,res,phase:-1};});
     },
     update(dt){
@@ -1624,7 +1918,7 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
         model.position.y=g>0?Math.sin(Math.min(1,g/.6)*Math.PI)*.7*(height/2.25):0;
         if(parts.hat&&g>0){const k=Math.min(1,Math.max(0,(g-.25)/.55));
           if(k<1)fly(parts.hat,k,head,parts.hat.userData.onHead.p,new THREE.Quaternion().setFromEuler(parts.hat.userData.onHead.r),.9);
-          else if(parts.hat.parent!==head){parts.hair.userData.top.visible=false;head.add(parts.hat);parts.hat.position.copy(parts.hat.userData.onHead.p);parts.hat.rotation.copy(parts.hat.userData.onHead.r);parts.hat.scale.setScalar(1);}}
+          else if(parts.hat.parent!==head){parts.hair.userData.top.visible=false;parts.headScarf.visible=true;head.add(parts.hat);parts.hat.position.copy(parts.hat.userData.onHead.p);parts.hat.rotation.copy(parts.hat.userData.onHead.r);parts.hat.scale.setScalar(1);}}
         if(parts.hoe&&g>0){const k=Math.min(1,Math.max(0,(g-.35)/.5));
           if(k<1){const T=hoeTarget();const e=1-Math.pow(1-k,3);const w=parts.hoe.userData.rest.w.clone().lerp(T.w,e);w.y+=Math.sin(k*Math.PI)*.5;setWorld(parts.hoe,w,parts.hoe.userData.rest.q.clone().slerp(T.q,e));}
           else if(!parts.hoe.userData.held)parts.hoe.userData.held=true;}

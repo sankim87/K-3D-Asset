@@ -1,5 +1,6 @@
 // I · 골목의 아이. +Z is forward, feet rest at y=0.
 import * as THREE from 'three';
+import { createSkaterRig } from './skater-rig.js';
 
 function loft(rings, {closed=true, capBottom=false, capTop=false, flip=false}={}) {
   const n = rings[0].length;
@@ -329,8 +330,8 @@ export function createSkater({height=1.54}={}) {
     capDark:  0x544741,
     band:     0x857369,
     shirt:    0x514342,
-    shirtIn:  0x2c2423,
-    sleeve:   0x382f2e,
+    shirtIn:  0x241d1c,
+    sleeve:   0x342b29,
     shorts:   0x524541,
     pocket:   0x514039,
     flap:     0x68544c,
@@ -434,10 +435,12 @@ export function createSkater({height=1.54}={}) {
     shortsLeg.rotation.z = spec.leanZ;
     shortsLeg.rotation.x = spec.leanX;
     const sRings = [];
+    const legSegments=12;
     const sLevels = [
-      [0.036, 0.084, 0.090, 0.0],
-      [0.004, 0.106, 0.112, 0.0],
+      [0.030, 0.094, 0.100, 0.7],
+      [0.007, 0.106, 0.112, 1.0],
       [0.000, 0.116, 0.122, 1.0],
+      [0.022, 0.115, 0.121, 1.0],
       [0.105, 0.109, 0.116, 1.0],
       [0.225, 0.100, 0.108, 0.85],
       [0.335, 0.090, 0.098, 0.5],
@@ -445,8 +448,8 @@ export function createSkater({height=1.54}={}) {
     ];
     for (const [y, rx, rz, pleatAmt] of sLevels) {
       const ring = [];
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2;
+      for (let i = 0; i < legSegments; i++) {
+        const a = (i / legSegments) * Math.PI * 2;
         const sx = Math.sin(a), cz = Math.cos(a);
         const crease = 1 + 0.105 * pleatAmt * Math.cos(a * 3 - spec.side * 0.5 + y*2.8);
         const boxy = 1 + 0.04 * Math.cos(a * 4);
@@ -461,7 +464,10 @@ export function createSkater({height=1.54}={}) {
       const a=Math.atan2(pos.getX(i),pos.getZ(i));
       const pleat=.5+.5*Math.cos(3*a-spec.side*.5+pos.getY(i)*2.8);
       const inseam=Math.max(0,-spec.side*Math.sin(a));
-      const value=1-.32*(1-pleat)**3-.26*inseam**4;
+      const y=pos.getY(i);
+      const hem=1-THREE.MathUtils.smoothstep(y,.006,.032);
+      const inside=i<2*legSegments ? .23 : 0;
+      const value=1-.23*(1-pleat)**3-.18*inseam**4-.15*hem-inside;
       shade.push(value,value,value);
     }
     shorts.geometry.setAttribute('color',new THREE.Float32BufferAttribute(shade,3));
@@ -469,7 +475,7 @@ export function createSkater({height=1.54}={}) {
     shorts.material.vertexColors=true;
 
     // 3D Bellows Cargo Pocket seated flush on outer thigh
-    const pocketGroup = group(shortsLeg, spec.side * 0.100, 0.150, 0.010);
+    const pocketGroup = group(shortsLeg, spec.side * 0.112, 0.150, 0.010);
     pocketGroup.rotation.z = -spec.side * 0.06;
     pocketGroup.rotation.y = spec.side * 0.10;
     addMesh(pocketGroup, new THREE.BoxGeometry(0.024, 0.130, 0.114), 'pocket', 0, 0, 0);
@@ -484,6 +490,8 @@ export function createSkater({height=1.54}={}) {
   // ==================== TORSO, PELVIS, OVERSIZED TEE & LAYERED SLEEVES ====================
   const torso = group(root, .023, 0.652, .028);
   torso.scale.set(.982,1,.97);
+  const rig = createSkaterRig(root, torso);
+  const chest = rig.joints.chest;
 
   // Unified shorts waistband + hip/crotch bridge
   const hipRings = [];
@@ -503,10 +511,11 @@ export function createSkater({height=1.54}={}) {
     }
     hipRings.push(ring);
   }
-  addMesh(torso, loft(hipRings, {closed: true, capBottom: true, capTop: true}), 'shorts');
+  addMesh(chest, loft(hipRings, {closed: true, capBottom: true, capTop: true}), 'shorts');
 
   // Sculpted Oversized Boxy T-Shirt (smooth sloped shoulders + clean front/rear drape folds)
   const teeRings = [];
+  const clothColors=[];
   const teeSegs = 18;
   const teeLevels = [
     {y:  0.036, rx: 0.132, rz: 0.104, hem: 0.0, crease: 0.0},
@@ -521,45 +530,44 @@ export function createSkater({height=1.54}={}) {
   ];
   for (const lv of teeLevels) {
     const ring = [];
+    // Follow each diagonal across levels so the fold reads as a long plane
+    // from the shoulder toward the pocket.
+    const frontTurn=Math.asin(THREE.MathUtils.clamp(3.8*lv.y-.58,-.7,.7));
+    const backTurn=Math.asin(THREE.MathUtils.clamp(.69-3.6*lv.y,-.7,.7));
     for (let i = 0; i < teeSegs; i++) {
-      const a = (i / teeSegs) * Math.PI * 2;
+      const angle = (i / teeSegs) * Math.PI * 2;
+      const front = Math.max(0,Math.cos(angle));
+      const back = Math.max(0,-Math.cos(angle));
+      const a=angle+lv.crease*(frontTurn*front**2-backTurn*back**2)*.78;
       const sx = Math.sin(a), cz = Math.cos(a);
       const sidePocketLift = lv.hem * 0.048 * Math.pow(Math.abs(sx), 1.5);
       const backDrape = lv.hem * (-0.024 * Math.max(0, -cz));
       const frontDrape = lv.hem * (-0.016 * Math.max(0, cz));
-      const diagFold = lv.crease * 0.027 * Math.sin(a * 2 + lv.y * 8.5 + 0.5);
+      const diagFold = lv.crease * 0.011 * Math.sin(a * 2 + lv.y * 8.5 + 0.5);
       const rearBag = Math.max(0, -cz) * (lv.hem * 0.026 + lv.crease * 0.014);
       // Two diagonal folds converge where the pocketed hand lifts the hem.
-      const diagonal=sx+.40-2.9*lv.y;
-      const frontFold=Math.max(0,1-Math.abs(diagonal)*2.4)*Math.max(0,cz);
-      const backFold=Math.max(0,1-Math.abs(sx-.42+1.9*lv.y)*2)*Math.max(0,-cz);
+      const frontLine=sx+.58-3.8*lv.y;
+      const backLine=sx-.69+3.6*lv.y;
+      const frontFold=Math.max(0,1-Math.abs(frontLine)*1.9)*front;
+      const backFold=Math.max(0,1-Math.abs(backLine)*1.9)*back;
       const x = sx * (lv.rx + diagFold * 0.45);
-      const z = cz * lv.rz - rearBag + diagFold * 0.65 + frontFold*.065 - backFold*.052;
+      const z = cz * lv.rz - rearBag + diagFold * 0.65 + lv.crease*(frontFold*.063-backFold*.066);
       const y = lv.y + lv.hem * (.046 * Math.sin(2*a+.65)-.023*cz) + sidePocketLift + backDrape + frontDrape;
       ring.push([x, y, z]);
+      // Shade the return of each fold along its diagonal. Adjacent triangles
+      // share colors so only the large planes of the cloth catch the light.
+      const frontReturn=front*Math.exp(-((frontLine+.39)**2)/.12);
+      const backReturn=back*Math.exp(-((backLine-.40)**2)/.13);
+      const underarm=Math.abs(sx)**4*THREE.MathUtils.smoothstep(lv.y,.10,.22)
+        *(1-THREE.MathUtils.smoothstep(lv.y,.28,.39));
+      const value=1-lv.crease*(.53*frontReturn+.58*backReturn)-.30*underarm;
+      clothColors.push(value,value,value);
     }
     teeRings.push(ring);
   }
-  const teeGeometry=loft(teeRings,{closed:true}).toNonIndexed();
-  const clothColors=[];
-  const clothVertex=new THREE.Vector3();
-  // The concept uses broad triangular folds. Tint each return plane as a
-  // unit so the fold still reads at the small size of the game character.
-  const corners=teeGeometry.attributes.position;
-  const center=new THREE.Vector3();
-  for(let i=0;i<corners.count;i+=3){
-    center.set(0,0,0);
-    for(let k=0;k<3;k++)center.add(clothVertex.fromBufferAttribute(corners,i+k));
-    center.divideScalar(3);
-    const front=center.z>=0;
-    const diagonal=front ? center.x/.17+.40-2.9*center.y : center.x/.17-.42+1.9*center.y;
-    const crease=Math.exp(-((diagonal+.28)**2)/.065);
-    const hem=Math.exp(-((center.y-.095+.35*center.x)**2)/.002);
-    const value=1-.47*crease-.18*hem;
-    for(let k=0;k<3;k++)clothColors.push(value,value,value);
-  }
+  const teeGeometry=loft(teeRings,{closed:true});
   teeGeometry.setAttribute('color',new THREE.Float32BufferAttribute(clothColors,3));
-  const tee=addMesh(torso,teeGeometry,'shirt');
+  const tee=addMesh(chest,teeGeometry,'shirt');
   tee.material=materials.shirt.clone();
   tee.material.vertexColors=true;
 
@@ -578,11 +586,14 @@ export function createSkater({height=1.54}={}) {
     }
     collarRings.push(ring);
   }
-  addMesh(torso, loft(collarRings, {closed: true}), 'shirt');
+  addMesh(chest, loft(collarRings, {closed: true}), 'shirt');
 
-  // Sleek dark neck
+  // The lower rings stay seated in the collar as the upper neck bends.
   const neckRings = [];
-  for (const [y, r, z] of [[0.440, 0.052, 0], [0.498, 0.047, 0.004], [0.548, 0.049, 0.008]]) {
+  for (const [y, r, z] of [
+    [.428, .051, 0], [.458, .052, .001], [.489, .047, .004],
+    [.524, .049, .004], [.552, .053, -.004], [.570, .045, -.009],
+  ]) {
     const ring = [];
     for (let i = 0; i < 10; i++) {
       const a = (i / 10) * Math.PI * 2;
@@ -590,19 +601,25 @@ export function createSkater({height=1.54}={}) {
     }
     neckRings.push(ring);
   }
-  addMesh(torso, loft(neckRings, {closed: true}), 'skin');
+  const neckGeometry = loft(neckRings, { capBottom: true, capTop: true }).translate(0, -.454, -.004);
+  rig.skin(rig.neckPart, 'neck-skin', neckGeometry, materials.skin, (index, position) => {
+    const bend = THREE.MathUtils.smoothstep(position.getY(index), -.013, .080);
+    return [[rig.neckBase, 1 - bend], [rig.neck, bend]];
+  });
 
   // ==================== SMOOTH DROPPED SHORT SLEEVES, BAGGY LONG SLEEVES & HANDS IN POCKETS ====================
-  for (const side of [-1, 1]) {
+  for (const [name, arm] of Object.entries(rig.arms)) {
+    const { side, part, anchor, shoulder, elbow, wrist } = arm;
     // 1. Wide flared dropped short sleeve flowing smoothly out of the sloped tee shoulder (no sharp shoulder corner!)
-    const shAnchor = group(torso, side * 0.109, 0.386, 0.0);
+    const shAnchor = group(part);
     shAnchor.rotation.z = side * 0.30;
     shAnchor.rotation.y = side * 0.04;
     const ssRings = [];
+    const sleeveSegments=12;
     const ssLevels = [
-      [-0.145, 0.068, 0.068],
-      [-0.184, 0.088, 0.088],
-      [-0.188, 0.098, 0.096],
+      [-0.145, 0.071, 0.073],
+      [-0.184, 0.089, 0.087],
+      [-0.191, 0.098, 0.096],
       [-0.118, 0.086, 0.088],
       [-0.040, 0.072, 0.078],
       [ 0.018, 0.050, 0.064], // tapers cleanly into torso shoulder slope
@@ -610,21 +627,29 @@ export function createSkater({height=1.54}={}) {
     ];
     for (const [y, rx, rz] of ssLevels) {
       const ring = [];
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2;
+      for (let i = 0; i < sleeveSegments; i++) {
+        const a = (i / sleeveSegments) * Math.PI * 2;
         const flare = 1 + 0.03 * Math.cos(a * 3);
-        ring.push([Math.sin(a) * rx * flare, y, Math.cos(a) * rz * flare]);
+        const drape=.012*THREE.MathUtils.smoothstep(-y,.04,.19)*Math.sin(a)*side;
+        ring.push([Math.sin(a) * rx * flare, y+drape, Math.cos(a) * rz * flare]);
       }
       ssRings.push(ring);
     }
-    addMesh(shAnchor, loft(ssRings, {closed: true, capTop: true}), 'shirt');
-    const holePlug = addMesh(shAnchor, new THREE.CylinderGeometry(0.062, 0.070, 0.024, 10), 'shirtIn', 0, -0.148, 0);
-    holePlug.castShadow = false;
+    const sleeve=loft(ssRings,{closed:true,capTop:true});
+    // The first two spans turn back into the opening above the undershirt.
+    const liningCount=2*sleeveSegments*6;
+    sleeve.addGroup(0,liningCount,0);
+    sleeve.addGroup(liningCount,sleeve.index.count-liningCount,1);
+    rig.skin(shAnchor, name + '-shirt-sleeve', sleeve, [materials.shirtIn, materials.shirt], (index, position) => {
+      const follow = 1 - THREE.MathUtils.smoothstep(position.getY(index), -.124, .031);
+      return [[anchor, 1 - follow], [shoulder, follow]];
+    });
 
     // 2. Twist-free baggy dark long-sleeve undershirt curving smoothly from inside short sleeve -> bloused forearm -> hip pocket!
     // Uses explicit local X/Z tilt frame (never flips or twists!) and correct outward winding.
     const armStations = [
       // [cx, cy, cz, rx, rz, tiltX, tiltZ]
+      [side * 0.157, 0.315, -0.006, 0.045, 0.047, -0.05,  side * 0.20],
       [side * 0.168, 0.275, -0.008, 0.050, 0.052, -0.05,  side * 0.16],
       [side * 0.194, 0.205, -0.012, 0.058, 0.060,  0.04,  side * 0.10],
       [side * 0.206, 0.142,  0.002, 0.068, 0.072,  0.22, -side * 0.14], // bloused puff above wrist!
@@ -641,26 +666,49 @@ export function createSkater({height=1.54}={}) {
       const ring = [];
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2;
-        const wrinkle = 1 + (k === 2 || k === 3 ? 0.065 * Math.sin(a * 3 + k) : 0.02 * Math.cos(a * 2));
+        const station = k - 1;
+        const wrinkle = 1 + (station === 2 || station === 3 ? .065 * Math.sin(a * 3 + station) : .02 * Math.cos(a * 2));
         vTmp.set(Math.sin(a) * rx * wrinkle, 0, Math.cos(a) * rz * wrinkle).applyEuler(eRot);
         ring.push([cx + vTmp.x, cy + vTmp.y, cz + vTmp.z]);
       }
       lsRings.push(ring);
     }
-    // Stations go from top (k=0) downward to wrist (k=5), so flip=true keeps normals strictly outward!
-    addMesh(torso, loft(lsRings, {closed: true, capBottom: true, capTop: true, flip: true}), 'sleeve');
+    // The long sleeve is one closed surface, with the crease spread across three rows around the elbow.
+    const longSleeve = loft(lsRings, { capBottom: true, capTop: true, flip: true }).translate(-side * .109, -.386, 0);
+    const sleeveWeights = [
+      [[shoulder, 1]],
+      [[shoulder, 1]],
+      [[shoulder, .76], [elbow, .24]],
+      [[shoulder, .24], [elbow, .76]],
+      [[elbow, 1]],
+      [[elbow, .66], [wrist, .34]],
+      [[wrist, 1]],
+    ];
+    const ringSize = lsRings[0].length;
+    rig.skin(part, name + '-long-sleeve', longSleeve, materials.sleeve, index => {
+      const row = Math.floor(index / ringSize);
+      if (row < sleeveWeights.length) return sleeveWeights[row];
+      return index === ringSize * sleeveWeights.length ? sleeveWeights[0] : sleeveWeights.at(-1);
+    });
 
     // 3. Clean tucked-in hand & flush slanted slash-pocket opening on the shorts hip
-    const pocketFrame = group(torso, side * 0.145, 0.016, 0.084);
+    const pocketFrame = group(chest, side * 0.145, 0.016, 0.084);
     pocketFrame.rotation.set(0.24, side * 0.58, -side * 0.38);
-    const wrist = addMesh(pocketFrame, new THREE.BoxGeometry(0.038, 0.052, 0.026), 'hand', side * 0.012, 0.014, 0.005);
-    wrist.rotation.z = -side * 0.12;
+    const hand = group(pocketFrame, side * .012, .014, .005);
+    hand.name = name + '-hand';
+    hand.rotation.z = -side * .12;
+    const palm = addMesh(hand, new THREE.SphereGeometry(1, 10, 8), 'hand', 0, -.012, 0);
+    palm.scale.set(.021, .034, .016);
+    const thumb = addMesh(hand, new THREE.SphereGeometry(1, 8, 6), 'hand', -side * .016, .001, .009);
+    thumb.scale.set(.010, .015, .009);
+    thumb.rotation.z = -side * .34;
+    wrist.attach(hand);
     addMesh(pocketFrame, new THREE.BoxGeometry(0.010, 0.068, 0.014), 'shirtIn', 0.0, -0.002, 0.005);
     addMesh(pocketFrame, new THREE.BoxGeometry(0.014, 0.078, 0.018), 'pocket', -side * 0.007, -0.004, 0.009);
   }
 
   // ==================== HEAD, EARS, GLOWING EYES, SPIKY HAIR & BACKWARD CAP ====================
-  const head = group(torso, -.036, 0.518, -.020);
+  const head = rig.head;
   head.scale.set(.815,.814,.825);
 
   // Stylized low-poly head (rounded cranium, crisp jaw taper)
@@ -679,15 +727,15 @@ export function createSkater({height=1.54}={}) {
     fPos.setXYZ(i, x, y, z);
   }
   faceGeo.computeVertexNormals();
-  const face=addMesh(head, faceGeo, 'skin');
+  const face=addMesh(rig.face, faceGeo, 'skin');
   const eyeRay=new THREE.Raycaster();
 
   for (const side of [-1, 1]) {
-    const ear = addMesh(head, new THREE.SphereGeometry(1, 10, 8), 'skin', side * 0.158, 0.130, -0.008);
+    const ear = addMesh(rig.face, new THREE.SphereGeometry(1, 10, 8), 'skin', side * 0.158, 0.130, -0.008);
     ear.scale.set(0.032, 0.048, 0.030);
     ear.rotation.set(0, -side * 0.25, -side * 0.15);
 
-    const eye = addMesh(head, new THREE.SphereGeometry(1, 12, 8), 'eye', side * 0.058, 0.146, 0.164);
+    const eye = addMesh(rig.face, new THREE.SphereGeometry(1, 12, 8), 'eye', side * 0.058, 0.146, 0.164);
     eye.scale.set(0.016, 0.028, 0.007);
     // Raycast in head-local space before posing the rig.
     eyeRay.set(new THREE.Vector3(eye.position.x,eye.position.y,.4),new THREE.Vector3(0,0,-1));
@@ -800,17 +848,18 @@ export function createSkater({height=1.54}={}) {
     hole.rotation.set(Math.PI / 2, 0, -frac);
   }
 
-  head.rotation.set(0.03, -.23, -0.02);
+  rig.bind();
+  rig.update(0);
 
   return {
     root,
     head,
+    rig,
     update(time) {
       torso.rotation.x = 0.035;
       torso.rotation.y = .22;
       torso.rotation.z = -.024 + 0.014 * Math.sin(time * 1.7);
-      head.rotation.y = -.23 + 0.075 * Math.sin(time * 0.9);
-      head.rotation.x = 0.03 + 0.012 * Math.sin(time * 1.3);
+      rig.update(time);
     },
   };
 }
