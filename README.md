@@ -103,8 +103,8 @@ K-3D-Asset/
 
 | 3D 모델 | 이름 (`variant`) | 특징 및 동작 | 삼각형 | 문서 · 미리보기 |
 | :---: | :--- | :--- | :---: | :--- |
-| <img src="characters/halmae/renders/sculpted-perms.webp" width="168"> | **할매 A 시장 패셔니스타**<br>`A`<br>**할매 C 로큰롤 농사 할매**<br>`C`<br>**D 동네 양장점 할머니** | KayKit Rogue(CC0) 기본 모델에 뽀글 파마·얼굴·옷·호미·밀짚모자를 코드로 덧붙였습니다. 표정 9종, 평상 낮잠, "오잉?" 반응, 벌떡 일어나 호통치는 개그가 있습니다. | A 12,735 △<br>C 모자 착용 13,710 △<br>D 18,871 △ | [개별 문서](characters/halmae/README.md) · [모듈](characters/halmae/halmae.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/halmae/halmae.preview.html) |
-| <img src="characters/halmae/renders/tailor-skater.webp" width="168"> | **I 골목의 아이** | 뒤로 쓴 캡, 겹쳐 입은 티셔츠와 카고 반바지, 두 눈으로 시선을 표현하는 10대 실루엣 | 8,052 △ | [모듈](characters/skater/skater.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/skater/) · [시안 I](characters/skater/skater-I.webp) |
+| <img src="characters/halmae/renders/sculpted-perms.webp" width="168"> | **할매 A 시장 패셔니스타**<br>`A`<br>**할매 C 로큰롤 농사 할매**<br>`C`<br>**D 동네 양장점 할머니** | KayKit Rogue(CC0) 기본 모델에 뽀글 파마·얼굴·옷·호미·밀짚모자를 코드로 덧붙였습니다. 표정 9종, 평상 낮잠, "오잉?" 반응, 벌떡 일어나 호통치는 개그가 있습니다. | A 12,879 △<br>C 모자 착용 13,710 △<br>D 19,015 △ | [개별 문서](characters/halmae/README.md) · [모듈](characters/halmae/halmae.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/halmae/halmae.preview.html) |
+| <img src="characters/halmae/renders/tailor-skater.webp" width="168"> | **I 골목의 아이** | 뒤로 쓴 캡, 겹쳐 입은 티셔츠와 카고 반바지, 두 눈으로 시선을 표현하는 10대 실루엣 | 8,428 △ | [모듈](characters/skater/skater.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/skater/) · [시안 I](characters/skater/skater-I.webp) |
 
 ---
 

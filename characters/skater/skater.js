@@ -272,7 +272,8 @@ function buildHighTop(materials, side) {
   ];
   const tongueMat = materials.shoeTrim.clone();
   tongueMat.side = THREE.DoubleSide;
-  shoe.add(new THREE.Mesh(loft(tongueRings, {closed: false}), tongueMat));
+  const tongue=new THREE.Mesh(loft(tongueRings, {closed: false}), tongueMat);
+  shoe.add(tongue);
 
   // 5. Crisscrossed flat cream shoelaces + eyelets
   const laceRows = [
@@ -281,19 +282,34 @@ function buildHighTop(materials, side) {
     {y: 0.134, z: 0.075, w: 0.078},
     {y: 0.153, z: 0.065, w: 0.076},
   ];
+  const ray=new THREE.Raycaster();
+  const towardHeel=new THREE.Vector3(0,0,-1);
+  function upperDepth(x,y,fallback){
+    ray.set(new THREE.Vector3(x,y,.4),towardHeel);
+    return ray.intersectObjects([upperMesh,tongue],false)[0]?.point.z ?? fallback;
+  }
   for (const row of laceRows) {
-    for (const dir of [-1, 1]) {
-      const strap = new THREE.Mesh(new THREE.BoxGeometry(row.w, 0.0115, 0.0075), materials.lace);
-      strap.position.set(0, row.y, row.z + (dir > 0 ? 0.0025 : -0.001));
-      strap.rotation.set(-0.56, 0, dir * 0.24);
-      strap.castShadow = true;
-      shoe.add(strap);
-    }
     for (const s of [-1, 1]) {
       const eyelet = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.006, 6), materials.sole);
-      eyelet.rotation.z = Math.PI / 2;
-      eyelet.position.set(s * (row.w * 0.49), row.y + 0.002, row.z - 0.006);
+      eyelet.rotation.x = Math.PI / 2;
+      const x=s*row.w*.49, y=row.y+.002;
+      eyelet.position.set(x,y,upperDepth(x,y,row.z)+.002);
       shoe.add(eyelet);
+    }
+  }
+  for(let i=1;i<laceRows.length;i++){
+    const lower=laceRows[i-1], upper=laceRows[i];
+    for(const side of [-1,1]){
+      const rings=[];
+      for(let k=0;k<=6;k++){
+        const t=k/6, arch=Math.sin(Math.PI*t);
+        const x=THREE.MathUtils.lerp(side*lower.w*.49,-side*upper.w*.49,t);
+        const y=THREE.MathUtils.lerp(lower.y,upper.y,t)+.002;
+        const depth=upperDepth(x,y,THREE.MathUtils.lerp(lower.z,upper.z,t));
+        const z=depth+.004+arch*(side>0?.007:.001);
+        rings.push([[x,y-.004,z-.002],[x,y+.004,z-.002],[x,y+.004,z+.002],[x,y-.004,z+.002]]);
+      }
+      shoe.add(new THREE.Mesh(loft(rings,{flip:side>0}),materials.lace));
     }
   }
   return shoe;
@@ -702,17 +718,16 @@ export function createSkater({height=1.54}={}) {
   addMesh(hat, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(archPts), 12, 0.006, 5, false), 'capDark');
 
   // Curved notched snapback strap + 5 snap studs
-  const strapSegs = 8;
-  for (let i = 0; i < strapSegs; i++) {
-    const a0 = THREE.MathUtils.lerp(-0.40, 0.40, (i + 0.5) / strapSegs);
-    const segLen = 0.188 * (0.80 / strapSegs) * 1.15;
-    const piece = addMesh(hat, new THREE.BoxGeometry(segLen, 0.024, 0.010), 'band',
-      Math.sin(a0) * 0.187, 0.015, Math.cos(a0) * 0.182);
-    piece.rotation.y = a0;
+  const strapRings = [];
+  for (let i = 0; i <= 10; i++) {
+    const angle = THREE.MathUtils.lerp(-0.44, 0.44, i / 10);
+    strapRings.push([[0.003,0.178],[0.027,0.178],[0.027,0.187],[0.003,0.187]].map(([y,r])=>
+      [Math.sin(angle)*(r+0.006),y,Math.cos(angle)*r]));
   }
+  addMesh(hat,loft(strapRings,{closed:true,capBottom:true,capTop:true}),'band');
   for (const frac of [-0.28, -0.14, 0, 0.14, 0.28]) {
     const hole = addMesh(hat, new THREE.CylinderGeometry(0.0042, 0.0042, 0.012, 6), 'hair',
-      Math.sin(frac) * 0.190, 0.015, Math.cos(frac) * 0.185);
+      Math.sin(frac) * 0.190, 0.015, Math.cos(frac) * 0.188);
     hole.rotation.set(Math.PI / 2, 0, -frac);
   }
 

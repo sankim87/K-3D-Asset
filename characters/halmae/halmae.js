@@ -598,20 +598,40 @@ function buildStrawHat(){
   for(const r of [-.35,.35]){const tail=new THREE.Mesh(new THREE.BoxGeometry(.1,.26,.03),band);tail.position.set(-.5,-.02,-.2+r*.3);tail.rotation.set(0,Math.PI/2,r);grp.add(tail);}
   return grp;
 }
-function buildGoldChain(){
-  const g=new THREE.Group();g.name='gold-chain';const gold=M('#e2b43c',{r:.3,m:.7,flat:false});
-  const t=new THREE.Mesh(new THREE.TorusGeometry(.2,.022,6,20,Math.PI),gold);t.rotation.z=Math.PI;g.add(t);
-  const pend=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.02,12),gold);pend.rotation.x=Math.PI/2;pend.position.y=-.24;g.add(pend);return g;
+function buildGoldChain(body,chest,K){
+  const chain=new THREE.Group();chain.name='gold-chain';
+  const gold=M('#e2b43c',{r:.3,m:.7,flat:false});
+  const points=[];
+  for(let i=0;i<=24;i++){
+    const a=Math.PI*i/24;
+    const h=K.hit(body,.208*Math.cos(a),1.125-.165*Math.sin(a));
+    if(h)points.push(h.p.addScaledVector(h.n,.014));
+  }
+  const curve=new THREE.CatmullRomCurve3(points);
+  chain.add(new THREE.Mesh(new THREE.TubeGeometry(curve,32,.017,6,false),gold));
+  const pendant=new THREE.Mesh(new THREE.CylinderGeometry(.048,.048,.014,12),gold);
+  const h=K.hit(body,0,.918);
+  pendant.position.copy(h.p).addScaledVector(h.n,.011);
+  pendant.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),h.n);
+  chain.add(pendant);
+  return K.place(chain,chest);
 }
-function buildPatches(){
-  const grp=new THREE.Group();grp.name='denim-patches';
-  const defs=[['#ffd23f',[.17,.06,.36],'flower'],['#d62828',[-.2,-.06,.37],'pepper'],['#ffffff',[.05,-.24,.37],'bowl']];
-  for(const [col,p,k] of defs){
-    let m;if(k==='pepper'){m=new THREE.Mesh(new THREE.ConeGeometry(.05,.16,8),M(col));m.rotation.z=2.4;}
-    else if(k==='bowl'){m=new THREE.Mesh(new THREE.SphereGeometry(.07,10,6,0,Math.PI*2,Math.PI/2,Math.PI/2),M(col));}
-    else{m=new THREE.Mesh(new THREE.CircleGeometry(.07,5),M(col));}
-    m.position.set(...p);grp.add(m);}
-  return grp;
+function buildPatches(body,chest,K){
+  const group=new THREE.Group();group.name='denim-patches';
+  const patches=[
+    [.19,.92,new THREE.CircleGeometry(.055,5),'#ffd23f',0],
+    [-.19,.84,new THREE.ConeGeometry(.042,.125,8),'#d62828',2.4],
+    [.06,.72,new THREE.SphereGeometry(.048,10,6,0,Math.PI*2,Math.PI/2,Math.PI/2),'#ffffff',0]
+  ];
+  for(const [x,y,geometry,color,angle] of patches){
+    const {p,n}=K.hit(body,x,y);
+    const patch=new THREE.Mesh(geometry,M(color));
+    patch.position.copy(p).addScaledVector(n,.006);
+    patch.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),n);
+    patch.rotateZ(angle);patch.scale.z=.25;
+    group.add(patch);
+  }
+  return K.place(group,chest);
 }
 function buildApron(tex){
   const g=new THREE.CylinderGeometry(.4,.47,.5,16,1,true,-Math.PI*.42,Math.PI*.84);
@@ -1135,8 +1155,8 @@ function detailTailor(model,bones,K){
     [-2*Math.PI+1.25, 1.182, .048],
     [-2*Math.PI+.78, 1.135, .052],
     [-2*Math.PI+.68, 1.010, .055],
-    [-2*Math.PI+.64, .860, .055],
-    [-2*Math.PI+.58, .725, .052],
+    [-2*Math.PI+.48, .860, .050],
+    [-2*Math.PI+.38, .725, .047],
   ];
   const ctrlCurve=new THREE.CatmullRomCurve3(tapeCtrl.map(([a,y,o])=>new THREE.Vector3(a,y,o)));
   const tapeSamples=64;
@@ -1178,15 +1198,16 @@ function detailTailor(model,bones,K){
   for(const endIdx of [0,tapeSamples]){
     const end=tapeSpine[endIdx];
     const adj=tapeSpine[endIdx===0?1:tapeSamples-1];
-    const tang=end.p.clone().sub(adj.p).normalize();
+    const tang=end.p.clone().sub(adj.p);
+    tang.addScaledVector(end.n,-tang.dot(end.n)).normalize();
     const ferrule=new THREE.Mesh(new THREE.BoxGeometry(halfW*2.06,.016,thickT*1.35),silver);
     ferrule.position.copy(end.p).addScaledVector(end.n,thickT*.5);
     const m4=new THREE.Matrix4().makeBasis(
-      new THREE.Vector3().crossVectors(end.n,tang).normalize(),
+      new THREE.Vector3().crossVectors(tang,end.n).normalize(),
       tang,
       end.n
     );
-    ferrule.quaternion.setFromRotationMatrix(m4);
+    ferrule.quaternion.setFromRotationMatrix(m4).normalize();
     K.place(ferrule,bones.chest);
   }
 
@@ -1245,7 +1266,12 @@ function detailTailor(model,bones,K){
     knee.position.set(x,.292,.006);
     K.place(knee,bones['lowerleg'+side]);
     // Proper plum leather horsebit loafer attached cleanly to foot bone
-    K.place(buildLoafer(sSign,x),bones['foot'+side]);
+    const loafer=buildLoafer(sSign,x);
+    // Leave the trouser hem free to rotate while a stocking fills the ankle.
+    const ankle=new THREE.Mesh(new THREE.LatheGeometry(
+      [[.066,.10],[.084,.13],[.084,.185],[.076,.225]].map(([r,y])=>new THREE.Vector2(r,y)),12),charcoal);
+    loafer.add(ankle);
+    K.place(loafer,bones['foot'+side]);
   }
 }
 
@@ -1277,7 +1303,7 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
   if(variant==='A'){
     parts.glasses=add(head,buildSunglasses(),[0,.33,.53],[.12,0,0]);
     parts.glasses.userData.nose=parts.glasses.position.clone();parts.glasses.userData.forehead=new THREE.Vector3(0,.66,.46);
-    parts.chain=add(chest,buildGoldChain(),[0,.24,.3],[-.35,0,0]);
+    parts.chain=buildGoldChain(model.getObjectByName('Rogue_Body'),chest,K);
     detailA(model,bones,K);
     const ft=floralTexture();ft.repeat.set(2,1);const fm=new THREE.MeshStandardMaterial({map:ft,roughness:.85,flatShading:true});
     const cuffM=M('#a0144e');
@@ -1296,7 +1322,7 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
     detailTailor(model,bones,K);
   }else{
     parts.glasses=add(head,buildRoundGlasses(),[0,.365,.5]);
-    parts.patches=add(chest,buildPatches(),[0,0,0]);
+    parts.patches=buildPatches(model.getObjectByName('Rogue_Body'),chest,K);
     detailC(model,bones,K);
     const ap=floralTexture({bg:'#fbf1c7',petal:'#ef6f6c',center:'#ffd23f',leaf:'#6aa84f',seed:3});ap.repeat.set(2,1);
     parts.apron=add(hips,buildApron(ap),[0,.05,.02]);
@@ -1326,10 +1352,13 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
   // 호미 쥐는 자세: 오른손에서 몸 바깥쪽(-X)으로 비스듬히 위로 뻗게, 기준 자세(Idle)에서 한 번 계산해요
   const settle=(name,time=0)=>{mixer.stopAllAction();const a=mixer.clipAction(clips[name]);a.reset().play();mixer.setTime(time);current=a;root.updateMatrixWorld(true);};
   // 호미는 손 위치만 따라가고 방향은 늘 몸 바깥쪽을 향해요 (손목이 돌아도 얼굴·몸을 가로지르지 않게)
-  const hoeDir={idle:new THREE.Vector3(-1,1.5,.3).normalize(),cheer:new THREE.Vector3(-1.4,.55,.3).normalize(),cur:new THREE.Vector3(-1,1.5,.3).normalize()};
+  const hoeDir={idle:new THREE.Vector3(-1.4,1.3,.55).normalize(),cheer:new THREE.Vector3(-1.4,.55,.3).normalize(),cur:new THREE.Vector3(-1.4,1.3,.55).normalize()};
+  const hoeRoll=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-Math.PI/2);
   const hoeTarget=()=>{const hp=bones.handslotr.getWorldPosition(new THREE.Vector3());const rq=root.getWorldQuaternion(new THREE.Quaternion());
-    const d=hoeDir.cur.clone().applyQuaternion(rq);const q=rq.clone().premultiply(new THREE.Quaternion()).multiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),hoeDir.cur));
-    return {w:hp.addScaledVector(d,.15*height/2.25),q};};
+    const q=rq.clone().multiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),hoeDir.cur));
+    // Turn the hooked blade toward the outside of the grip.
+    q.multiply(hoeRoll);
+    return {w:hp,q};};
   const setWorld=(obj,w,q)=>{const pq=obj.parent.getWorldQuaternion(new THREE.Quaternion()).invert();obj.position.copy(obj.parent.worldToLocal(w.clone()));obj.quaternion.copy(pq.multiply(q));};
   if(parts.hoe){parts.hoe.userData.held=true;
     parts.hoe.userData.grab=()=>{model.add(parts.hoe);parts.hoe.scale.setScalar(1);parts.hoe.userData.held=true;root.updateMatrixWorld(true);const T=hoeTarget();setWorld(parts.hoe,T.w,T.q);};}

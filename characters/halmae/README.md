@@ -109,6 +109,8 @@ halmae.update(dt);
 
 | 서 있는 자세에서 보이는 삼각형 | A | C (모자 착용) | D |
 | --- | ---: | ---: | ---: |
-| 캐릭터 전체 | 12,735 | 13,710 | 18,871 |
+| 캐릭터 전체 | 12,879 | 13,710 | 19,015 |
 
 - `vendor/addons/`에는 three.js r183의 `GLTFLoader.js`, `BufferGeometryUtils.js`, `SkeletonUtils.js`가 들어 있습니다 (MIT, [three.js 라이선스](../../sets/country-yard/vendor/THREE-LICENSE.txt)).
+
+[머지 버전과 수정본의 접점 확대 비교](renders/joint-review.webp)에서 위부터 A의 목걸이, C의 호미와 가슴 패치, D의 줄자와 발목, I의 신발끈과 모자 조절띠를 볼 수 있어요.
