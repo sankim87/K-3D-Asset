@@ -2,7 +2,7 @@
 
 한국적 정서와 생활 소품을 **순수 Three.js ES Module + 절차적 PBR(512·1024px)** 로 구현한 3D 에셋 저장소입니다.  
 외부 `.glb` 모델이나 이미지 텍스처 파일 없이 코드만으로 형태·질감·대기 동작·상호작용(`playGag()`)·내부 구조(`부품 펼치기`)를 생성하며, 세트 전체 쇼케이스와 개별 소품 단위 재사용을 모두 지원합니다.  
-예외로, 사람 캐릭터는 뼈대와 동작이 필요해서 CC0 기본 모델(`.glb`) 하나를 코드로 다듬어 씁니다 ([할매 캐릭터](characters/halmae/README.md)).
+예외로, 할매 캐릭터는 뼈대와 동작이 필요해서 CC0 기본 모델(`.glb`) 하나를 코드로 다듬어 씁니다 ([할매 캐릭터](characters/halmae/README.md)).
 
 ## 라이브 웹 쇼케이스 (GitHub Pages)
 
@@ -21,7 +21,7 @@ K-3D-Asset/
 ├── index.html                        # GitHub Pages 루트 포털 (세트·에셋 탐색 및 Import 복사)
 ├── .github/workflows/pages.yml       # main 푸시 시 GitHub Pages 자동 배포 워크플로
 ├── characters/
-│   └── halmae/                       # [캐릭터] 동네 대소동 할매 (A 시장 패셔니스타 · C 로큰롤 농사 할매)
+│   └── halmae/                       # [캐릭터] 동네 대소동 할매 (A 시장 패셔니스타 · C 로큰롤 농사 할매 · D 양장점 할머니)
 │       ├── halmae.js                 # createHalmae() — 기본 모델을 할매로 바꾸는 모듈 (표정 9종·낮잠·벌떡 개그)
 │       ├── halmae.preview.html       # 할매 고르기·동작·표정 미리보기
 │       ├── Rogue.glb                 # KayKit Adventurers 1.0 기본 모델 (CC0, 이 저장소의 유일한 .glb)
@@ -99,11 +99,12 @@ K-3D-Asset/
 
 ---
 
-## 캐릭터 · 할매 (Halmae · 2종)
+## 캐릭터 · 동네 대소동
 
 | 3D 모델 | 이름 (`variant`) | 특징 및 동작 | 삼각형 | 문서 · 미리보기 |
 | :---: | :--- | :--- | :---: | :--- |
-| <img src="characters/halmae/renders/halmae-turnaround.webp" width="168"> | **할매 A 시장 패셔니스타**<br>`A`<br>**할매 C 로큰롤 농사 할매**<br>`C` | KayKit Rogue(CC0) 기본 모델에 뽀글 파마·얼굴·옷·호미·밀짚모자를 코드로 덧붙였습니다. 표정 9종, 평상 낮잠, "오잉?" 반응, 벌떡 일어나 호통치는 개그가 있습니다. | A 약 53,000 △<br>C 약 37,000 △ | [개별 문서](characters/halmae/README.md) · [모듈](characters/halmae/halmae.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/halmae/halmae.preview.html) |
+| <img src="characters/halmae/renders/sculpted-perms.webp" width="168"> | **할매 A 시장 패셔니스타**<br>`A`<br>**할매 C 로큰롤 농사 할매**<br>`C`<br>**D 동네 양장점 할머니** | KayKit Rogue(CC0) 기본 모델에 뽀글 파마·얼굴·옷·호미·밀짚모자를 코드로 덧붙였습니다. 표정 9종, 평상 낮잠, "오잉?" 반응, 벌떡 일어나 호통치는 개그가 있습니다. | A 12,735 △<br>C 모자 착용 13,710 △<br>D 18,871 △ | [개별 문서](characters/halmae/README.md) · [모듈](characters/halmae/halmae.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/halmae/halmae.preview.html) |
+| <img src="characters/halmae/renders/tailor-skater.webp" width="168"> | **I 골목의 아이** | 뒤로 쓴 캡, 겹쳐 입은 티셔츠와 카고 반바지, 두 눈으로 시선을 표현하는 10대 실루엣 | 8,052 △ | [모듈](characters/skater/skater.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/skater/) · [시안 I](characters/skater/skater-I.webp) |
 
 ---
 
