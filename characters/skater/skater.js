@@ -140,27 +140,22 @@ function buildCapVisor() {
 }
 
 // 6-panel cap crown with a true geometric arched cutout at the front (+Z) for the snapback strap.
+function crownPoint(angle,u){
+  const distance=Math.abs(Math.atan2(Math.sin(angle),Math.cos(angle)));
+  const arch=distance<.42 ? .34*Math.cos(distance*Math.PI/.84) : 0;
+  const phi=THREE.MathUtils.lerp(arch,Math.PI*.495,u);
+  const swell=Math.sin(u*Math.PI);
+  const rib=1+.012*Math.abs(Math.sin(3*angle))*swell;
+  return new THREE.Vector3(
+    Math.sin(angle)*(.186*Math.cos(phi)+.008*swell)*rib,
+    .004+.168*Math.pow(Math.sin(phi),.88),
+    Math.cos(angle)*(.180*Math.cos(phi)+.008*swell)*rib);
+}
 function buildCapCrown() {
-  const segs = 24;
-  const rows = 7;
-  const rings = [];
-  for (let r = 0; r <= rows; r++) {
-    const u = r / rows;
-    const ring = [];
-    for (let s = 0; s < segs; s++) {
-      const a = (s / segs) * Math.PI * 2;
-      const frontDist = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
-      const arch = frontDist < 0.42 ? Math.cos((frontDist / 0.42) * (Math.PI / 2)) : 0;
-      const basePhi = arch * 0.34; // clean low arch matching reference I
-      const phi = THREE.MathUtils.lerp(basePhi, Math.PI * 0.495, u);
-      const cosP = Math.cos(phi);
-      const sinP = Math.sin(phi);
-      const panelRib = 1 + 0.012 * Math.abs(Math.sin(a * 3)) * Math.sin(u * Math.PI);
-      const rx = (0.186 * cosP + 0.008 * Math.sin(u * Math.PI)) * panelRib;
-      const rz = (0.180 * cosP + 0.008 * Math.sin(u * Math.PI)) * panelRib;
-      const y = 0.004 + 0.168 * Math.pow(sinP, 0.88);
-      ring.push([Math.sin(a) * rx, y, Math.cos(a) * rz]);
-    }
+  const rings=[];
+  for(let r=0;r<=7;r++){
+    const ring=[];
+    for(let s=0;s<24;s++)ring.push(crownPoint(s*Math.PI/12,r/7).toArray());
     rings.push(ring);
   }
   return loft(rings, {closed: true, capBottom: false, capTop: true});
@@ -272,7 +267,8 @@ function buildHighTop(materials, side) {
   ];
   const tongueMat = materials.shoeTrim.clone();
   tongueMat.side = THREE.DoubleSide;
-  shoe.add(new THREE.Mesh(loft(tongueRings, {closed: false}), tongueMat));
+  const tongue=new THREE.Mesh(loft(tongueRings, {closed: false}), tongueMat);
+  shoe.add(tongue);
 
   // 5. Crisscrossed flat cream shoelaces + eyelets
   const laceRows = [
@@ -281,19 +277,34 @@ function buildHighTop(materials, side) {
     {y: 0.134, z: 0.075, w: 0.078},
     {y: 0.153, z: 0.065, w: 0.076},
   ];
+  const ray=new THREE.Raycaster();
+  const towardHeel=new THREE.Vector3(0,0,-1);
+  function upperDepth(x,y,fallback){
+    ray.set(new THREE.Vector3(x,y,.4),towardHeel);
+    return ray.intersectObjects([upperMesh,tongue],false)[0]?.point.z ?? fallback;
+  }
   for (const row of laceRows) {
-    for (const dir of [-1, 1]) {
-      const strap = new THREE.Mesh(new THREE.BoxGeometry(row.w, 0.0115, 0.0075), materials.lace);
-      strap.position.set(0, row.y, row.z + (dir > 0 ? 0.0025 : -0.001));
-      strap.rotation.set(-0.56, 0, dir * 0.24);
-      strap.castShadow = true;
-      shoe.add(strap);
-    }
     for (const s of [-1, 1]) {
       const eyelet = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.006, 6), materials.sole);
-      eyelet.rotation.z = Math.PI / 2;
-      eyelet.position.set(s * (row.w * 0.49), row.y + 0.002, row.z - 0.006);
+      eyelet.rotation.x = Math.PI / 2;
+      const x=s*row.w*.49, y=row.y+.002;
+      eyelet.position.set(x,y,upperDepth(x,y,row.z)+.002);
       shoe.add(eyelet);
+    }
+  }
+  for(let i=1;i<laceRows.length;i++){
+    const lower=laceRows[i-1], upper=laceRows[i];
+    for(const side of [-1,1]){
+      const rings=[];
+      for(let k=0;k<=6;k++){
+        const t=k/6, arch=Math.sin(Math.PI*t);
+        const x=THREE.MathUtils.lerp(side*lower.w*.49,-side*upper.w*.49,t);
+        const y=THREE.MathUtils.lerp(lower.y,upper.y,t)+.002;
+        const depth=upperDepth(x,y,THREE.MathUtils.lerp(lower.z,upper.z,t));
+        const z=depth+.004+arch*(side>0?.007:.001);
+        rings.push([[x,y-.004,z-.002],[x,y+.004,z-.002],[x,y+.004,z+.002],[x,y-.004,z+.002]]);
+      }
+      shoe.add(new THREE.Mesh(loft(rings,{flip:side>0}),materials.lace));
     }
   }
   return shoe;
@@ -308,6 +319,7 @@ export function createSkater({height=1.54}={}) {
     hand:     0xc49c82,
     skin:     0x201a1c,
     hair:     0x292224,
+    hairLight:0x393033,
     cap:      0x6b5c54,
     capDark:  0x544741,
     band:     0x857369,
@@ -603,13 +615,18 @@ export function createSkater({height=1.54}={}) {
   for (let i = 0; i < fPos.count; i++) {
     let x = fPos.getX(i), y = fPos.getY(i), z = fPos.getZ(i);
     const jaw = THREE.MathUtils.smoothstep(-y, 0.10, 0.95);
+    const front=Math.max(0,z);
+    const cheek=Math.exp(-((Math.abs(x)-.55)**2/.08+(y+.12)**2/.10));
+    const socket=Math.exp(-((Math.abs(x)-.36)**2/.04+(y-.09)**2/.025));
+    z+=front*(.064*cheek-.025*socket+.052*Math.exp(-(x*x/.035+(y+.04)**2/.075)));
     x *= 0.165 * (1 - 0.18 * jaw);
     y = 0.155 + y * 0.170 + 0.024 * jaw;
     z = 0.012 + z * 0.158 * (1 - 0.08 * jaw) + 0.022 * jaw * Math.max(0, z);
     fPos.setXYZ(i, x, y, z);
   }
   faceGeo.computeVertexNormals();
-  addMesh(head, faceGeo, 'skin');
+  const face=addMesh(head, faceGeo, 'skin');
+  const eyeRay=new THREE.Raycaster();
 
   for (const side of [-1, 1]) {
     const ear = addMesh(head, new THREE.SphereGeometry(1, 10, 8), 'skin', side * 0.158, 0.130, -0.008);
@@ -618,7 +635,11 @@ export function createSkater({height=1.54}={}) {
 
     const eye = addMesh(head, new THREE.SphereGeometry(1, 12, 8), 'eye', side * 0.058, 0.146, 0.164);
     eye.scale.set(0.016, 0.028, 0.007);
-    eye.rotation.y = side * 0.26;
+    // Raycast in head-local space before posing the rig.
+    eyeRay.set(new THREE.Vector3(eye.position.x,eye.position.y,.4),new THREE.Vector3(0,0,-1));
+    const contact=eyeRay.intersectObject(face,false)[0];
+    eye.position.copy(contact.point).addScaledVector(contact.face.normal,.002);
+    eye.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),contact.face.normal);
     eye.castShadow = false;
   }
 
@@ -634,6 +655,9 @@ export function createSkater({height=1.54}={}) {
     {pos: [-0.098, 0.244,  0.106], len: 0.140, w: 0.044, t: 0.028, bendX: -0.052, bendZ:  0.042, rot: [0.16, -0.42, -0.36]},
     {pos: [ 0.104, 0.240,  0.100], len: 0.138, w: 0.044, t: 0.028, bendX:  0.052, bendZ:  0.038, rot: [0.16,  0.44,  0.36]},
     {pos: [ 0.006, 0.264,  0.142], len: 0.118, w: 0.038, t: 0.024, bendX:  0.012, bendZ:  0.048, rot: [0.26,  0.05,  0.05]},
+    // The shorter tips tuck under the main bangs and finish above the eyes.
+    {pos: [-0.116, 0.242, 0.105], len: 0.092, w: 0.029, t: 0.025, bendX: -0.044, bendZ: 0.047, rot: [0.14,-0.34,-0.48]},
+    {pos: [ 0.122, 0.237, 0.095], len: 0.090, w: 0.028, t: 0.024, bendX:  0.047, bendZ: 0.034, rot: [0.16, 0.37, 0.48]},
     // Downward-sweeping side tufts framing the ears/cheeks (not sticking straight out)
     {pos: [-0.144, 0.214,  0.048], len: 0.138, w: 0.042, t: 0.028, bendX: -0.048, bendZ:  0.018, rot: [0.08, -0.78, -0.32]},
     {pos: [ 0.144, 0.212,  0.046], len: 0.136, w: 0.042, t: 0.028, bendX:  0.048, bendZ:  0.018, rot: [0.08,  0.78,  0.32]},
@@ -648,7 +672,16 @@ export function createSkater({height=1.54}={}) {
   ];
   for (const s of spikes) {
     const geo = hairSpike(s.len, s.w, s.t, {bendX: s.bendX, bendZ: s.bendZ});
-    const m = addMesh(head, geo, 'hair', ...s.pos);
+    // Fold each broad forelock into a swept ridge and a narrower return plane.
+    const pos=geo.attributes.position;
+    for(let row=0;row<=5;row++){
+      const t=row/5, i=row*4;
+      pos.setX(i,pos.getX(i)+s.w*.29*Math.sin(Math.PI*t));
+      pos.setZ(i,pos.getZ(i)+s.t*.44*Math.sin(Math.PI*t));
+    }
+    geo.computeVertexNormals();
+    const lit=s.pos[2]>.07 && (s.pos[0]<-.02 || s.pos[0]>.08);
+    const m = addMesh(head, geo, lit ? 'hairLight' : 'hair', ...s.pos);
     m.rotation.set(...s.rot);
   }
 
@@ -657,21 +690,19 @@ export function createSkater({height=1.54}={}) {
   hat.rotation.set(-0.37, 0.06, 0.13);
 
   addMesh(hat, buildCapCrown(), 'cap');
+  // Hair immediately behind the adjustment opening follows the cap's tilt.
+  const backing=addMesh(hat,new THREE.SphereGeometry(1,24,14),'hair',0,.012,-.002);
+  backing.scale.set(.185,.147,.182);
   addMesh(hat, buildCapVisor(), 'cap');
 
   // 6-panel seam ridges converging at top button
   for (let k = 0; k < 6; k++) {
     const a = (k / 6) * Math.PI * 2 + Math.PI / 6;
     const pts = [];
-    for (let r = 0; r <= 6; r++) {
-      const u = r / 6;
-      const phi = THREE.MathUtils.lerp(0.04, Math.PI * 0.495, u);
-      const rx = 0.189 * Math.cos(phi) + 0.008 * Math.sin(u * Math.PI);
-      const rz = 0.183 * Math.cos(phi) + 0.008 * Math.sin(u * Math.PI);
-      const y = 0.006 + 0.169 * Math.pow(Math.sin(phi), 0.88);
-      pts.push(new THREE.Vector3(Math.sin(a) * rx, y, Math.cos(a) * rz));
-    }
-    addMesh(hat, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, 0.0028, 4, false), 'capDark');
+    for(let r=0;r<=7;r++)pts.push(crownPoint(a,r/7));
+    const seam=new THREE.CurvePath();
+    for(let i=1;i<pts.length;i++)seam.add(new THREE.LineCurve3(pts[i-1],pts[i]));
+    addMesh(hat,new THREE.TubeGeometry(seam,14,.0028,4,false),'capDark');
   }
   const capBtn = addMesh(hat, new THREE.CylinderGeometry(0.017, 0.020, 0.011, 8), 'capDark', 0, 0.175, 0);
   capBtn.castShadow = false;
@@ -702,17 +733,16 @@ export function createSkater({height=1.54}={}) {
   addMesh(hat, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(archPts), 12, 0.006, 5, false), 'capDark');
 
   // Curved notched snapback strap + 5 snap studs
-  const strapSegs = 8;
-  for (let i = 0; i < strapSegs; i++) {
-    const a0 = THREE.MathUtils.lerp(-0.40, 0.40, (i + 0.5) / strapSegs);
-    const segLen = 0.188 * (0.80 / strapSegs) * 1.15;
-    const piece = addMesh(hat, new THREE.BoxGeometry(segLen, 0.024, 0.010), 'band',
-      Math.sin(a0) * 0.187, 0.015, Math.cos(a0) * 0.182);
-    piece.rotation.y = a0;
+  const strapRings = [];
+  for (let i = 0; i <= 10; i++) {
+    const angle = THREE.MathUtils.lerp(-0.44, 0.44, i / 10);
+    strapRings.push([[0.003,0.178],[0.027,0.178],[0.027,0.187],[0.003,0.187]].map(([y,r])=>
+      [Math.sin(angle)*(r+0.006),y,Math.cos(angle)*r]));
   }
+  addMesh(hat,loft(strapRings,{closed:true,capBottom:true,capTop:true}),'band');
   for (const frac of [-0.28, -0.14, 0, 0.14, 0.28]) {
     const hole = addMesh(hat, new THREE.CylinderGeometry(0.0042, 0.0042, 0.012, 6), 'hair',
-      Math.sin(frac) * 0.190, 0.015, Math.cos(frac) * 0.185);
+      Math.sin(frac) * 0.190, 0.015, Math.cos(frac) * 0.188);
     hole.rotation.set(Math.PI / 2, 0, -frac);
   }
 
