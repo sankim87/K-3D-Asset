@@ -384,7 +384,7 @@
         <h2>한국 정서 Three.js 절차적 3D 에셋 모음</h2>
         <p>
           외부 텍스처나 <code>.glb</code> 없이 순수 Three.js ES Module과 512·1024px 절차적 PBR 재질로 구현한 3D 소품 아카이브입니다.
-          첫 번째 테마 <b>시골 마당 세트 24종</b>은 레퍼런스 원화, 정면·측면·후면·개그 렌더, 개별 미리보기 HTML, 그리고 필요한 소품 하나만 바로 꺼내 쓸 수 있는 독립 모듈과 문서를 포함합니다.
+          첫 번째 테마 <b>시골 마당 세트 26종</b>은 레퍼런스 원화, 정면·측면·후면·개그 렌더, 개별 미리보기 HTML, 그리고 필요한 소품 하나만 바로 꺼내 쓸 수 있는 독립 모듈과 문서를 포함합니다.
         </p>
         <div class="cta-row">
           <a class="btn primary" href="./sets/country-yard/index.html">시골 마당 3D 쇼케이스 열기</a>
@@ -400,10 +400,10 @@
 
     <div class="section-head">
       <div>
-        <h2>시골 마당 세트 (24종)</h2>
+        <h2>시골 마당 세트 (26종)</h2>
       </div>
       <div class="metrics-bar">
-        <span>총 159,242 △</span>
+        <span>총 165,328 △</span>
         <span>평균 윤곽 IoU 77.0%</span>
         <span>전 에셋 minY ≥ -0.002m</span>
         <span>런타임 콘솔 에러 0</span>
@@ -418,7 +418,7 @@
       </div>
     </div>
 
-    <section id="asset-grid" class="grid" aria-label="시골 마당 3D 에셋 24종 목록"></section>
+    <section id="asset-grid" class="grid" aria-label="시골 마당 3D 에셋 26종 목록"></section>
 
     <style>
       .set02-band {
@@ -655,7 +655,7 @@
           <h2>시골 동네·읍내 시장 장소 에셋 10종</h2>
           <p>
             할머니 슬레이트집과 돌담 철대문, 마을 작두펌프 평상에서 만물상회·삼거리 이발관·떡방앗간·오일장 좌판·읍내시장 아치·시골 버스 정류장까지 1980~90년대 정서를 담은 건축·장소 세트입니다.
-            Set 01 소품 24종을 마당과 장터 앞에 바로 배치해 통합 씬을 연출할 수 있습니다.
+            Set 01 소품 26종을 마당과 장터 앞에 바로 배치해 통합 씬을 연출할 수 있습니다.
           </p>
           <div class="set02-actions">
             <a class="set02-btn set02-btn-primary" href="./sets/village-market/index.html">시골 동네·읍내 시장 3D 쇼케이스 열기 →</a>
@@ -928,6 +928,26 @@ await fan.playGag();</code></pre>
         tris: '4,676 / 8,000 △',
         desc: '아치형 출입구 나무 판자 개집과 녹슨 골판 함석 지붕, 누렁이 명패, 스컬프팅 각면 로우폴리 누렁이(반접힘 귀·크림 가슴/양말·C자 꼬리), 모서리 13단 U자 쇠사슬과 사다리꼴 양은 밥그릇.',
         gag: '개그: 귓바퀴를 쫑긋하고 꼬리를 프로펠러처럼 돌리며 세 번 왈왈 짖어 개집과 밥그릇이 들썩입니다.'
+      },
+      {
+        id: 'dragonfly',
+        fn: 'createDragonfly',
+        refFile: '../renders/dragonfly-model.webp',
+        name: '갈대 끝 고추잠자리',
+        size: '몸길이 약 0.044 m · 줄기 0.17 m',
+        tris: '3,402 / 4,000 △',
+        desc: '맞닿은 붉은 겹눈, 검은 줄이 있는 가슴, 마디 아홉 개 붉은 배, 줄기를 움켜쥔 다리 세 쌍, 호박색 밑동과 연지가 그려진 투명 날개 네 장.',
+        gag: '개그: 날개를 치켜든 고추잠자리가 붕 날아올라 8자를 두 번 그리고 같은 갈대 끝에 다시 앉습니다.'
+      },
+      {
+        id: 'butterfly',
+        fn: 'createButterfly',
+        refFile: '../renders/butterfly-model.webp',
+        name: '코스모스 위 나비',
+        size: '호랑나비 날개 편 너비 약 0.08 m · 꽃 0.18 m',
+        tris: '2,684 / 4,000 △',
+        desc: '호랑나비(기본)·배추흰나비·노랑나비 세 종 날개 무늬, 꼬리 달린 뒷날개, 보송한 가슴과 곤봉 더듬이, 분홍 코스모스 한 송이.',
+        gag: '개그: 날개를 폈다 접던 나비가 팔랑팔랑 떠올라 꽃 둘레를 한 바퀴 돌고 다시 앉습니다.'
       }
     ];
 
