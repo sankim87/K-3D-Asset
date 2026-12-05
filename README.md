@@ -103,10 +103,10 @@ K-3D-Asset/
 
 | 3D 모델 | 이름 (`variant`) | 특징 및 동작 | 삼각형 | 문서 · 미리보기 |
 | :---: | :--- | :--- | :---: | :--- |
-| [A·C 원화와 전후 렌더](characters/halmae/renders/halmae-cartoon-review.webp) | **할매 A 시장 패셔니스타**<br>`A`<br>**할매 C 로큰롤 농사 할매**<br>`C`<br>**D 동네 양장점 할머니** | KayKit Rogue(CC0) 기본 뼈대에 나선형 파마, 청록·분홍 바람막이, 꽃무늬 앞치마와 쪽머리를 코드로 만들었어요. 표정 9종, 평상 낮잠, 오잉 반응과 기상 동작이 있어요. | A 25,065 △<br>C 모자 착용 22,881 △<br>D 18,440 △ | [개별 문서](characters/halmae/README.md) · [모듈](characters/halmae/halmae.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/halmae/halmae.preview.html) |
-| [D·I 원화와 전후 렌더](characters/halmae/renders/character-style-comparison.webp) | **I 골목의 아이** | 목·머리와 양쪽 어깨·팔꿈치·손목 리깅, 얼굴·머리·목·양팔 분리 및 결합 | 9,968 △ | [모듈](characters/skater/skater.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/skater/) · [시안 I](characters/skater/skater-I.webp) |
+| [A·C 원화와 블렌더 보강 렌더](characters/halmae/renders/halmae-cartoon-review.webp) | **할매 A 시장 패셔니스타**<br>`A`<br>**할매 C 로큰롤 농사 할매**<br>`C`<br>**D 동네 양장점 할머니** | KayKit Rogue(CC0) 41개 뼈대에 Blender 4.0으로 모델링·스키닝한 의상·머리·신발·소품(`.glb`)과 표정 9종·눈 감김·낮잠·기상 개그를 결합했어요. | A 25,401 △<br>C 모자 착용 21,209 △<br>D 16,890 △ | [개별 문서](characters/halmae/README.md) · [모듈](characters/halmae/halmae.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/halmae/halmae.preview.html) |
+| [D·I 원화와 보강 렌더](characters/halmae/renders/character-style-comparison.webp) | **I 골목의 아이** | 몸통(앞뒤·회전·기울기)·목·머리·양팔(벌리기·앞뒤·돌리기·팔꿈치·손목) 17채널 리깅, 조각된 로우폴리 손, 밀폐 소켓 기반 5부위 분리·결합 | 10,106 △ | [모듈](characters/skater/skater.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/skater/) · [시안 I](characters/skater/skater-I.webp) |
 
-골목의 아이를 생성하면 `actor.rig.setPose({ neckPitch: 12, headPitch: 24, leftElbowBend: 45 })`로 기본 자세 기준 각도를 도 단위로 제어할 수 있어요. `actor.rig.setPartDetached('head', true)`로 분리하고 두 번째 인수를 `false`로 바꾸면 다시 결합해요. 분리 가능한 부위 이름은 `face`, `head`, `neck`, `leftArm`, `rightArm`이에요.
+골목의 아이를 생성하면 `actor.rig.setPose({ torsoYaw: 18, neckPitch: 12, headPitch: 24, rightShoulderRaise: 76, rightElbowBend: 72 })`로 기본 자세 기준 각도를 도 단위로 제어할 수 있어요. `actor.rig.setPartDetached('head', true)`로 분리하고 두 번째 인수를 `false`로 바꾸면 다시 결합해요. 분리 가능한 부위 이름은 `face`, `head`, `neck`, `leftArm`, `rightArm`이에요.
 
 ---
 

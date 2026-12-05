@@ -186,8 +186,8 @@ function closeHeadCuts(mesh,head){
 
 // ---------- 머리 소품 (head 뼈 공간: 원점=목 위 y1.241, +Y 위, +Z 얼굴 앞) ----------
 // 머리 덩어리가 이어지는 두피 표면과 목덜미 경계
-const STRAW_HAT_POSITION = new THREE.Vector3(0,.78,-.04);
-const STRAW_HAT_ROTATION = new THREE.Euler(-.08,0,.04);
+const STRAW_HAT_POSITION = new THREE.Vector3(0,.735,-.03);
+const STRAW_HAT_ROTATION = new THREE.Euler(-.06,0,.04);
 
 function buildHair(style) {
   const silver = style === 'short';
@@ -809,14 +809,14 @@ function buildFaceRig(variant,skinMat){
 
 function buildSunglasses(){
   const grp=new THREE.Group();grp.name='sunglasses';
-  const bronze=M('#856453',{r:.37,m:.33,flat:false}),lens=M('#514046',{opacity:.58,r:.25,flat:false});
+  const bronze=M('#8b634b',{r:.34,m:.38,flat:false}),lens=M('#5e433d',{opacity:.50,r:.22,flat:false});
   lens.depthWrite=false;
   for(const x of [-.172,.172]){
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(.146,.013,7,24),bronze);rim.position.set(x,0,0);grp.add(rim);
-    const l=new THREE.Mesh(new THREE.CircleGeometry(.143,24),lens);l.position.set(x,0,-.004);grp.add(l);}
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(.148,.014,8,24),bronze);rim.position.set(x,0,0);grp.add(rim);
+    const l=new THREE.Mesh(new THREE.CircleGeometry(.144,24),lens);l.position.set(x,0,-.004);grp.add(l);}
   const br=new THREE.Mesh(new THREE.TorusGeometry(.032,.009,6,10,Math.PI),bronze);br.position.y=-.007;grp.add(br);
   for(const s of [-1,1]){
-    const wing=clothTrim([[s*.317,.025,0],[s*.376,.022,-.138],[s*.426,.006,-.35],[s*.419,-.026,-.46]]
+    const wing=clothTrim([[s*.318,.024,0],[s*.378,.020,-.138],[s*.426,.004,-.35],[s*.419,-.026,-.46]]
       .map(p=>new THREE.Vector3(...p)),bronze,.010);
     grp.add(wing);
   }
@@ -1777,15 +1777,75 @@ function detailTailor(model,bones,K){
   }
 }
 
+function attachBlenderVariant(variantGltf, model, rigParent, bones, parts, variant){
+  variantGltf.scene.updateMatrixWorld(true);
+  const skinned = [];
+  const rigNode = variantGltf.scene.getObjectByName('Rig');
+  if(rigNode){
+    rigNode.traverse(o=>{
+      if(o.isSkinnedMesh)skinned.push(o);
+    });
+  }
+  const boundMeshes = [];
+  for(const mesh of skinned){
+    const mappedBones = mesh.skeleton.bones.map(b=>bones[b.name] || b);
+    const inverses = mesh.skeleton.boneInverses.map(m=>m.clone());
+    const bindMatrix = mesh.bindMatrix.clone();
+    mesh.removeFromParent();
+    mesh.position.set(0,0,0);
+    mesh.quaternion.identity();
+    mesh.scale.set(1,1,1);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    rigParent.add(mesh);
+    mesh.bind(new THREE.Skeleton(mappedBones, inverses), bindMatrix);
+    boundMeshes.push(mesh);
+  }
+  // Helper to grab a rigid prop node (Mesh or multi-material Group) by name
+  const takeProp = name=>{
+    const obj = variantGltf.scene.getObjectByName(name);
+    if(!obj)return null;
+    obj.removeFromParent();
+    obj.position.set(0,0,0);
+    obj.quaternion.identity();
+    obj.scale.set(1,1,1);
+    obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
+    return obj;
+  };
+  parts.blenderMeshes = boundMeshes;
+  return {takeProp};
+}
+
 export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).href,variant='A',height=1.45,onSfx=null}={}){
   const V=VARIANTS[variant];if(!V)throw new Error('unknown variant '+variant);
-  const gltf=await new GLTFLoader().loadAsync(url);
+  const loader=new GLTFLoader();
+  const variantUrl=new URL(`./halmae-${variant.toLowerCase()}.glb`,import.meta.url).href;
+  const [gltf,variantGltf]=await Promise.all([loader.loadAsync(url),loader.loadAsync(variantUrl)]);
   const model=gltf.scene;const root=new THREE.Group();root.name='halmae-'+variant;root.add(model);
   const bones={};let mat=null;
   model.traverse(o=>{if(o.isBone)bones[o.name]=o;
     if(o.isMesh){if(!KEEP.test(o.name)){o.visible=false;return;}o.castShadow=true;mat=o.material;}});
   const newMat=mat.clone();newMat.map=recolorTexture(mat.map.image,V.cells,variant==='D');newMat.roughness=.8;
   model.traverse(o=>{if(o.isMesh&&KEEP.test(o.name)){o.material=newMat;if(o.name==='Rogue_Head')dropHair(o);}});
+  // Hide base Rogue torso & legs (replaced by smoothly skinned Blender garments); keep only Rogue bare hands
+  for(const hideName of ['Rogue_Body','Rogue_LegLeft','Rogue_LegRight']){
+    const m=model.getObjectByName(hideName);if(m)m.visible=false;
+  }
+  for(const armName of ['Rogue_ArmLeft','Rogue_ArmRight']){
+    const hand=model.getObjectByName(armName);
+    if(!hand)continue;
+    stripCells(hand,new Set(['5,0','6,0','0,1','1,1','3,0']));
+    const pos=hand.geometry.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i);
+      const taper=.82+.18*THREE.MathUtils.smoothstep(Math.abs(x),.70,.84);
+      pos.setY(i,1.106+(pos.getY(i)-1.106)*taper);
+      pos.setZ(i,pos.getZ(i)*taper);
+    }
+    hand.geometry.computeVertexNormals();
+    hand.geometry.computeBoundingSphere();
+  }
   model.updateMatrixWorld(true);
   const K=surfaceKit(model);
 
@@ -1794,7 +1854,7 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
   const add=(bone,obj,p,r=[0,0,0],s=1)=>{obj.position.set(...p);obj.rotation.set(...r);if(typeof s==='number')obj.scale.setScalar(s);else obj.scale.set(...s);
     obj.traverse(m=>{if(m.isMesh)m.castShadow=bone!==head;});bone.add(obj);return obj;};
   const parts={};
-  if(variant==='D')root.scale.set(1.025,1,.90);
+  if(variant==='D')root.scale.set(1.025,1,.92);
   parts.face=add(head,buildFaceRig(variant,newMat),[0,0,0]);parts.mouth=parts.face.userData.mouth;
   const headMesh=model.getObjectByName('Rogue_Head');
   sculptCheeks(headMesh,head,variant);
@@ -1802,24 +1862,35 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
   parts.face.userData.fitRelief(headMesh);
   // 레이캐스트가 서 있는 자세의 경계 구를 남겨요. 누우면 머리가 그 구 밖으로 나가 가까운 카메라에서 잘려요.
   headMesh.boundingSphere=null;headMesh.boundingBox=null;headMesh.frustumCulled=false;
-  parts.hair=add(head,buildHair(V.hair),[0,0,0]);
+
+  const rigParent=headMesh.parent || model;
+  const {takeProp}=attachBlenderVariant(variantGltf,model,rigParent,bones,parts,variant);
+  parts.hair=new THREE.Group();parts.hair.name='hair-proxy';parts.hair.userData.top=new THREE.Group();
+  head.add(parts.hair);
+
   if(variant==='A'){
-    parts.glasses=add(head,buildSunglasses(),[0,.348,.523],[.12,0,0]);
+    parts.glasses=add(head,buildSunglasses(),[0,.352,.520],[.10,0,0]);
     parts.glasses.userData.nose=parts.glasses.position.clone();parts.glasses.userData.forehead=new THREE.Vector3(0,.66,.46);
-    Object.assign(parts,buildStreetClothes(model,bones,K,variant));
-    parts.fan=buildPaperFan();parts.fan.position.set(-.154,.891,.540);
-    parts.fan.rotation.set(-.16,.21,-.34);K.place(parts.fan,bones.chest);
+    const fan=takeProp('A_PaperFan') || buildPaperFan();
+    fan.visible=false;
+    fan.position.set(-.04,.84,.55);
+    fan.rotation.set(-.22,.16,-.38);
+    parts.fan=fan;
+    K.place(parts.fan,bones.chest);
   }else if(variant==='D'){
     parts.glasses=add(head,buildRoundGlasses(true),[0,.365,.5]);
-    detailTailor(model,bones,K);
   }else{
-    parts.glasses=add(head,buildRoundGlasses(),[0,.315,.50]);
-    Object.assign(parts,buildStreetClothes(model,bones,K,variant));
-    parts.headScarf=add(head,buildForeheadScarf(),[0,0,0]);
-    parts.hat=buildStrawHat();parts.hat.traverse(m=>{if(m.isMesh)m.castShadow=true;});
+    parts.glasses=add(head,buildRoundGlasses(),[0,.325,.505]);
+    const hairTop=takeProp('C_HairTop');
+    if(hairTop){parts.hair.userData.top=hairTop;hairTop.visible=false;head.add(hairTop);}
+    const bandana=takeProp('C_Bandana');
+    if(bandana){parts.headScarf=add(head,bandana,[0,0,0]);}
+    const hat=takeProp('C_StrawHat') || buildStrawHat();
+    parts.hat=hat;
     parts.hat.userData.onHead={p:STRAW_HAT_POSITION.clone(),r:STRAW_HAT_ROTATION.clone()};
-    add(head,parts.hat,STRAW_HAT_POSITION.toArray(),STRAW_HAT_ROTATION.toArray());parts.hair.userData.top.visible=false;
-    parts.hoe=buildHoe();parts.hoe.traverse(m=>{if(m.isMesh)m.castShadow=true;});model.add(parts.hoe);
+    add(head,parts.hat,STRAW_HAT_POSITION.toArray(),STRAW_HAT_ROTATION.toArray());
+    const hoe=takeProp('C_Hoe') || buildHoe();
+    parts.hoe=hoe;parts.hoe.traverse(m=>{if(m.isMesh)m.castShadow=true;});model.add(parts.hoe);
   }
   model.scale.setScalar(height/2.25);
   parts.speech=buildSpeech();parts.speech.position.set(0,2.75,0);model.add(parts.speech);
@@ -1827,7 +1898,7 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
   // 동작
   // The GLB animates head.scale even in Idle. Apply the portrait proportions
   // to every scale key so blending, naps and wake-up retain the same face.
-  const portraitScale=variant==='D' ? [1.015,1.02,.98] : variant==='A' ? [.84,.83,.91] : [.89,.87,.93];
+  const portraitScale=variant==='D' ? [1.015,1.02,.98] : variant==='A' ? [.86,.85,.92] : [.90,.88,.93];
   head.scale.multiply(new THREE.Vector3(...portraitScale));
   const mixer=new THREE.AnimationMixer(model), clips={};
   for(const clip of gltf.animations){

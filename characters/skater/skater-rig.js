@@ -2,6 +2,9 @@ import * as THREE from 'three';
 
 // Degrees relative to the original pocket stance. Left and right are the character's sides.
 export const SKATER_POSE_LIMITS = Object.freeze({
+  torsoPitch: [-16, 22],
+  torsoYaw: [-28, 28],
+  torsoRoll: [-14, 14],
   neckPitch: [-16, 23],
   headPitch: [-24, 42],
   headYaw: [-45, 45],
@@ -10,6 +13,8 @@ export const SKATER_POSE_LIMITS = Object.freeze({
   rightShoulderRaise: [0, 82],
   leftShoulderPitch: [-22, 58],
   rightShoulderPitch: [-22, 58],
+  leftShoulderYaw: [-36, 42],
+  rightShoulderYaw: [-36, 42],
   leftElbowBend: [0, 95],
   rightElbowBend: [0, 95],
   leftWristPitch: [-26, 26],
@@ -46,18 +51,19 @@ export function createSkaterRig(root, torso) {
   }
 
   const chest = bone(torso, 'chest');
-  const neckPart = socket(chest, 'neck', [0, .454, .004], [-.32, .16, 0]);
+  // Non-overlapping exploded-view offsets so all 5 detached parts read clearly at once.
+  const neckPart = socket(chest, 'neck', [0, .454, .004], [0, .235, .02]);
   const neckBase = bone(neckPart, 'neckBase', 0, -.020, 0);
   const neck = bone(neckBase, 'neck', 0, .020, 0);
-  const headPart = socket(neck, 'head', [-.036, .064, -.024], [.34, .11, 0]);
+  const headPart = socket(neck, 'head', [-.036, .064, -.024], [.36, .15, 0]);
   const head = bone(headPart, 'head');
-  const face = socket(head, 'face', [0, 0, 0], [-.29, .025, .19]);
+  const face = socket(head, 'face', [0, 0, 0], [-.35, .15, .06]);
 
   const arms = {};
   for (const [name, side] of [['left', 1], ['right', -1]]) {
-    const part = socket(chest, name + 'Arm', [side * .109, .386, 0], [side * .30, .01, 0]);
-    const anchor = bone(part, name + 'ShoulderBase', 0, .036, 0);
-    const shoulder = bone(anchor, name + 'Shoulder', 0, -.036, 0);
+    const part = socket(chest, name + 'Arm', [side * .109, .386, 0], [side * .34, .01, 0]);
+    const anchor = bone(part, name + 'ShoulderBase', 0, .022, 0);
+    const shoulder = bone(anchor, name + 'Shoulder', 0, -.022, 0);
     const elbow = bone(shoulder, name + 'Elbow', side * .091, -.224, -.004);
     const wrist = bone(elbow, name + 'Wrist', side * -.050, -.124, .076);
     arms[name] = { part, anchor, shoulder, elbow, wrist, side };
@@ -116,6 +122,11 @@ export function createSkaterRig(root, torso) {
 
   function applyPose(time) {
     const r = THREE.MathUtils.degToRad;
+    chest.rotation.set(
+      r(current.torsoPitch),
+      r(current.torsoYaw),
+      r(current.torsoRoll),
+    );
     neck.rotation.x = r(current.neckPitch);
     head.rotation.set(
       .03 + .012 * Math.sin(time * 1.3) + r(current.headPitch),
@@ -123,7 +134,11 @@ export function createSkaterRig(root, torso) {
       -.02 + r(current.headRoll),
     );
     for (const [name, arm] of Object.entries(arms)) {
-      arm.shoulder.rotation.set(-r(current[name + 'ShoulderPitch']), 0, arm.side * r(current[name + 'ShoulderRaise']));
+      arm.shoulder.rotation.set(
+        -r(current[name + 'ShoulderPitch']),
+        arm.side * r(current[name + 'ShoulderYaw']),
+        arm.side * r(current[name + 'ShoulderRaise']),
+      );
       arm.elbow.rotation.x = -r(current[name + 'ElbowBend']);
       arm.wrist.rotation.x = r(current[name + 'WristPitch']);
     }

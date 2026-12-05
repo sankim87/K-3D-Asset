@@ -51,12 +51,15 @@ select{width:100%;margin-bottom:.35rem;font-size:.84rem}
         <button type="button" data-pose="bow" aria-pressed="false">고개 숙이기</button>
         <button type="button" data-pose="raise" aria-pressed="false">팔 들기</button>
         <button type="button" data-pose="bend" aria-pressed="false">팔꿈치 굽히기</button>
+        <button type="button" data-pose="wave" aria-pressed="false">손 흔들기</button>
+        <button type="button" data-pose="look" aria-pressed="false">둘러보기</button>
       </div>
     </section>
     <section aria-labelledby="joint-title">
       <h3 id="joint-title">관절 각도</h3>
       <select id="joint-group" aria-label="조절할 관절">
         <option value="head">머리와 목</option>
+        <option value="torso">몸통</option>
         <option value="left">왼팔</option>
         <option value="right">오른팔</option>
       </select>
@@ -102,15 +105,18 @@ const actor=createSkater();scene.add(actor.root);
 const neutral=actor.rig.getPose();
 const poses={
   idle:{},
-  bow:{neckPitch:15,headPitch:31},
+  bow:{torsoPitch:10,neckPitch:15,headPitch:31},
   raise:{leftShoulderRaise:59,rightShoulderRaise:59,leftShoulderPitch:12,rightShoulderPitch:12},
   bend:{leftShoulderRaise:39,rightShoulderRaise:39,leftElbowBend:67,rightElbowBend:67,leftWristPitch:11,rightWristPitch:11},
+  wave:{torsoRoll:-5,headYaw:-16,headRoll:8,rightShoulderRaise:76,rightShoulderPitch:22,rightElbowBend:72,rightWristPitch:14},
+  look:{torsoYaw:18,headYaw:34,headPitch:-10,leftShoulderRaise:14},
 };
 const armChannels=[
-  ['ShoulderRaise','팔 벌리기'],['ShoulderPitch','팔 앞뒤'],['ElbowBend','팔꿈치'],['WristPitch','손목'],
+  ['ShoulderRaise','팔 벌리기'],['ShoulderPitch','팔 앞뒤'],['ShoulderYaw','팔 돌리기'],['ElbowBend','팔꿈치'],['WristPitch','손목'],
 ];
 const jointGroups={
   head:[['neckPitch','목 기울기'],['headPitch','고개 숙이기'],['headYaw','좌우 돌리기'],['headRoll','옆으로 기울이기']],
+  torso:[['torsoPitch','앞뒤 숙이기'],['torsoYaw','좌우 비틀기'],['torsoRoll','옆으로 기울이기']],
   left:armChannels.map(([channel,label])=>['left'+channel,label]),
   right:armChannels.map(([channel,label])=>['right'+channel,label]),
 };
