@@ -14,20 +14,20 @@ const CELL=(c,r)=>`${c},${r}`;
 const VARIANTS={
   A:{ // 시장 패셔니스타
     label:'A 시장 패셔니스타',
-    cells:{'0,0':'#ffe3d2','2,0':'#2a1d1a','3,0':'#e0b13a','5,0':'#1fb3a5','6,0':'#1fb3a5',
+    cells:{'0,0':'#ead6c8','2,0':'#2a1d1a','3,0':'#e0b13a','5,0':'#1fb3a5','6,0':'#1fb3a5',
       '0,1':'#ff3d8b','1,1':'#21c7b5','7,1':'#ffffff','5,2':'#ffdcc6','3,2':'#f4f1ea'},
     pattern:{cell:'7,1',kind:'mompe',scale:3.2},
     hair:'perm'
   },
   D:{
     label:'D 동네 양장점 할머니',
-    cells:{'0,0':'#fde0cc','2,0':'#39302e','3,0':'#c79a4e','5,0':'#862e4e','6,0':'#862e4e',
+    cells:{'0,0':'#ffe8d3','2,0':'#39302e','3,0':'#c79a4e','5,0':'#862e4e','6,0':'#862e4e',
       '0,1':'#8b3050','1,1':'#8b3050','7,1':'#473f42','5,2':'#fbd8c2','3,2':'#6a304e'},
     hair:'chignon'
   },
   C:{ // 로큰롤 농사 할매
     label:'C 로큰롤 농사 할매',
-    cells:{'0,0':'#fde0cc','2,0':'#2a1d1a','3,0':'#c9c9c9','5,0':'#3f5f8f','6,0':'#e9dcc0',
+    cells:{'0,0':'#ecd5c5','2,0':'#2a1d1a','3,0':'#c9c9c9','5,0':'#3f5f8f','6,0':'#e9dcc0',
       '0,1':'#5d86bd','1,1':'#d8342c','7,1':'#8a7a55','5,2':'#fbd8c2','3,2':'#d62828'},
     pattern:null,
     hair:'short'
@@ -110,8 +110,13 @@ function sculptCheeks(mesh,head,variant){
   const fullness=variant==='A' ? .032 : variant==='C' ? .020 : .027;
   for(let i=0;i<positions.count;i++){
     point.fromBufferAttribute(positions,i).applyMatrix4(toHead);
-    if(point.z<.18)continue;
     const x=Math.abs(point.x), y=point.y;
+    if(variant!=='D'){
+      // The source portraits narrow progressively below the cheekbone.
+      const lower=1-THREE.MathUtils.smoothstep(y,.005,.36);
+      point.x*=1-.29*lower;
+      point.y-=.045*lower*Math.max(0,1-x/.38);
+    }
     const cheek=Math.exp(-(((x-.265)/.098)**2+((y-.225)/.082)**2));
     const jaw=Math.exp(-(((x-.245)/.13)**2+((y-.098)/.072)**2));
     const front=THREE.MathUtils.smoothstep(point.z,.18,.35);
@@ -216,12 +221,12 @@ function buildHair(style) {
   top.name = 'perm-crown';
   hair.userData.top = top;
 
-  const shadow = new THREE.Color(swept ? '#4e4546' : silver ? '#8b8582' : '#2a2224');
-  const mid = new THREE.Color(swept ? '#7c7270' : silver ? '#d5d1ca' : '#655452');
-  const highlight = new THREE.Color(swept ? '#9a908d' : silver ? '#ece9e2' : '#7b6764');
+  const shadow = new THREE.Color(swept ? '#605355' : silver ? '#81766d' : '#211b19');
+  const mid = new THREE.Color(swept ? '#867676' : silver ? '#b5a79c' : '#392f2a');
+  const highlight = new THREE.Color(swept ? '#a39391' : silver ? '#e2d9cb' : '#62524a');
   const material = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86,flatShading:true});
-  const height = swept ? .492 : silver ? .410 : .472;
-  const width = swept ? .542 : silver ? .488 : .506;
+  const height = swept ? .475 : silver ? .394 : .421;
+  const width = swept ? .542 : silver ? .488 : .539;
   const depth = swept ? .518 : silver ? .480 : .494;
   const centerY = swept ? .508 : .502;
   const centerZ = swept ? -.072 : -.074;
@@ -239,8 +244,8 @@ function buildHair(style) {
     const templeDip = (swept ? .195 : silver ? .235 : .164)*front**.45*Math.sin(angle)**2;
     // D gets an asymmetric curved side-part framing the forehead like tailor-D.webp
     const part = swept
-      ? (.095*Math.exp(-((angle + .42)**2)/.18) - .072*Math.exp(-((angle - .55)**2)/.32))*front
-      : .028*Math.cos(7*angle+.5)*front;
+      ? (.139*Math.exp(-((angle - .18)**2)/.27) - .065*Math.exp(-((angle + .90)**2)/.22))*front
+      : ((silver ? .098 : .118)*Math.exp(-((angle-.22)**2)/.37)+.020*Math.cos(7*angle+.5))*front;
     const hem = part + (swept ? .115 : silver ? .182 : .148) + (swept ? .425 : .431)*front**.55
       + (swept ? .155 : .208)*temple + bend + .018*Math.sin(angle+.5)*front - templeDip;
     return Math.acos(THREE.MathUtils.clamp((hem-centerY)/height,-.98,.98));
@@ -254,15 +259,15 @@ function buildHair(style) {
     const sx = Math.sin(angle)*sinP, sy = cosP, sz = Math.cos(angle)*sinP;
     if (swept) {
       angle=Math.atan2(Math.sin(angle),Math.cos(angle));
-      // Smooth combed waves sweeping back from the side part (-0.42 rad) toward the nape bun
+      // Tilt the combed sections from the side part toward the low bun.
       const poleFade = THREE.MathUtils.smoothstep(polar, .08, .52);
-      const streak = Math.sin(7.5*(sx + .35*sy) + 5.2*sz + 1.4*Math.sin(3.2*sz));
-      const sideWave = Math.sin(4.2*sz - 3.6*sy + 1.8*sx) * poleFade;
+      const streak = Math.cos(6.5*sx + 10.5*sy - 4.2*sz + 2.6*Math.sin(2.3*sx+sz));
+      const sideWave = Math.sin(3.8*sz - 4.8*sy + 2.5*sx) * poleFade;
       // Lush wavy crest above the right-front & left-front temples (tailor-D silhouette!)
-      const frontLobeL = Math.exp(-((angle - .68)**2)/.42) * Math.exp(-((polar - .78)**2)/.26);
+      const frontLobeL = Math.exp(-((angle + .54)**2)/.42) * Math.exp(-((polar - .78)**2)/.26);
       const frontLobeR = Math.exp(-((angle + .95)**2)/.36) * Math.exp(-((polar - .82)**2)/.24);
-      const partDip = Math.exp(-((angle + .40)**2)/.09) * Math.exp(-((polar - .68)**2)/.22);
-      const volume = .038*sideWave + .074*frontLobeL + .056*frontLobeR - .046*partDip;
+      const partDip = Math.exp(-((angle - .18)**2)/.09) * Math.exp(-((polar - .68)**2)/.22);
+      const volume = .028*streak + .033*sideWave + .074*frontLobeL + .056*frontLobeR - .046*partDip;
       const shade = THREE.MathUtils.clamp(.5 + .40*streak + .20*sideWave, 0, 1);
       return {disp: volume, shade};
     }
@@ -272,19 +277,23 @@ function buildHair(style) {
     const c1 = Math.sin(f1*sx + 4.4*sz + .8*sy) * Math.cos(f1*sy - 4.2*sx + .6*sz);
     const c2 = Math.sin(f2*sz - 5.4*sy + 3.6*sx) * Math.cos(5.2*sx + 4.8*sz);
     const c3 = Math.cos(7.2*(sx - sz) + 4.5*sy);
-    const puffs = .55*c1 + .30*c2 + .15*c3;
+    // Curved ridges and narrow shaded returns within each continuous curl clump.
+    const curlPhase=(silver ? 12 : 10)*sx + 6*sz + 2.2*Math.sin(5*sy-3*sz)
+      + 1.8*Math.cos(4*sx+3*sy);
+    const curl=Math.cos(curlPhase);
+    const puffs=.49*c1+.26*c2+.13*c3+.25*curl;
     // Gentle side-swept top loft over the forehead like halmae-perm-study.webp
     const crownLoft = Math.max(0, sy) * (.028 + .022*Math.sin(angle + .6));
     const amp = silver ? .062 : .076;
     const disp = amp * (puffs + .22) * (.45 + .55*sinP) + crownLoft;
-    const shade = THREE.MathUtils.clamp(.52 + .52*puffs, 0, 1);
+    const shade = THREE.MathUtils.clamp(.52 + .60*puffs + .14*Math.cos(2*curlPhase-.65), 0, 1);
     return {disp, shade};
   }
 
   // Sculpt the partings into a continuous surface so the locks meet cleanly.
   function lockRelief(angle,u){
     const count=swept ? 7 : silver ? 10 : 8;
-    const sweep=swept ? 1.06*Math.cos(angle+.45)*u :
+    const sweep=swept ? 1.32*Math.cos(angle+.45)*u :
       .26*Math.sin(u*tau*1.20+angle)+.12*Math.sin(2*angle-u*3);
     const phase=count*(angle-sweep);
     const envelope=THREE.MathUtils.smoothstep(u,.05,.31);
@@ -297,7 +306,7 @@ function buildHair(style) {
     const sinPolar = Math.sin(polar);
     const x = Math.sin(angle)*sinPolar;
     const z = Math.cos(angle)*sinPolar;
-    const disp=waveValue(angle,polar).disp+(swept ? .033 : silver ? .024 : .043)*lockRelief(angle,polar/hem);
+    const disp=waveValue(angle,polar).disp+(swept ? .014 : silver ? .022 : .035)*lockRelief(angle,polar/hem);
     const edge = THREE.MathUtils.smoothstep(polar/hem,.56,1);
     const nape = napeWeight(angle)*edge;
     const rear = -Math.cos(angle);
@@ -309,7 +318,9 @@ function buildHair(style) {
     const drop = nape*((swept ? .110 : silver ? .111 : .099)+scallop) + (swept ? .142 : .157)*behindEar + .042*templeJoin;
     const taper = nape*nape*(swept ? .052 : .041);
     // Slight cozy cheek-framing fullness on D's sides
-    const sideFull = swept ? .032 * Math.abs(x) * sinPolar : 0;
+    const sideFull = swept ? .032*Math.abs(x)*sinPolar :
+      (silver ? .015 : .047)*Math.exp(-((polar-1.29)**2)/.15)
+      -.055*THREE.MathUtils.smoothstep(polar,1.83,2.55);
     return target.set(
       (width+disp+sideFull-taper)*x + (swept ? .008 : silver ? .020 : -.019)*Math.cos(polar)**2,
       centerY+height*Math.cos(polar) + (swept ? .014 : .023)*x + disp*.75 - drop,
@@ -322,7 +333,7 @@ function buildHair(style) {
     surface.colors.push(color.r,color.g,color.b);
   }
 
-  const sides=swept ? 48 : 64, rows=18;
+  const sides=swept ? 36 : 64, rows=swept ? 14 : 18;
   const point = new THREE.Vector3(), color = new THREE.Color();
   for(let row=0;row<=rows+1;row++){
     const u = Math.min(1,row/rows);
@@ -336,7 +347,7 @@ function buildHair(style) {
         point.z=centerZ+(point.z-centerZ)*inset;
         point.y-=THREE.MathUtils.lerp(silver ? .078 : .052,.022,napeWeight(angle));
       }
-      const shade=THREE.MathUtils.clamp(waveValue(angle,polar).shade+.21*lockRelief(angle,u),0,1);
+      const shade=THREE.MathUtils.clamp(waveValue(angle,polar).shade+.16*lockRelief(angle,u),0,1);
       if (shade > .65) color.copy(mid).lerp(highlight, (shade - .65)/.35);
       else color.copy(shadow).lerp(mid, .18 + .82*(shade/.65));
       addVertex(cap,point,color);
@@ -384,7 +395,7 @@ function buildHair(style) {
       const a=Math.atan2(x,z);
       const wrap=Math.cos(4*a + 5.0*y);
       const twist=Math.sin(2*a - 3.2*y);
-      const radius=1 + .085*(1-y*y)*wrap + .035*twist;
+      const radius=1 + .061*(1-y*y)*wrap + .035*twist;
       knot.setXYZ(i,x*radius,y*(1+.04*(1-y*y)*wrap),z*radius);
       const sh=THREE.MathUtils.clamp(.48 + .38*wrap + .14*twist, 0, 1);
       if(sh>.65) cTmp.copy(mid).lerp(highlight,(sh-.65)/.35);
@@ -395,8 +406,8 @@ function buildHair(style) {
     coil.computeVertexNormals();
     const bun=new THREE.Mesh(coil,material);
     bun.name='low-chignon';
-    bun.scale.set(.268,.212,.220);
-    bun.position.set(.055,.216,-.476);
+    bun.scale.set(.285,.220,.242);
+    bun.position.set(.070,.235,-.486);
     bun.rotation.set(-.10,.08,.18);
     hair.add(bun);
     const tie=new THREE.Mesh(new THREE.TorusGeometry(.168,.028,6,18),M('#453c3d'));
@@ -546,7 +557,7 @@ function buildFaceRig(variant,skinMat){
   const skinHex=variant==='A'?'#ffe0cc':'#fbdcc6';
   const skin=skinMat,skinS=M(variant==='A'?'#f3c2aa':'#eebfa5',{flat:false,opacity:.55});
   const line=M('#bb8972',{flat:false}),lip=M('#ac6565',{flat:false}),dark=M('#5a1f26',{flat:false}),tooth=M('#fff8ec',{flat:false});
-  const lidM=M(variant==='A'?'#f4c9ad':'#edc2a5',{flat:false}),lash=M('#513a34',{flat:false}),browM=M(variant==='A'?'#493b39':'#95877c');
+  const lidM=M(variant==='D'?'#edc2a5':'#d7af95',{flat:false}),lash=M('#513a34',{flat:false}),browM=M(variant==='A'?'#493b39':'#95877c');
   // --- 코: 미간에서 내려오는 콧대 + 둥근 코끝 + 콧방울 + 콧구멍. 눈머리 쪽 그늘로 눈과 이어요.
   const nose=new THREE.Group();nose.name='nose';grp.add(nose);
   const bridge=new THREE.Mesh(sk(new THREE.CapsuleGeometry(.028,.12,4,8)),skin);bridge.position.set(0,.335,.47);bridge.rotation.x=-.42;nose.add(bridge);
@@ -570,7 +581,7 @@ function buildFaceRig(variant,skinMat){
   // --- 이마 주름 (놀라면 진해지고 많아져요)
   const fw=[];for(const [y,w] of [[.5,.17],[.555,.13],[.6,.1]]){const t=new THREE.Mesh(new THREE.TorusGeometry(w,.004,4,18,Math.PI*.5),line);t.position.set(0,y-w*.8,.455);t.rotation.z=Math.PI*.25;grp.add(t);fw.push(t);}
   for(const x of [-.14,.14]){const t=new THREE.Mesh(new THREE.TorusGeometry(.08,.008,4,10,Math.PI*.45),line);t.position.set(x*1.05,.17,.47);t.rotation.z=x>0?-.35:Math.PI*.8;grp.add(t);}
-  const crows=[];for(const sd of [-1,1]){for(const k of [-1,0,1]){const c=new THREE.Mesh(new THREE.BoxGeometry(.041,.004,.005),line);c.position.set(sd*.275,.37+k*.028,.39);c.rotation.set(0,sd*.9,k*.35*sd);grp.add(c);crows.push(c);}
+  const crows=[];for(const sd of [-1,1]){for(const k of [-1,0,1]){const c=new THREE.Mesh(new THREE.BoxGeometry(.041,.004,.005),line);c.position.set(sd*.275,(variant==='D' ? .37 : .405)+k*.028,.39);c.rotation.set(0,sd*.9,k*.35*sd);grp.add(c);crows.push(c);}
     // A shallow under-eye fold, tapered into the cheek at both ends.
     const pad=new THREE.PlaneGeometry(.122,.032,8,4);
     const pos=pad.attributes.position;
@@ -580,17 +591,19 @@ function buildFaceRig(variant,skinMat){
       pos.setXYZ(i,pos.getX(i),v*.015*taper+.015*u*u+.005*sd*u,
         .022*taper*(1-v*v)-.007);
     }
-    const bag=new THREE.Mesh(sk(pad),skin);bag.position.set(sd*.175,.292,.45);
+    const bag=new THREE.Mesh(sk(pad),skin);bag.position.set(sd*.175,variant==='D' ? .292 : .326,.45);
     grp.add(bag);
   }
   const chin=new THREE.Mesh(new THREE.TorusGeometry(.06,.008,4,10,Math.PI*.6),line);chin.position.set(0,.045,.4);chin.rotation.z=Math.PI*1.2;grp.add(chin);
   const relief=grp.children.slice(reliefStart);
   // --- 눈
   const eyes=[];
+  const eyeLift=variant==='D' ? 0 : .035;
   for(const sd of [-1,1]){
     const eye=makeEye(sd,variant,{lid:lidM,lash,fold:line});
+    eye.group.position.y+=eyeLift;
     grp.add(eye.group);
-    const b=new THREE.Group();b.position.set(sd*.175,.475,.425);grp.add(b);
+    const b=new THREE.Group();b.position.set(sd*.175,.475+eyeLift,.425);grp.add(b);
     // One raised arch per brow with a fuller inner end and a fine tail.
     const arch=new THREE.CatmullRomCurve3([[-.058,0],[-.027,.012],[.009,.016],[.043,.010],[.066,-.001]]
       .map(([x,y])=>new THREE.Vector3(x*sd,y,-.09*x)));
@@ -614,13 +627,14 @@ function buildFaceRig(variant,skinMat){
   // Two tapered lips share the corner points; the central groove stays in shadow.
   for(const [name,bend,tilt] of [['smile',.017,0],['frown',-.015,0],['smirk',.010,.014]]){
     const lips=new THREE.Group();
+    const tailorSmile=variant==='D' && name==='smile';
     for(const upper of [false,true]){
       const vertices=[],indices=[];
       for(let i=0;i<=16;i++){
-        const x=i/8-1, pad=1-x*x, y=bend*x*x+tilt*x;
+        const x=i/8-1, pad=1-x*x, y=(tailorSmile ? .030 : bend)*x*x+tilt*x;
         const thick=upper ? .012*(1-.4*Math.exp(-25*x*x)) : -.016;
         for(const [dy,z] of [[0,0],[thick*.5,.007],[thick,-.002]])
-          vertices.push(x*.064,y+dy*pad,z*pad-.005*x*x);
+          vertices.push(x*(tailorSmile ? .082 : .064),y+dy*pad,z*pad-.005*x*x);
         if(i>0) for(let j=0;j<2;j++){
           const n=3*i+j;
           if(upper) indices.push(n-3,n,n-2,n,n+1,n-2);
@@ -671,8 +685,8 @@ function buildFaceRig(variant,skinMat){
   let blinkWeight=0;
   const apply=(P)=>{
     for(const E of eyes){const L=E.sd<0;const o=L?P.oL:P.oR;
-      E.eye.pose(o*(1-blinkWeight),P.happy,P.lx,P.iris);const i=L?0:1;
-      E.brow.rotation.z=P.bT[i]*E.sd*-1;E.brow.position.y=.475+P.bY[i];}
+      E.eye.pose(o*(variant==='D' ? 1 : .84)*(1-blinkWeight),P.happy,P.lx,P.iris);const i=L?0:1;
+      E.brow.rotation.z=P.bT[i]*E.sd*-1;E.brow.position.y=.475+eyeLift+P.bY[i];}
     for(const k in shapes)shapes[k].visible=k===P.mouth;
     for(const c of cheeks){c.material.opacity=Math.min(1,.4+.6*P.blush);}
     fw.forEach((t,i)=>{t.visible=P.fw>i*.5;t.scale.setScalar(1+(P.fw-1)*.08);});
@@ -695,7 +709,7 @@ function buildFaceRig(variant,skinMat){
       local.copy(brow.position);local.z=1.4;
       ray.set(grp.localToWorld(local),dir);
       const hit=ray.intersectObjects(skinSurfaces,false)[0];
-      if(hit)brow.position.z=grp.worldToLocal(hit.point).z+.001;
+      if(hit)brow.position.z=grp.worldToLocal(hit.point).z-(variant==='C' ? .012 : 0);
     }
     for(const mark of relief){
       const pos=mark.geometry.attributes.position;
@@ -732,7 +746,7 @@ function buildRoundGlasses(tailor=false){
   const rimMat=tailor ? M('#252022',{r:.42,m:.25,flat:false}) : M('#3a3a3a',{r:.4,m:.5,flat:false});
   const lens=M('#e8f4ff',{opacity:.22,r:.05,flat:false});
   const gold=M('#c99c52',{m:.58,r:.32,flat:false});
-  const radius=tailor ? .108 : .10, tube=tailor ? .0145 : .012, sep=tailor ? .146 : .14;
+  const radius=tailor ? .119 : .10, tube=tailor ? .0145 : .012, sep=tailor ? .146 : .14;
   for(const x of [-sep,sep]){
     const rim=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,24),rimMat);rim.position.x=x;grp.add(rim);
     const l=new THREE.Mesh(new THREE.CircleGeometry(radius-.005,22),lens);l.position.set(x,0,-.004);grp.add(l);
@@ -946,9 +960,9 @@ function makeKnitTextures({base='#8c2f4f',dark='#6b203a',light='#a84266',ribbed=
       }
       for(let r=0;r<rows;r++){
         const y=r*rh;
-        cx.strokeStyle=light;cx.globalAlpha=.34;cx.lineWidth=2.1;
+        cx.strokeStyle=light;cx.globalAlpha=.48;cx.lineWidth=2.1;
         cx.beginPath();cx.moveTo(x+2,y+2);cx.lineTo(x+cw*.5,y+rh-1);cx.lineTo(x+cw-2,y+2);cx.stroke();
-        cx.strokeStyle=dark;cx.globalAlpha=.32;cx.lineWidth=1.5;
+        cx.strokeStyle=dark;cx.globalAlpha=.42;cx.lineWidth=1.5;
         cx.beginPath();cx.moveTo(x+1,y+rh*.5);cx.lineTo(x+cw*.5,y+rh+1);cx.lineTo(x+cw-1,y+rh*.5);cx.stroke();
         bx.strokeStyle='#dcdcdc';bx.lineWidth=2.0;
         bx.beginPath();bx.moveTo(x+2,y+2);bx.lineTo(x+cw*.5,y+rh-1);bx.lineTo(x+cw-2,y+2);bx.stroke();
@@ -1005,7 +1019,7 @@ function makeSlacksTexture(){
   const S=128;
   const cv=document.createElement('canvas');cv.width=cv.height=S;
   const c=cv.getContext('2d');
-  c.fillStyle='#4a4142';c.fillRect(0,0,S,S);
+  c.fillStyle='#554943';c.fillRect(0,0,S,S);
   c.strokeStyle='rgba(255,245,235,.06)';c.lineWidth=1;
   for(let i=-S;i<S*2;i+=6){c.beginPath();c.moveTo(i,0);c.lineTo(i+S,S);c.stroke();}
   c.strokeStyle='rgba(15,10,12,.09)';
@@ -1118,10 +1132,10 @@ function detailTailor(model,bones,K){
     if(leg)stripCells(leg,new Set(['3,2']));
   }
 
-  const knit=makeKnitTextures({base:'#8c2f4f',dark:'#671e38',light:'#ad466a',ribbed:false,repeatX:6,repeatY:4});
+  const knit=makeKnitTextures({base:'#973450',dark:'#72243e',light:'#b6496b',ribbed:false,repeatX:1.8,repeatY:1.2});
   const ribTex=makeKnitTextures({base:'#7d2746',dark:'#5d1a32',light:'#9d3b5d',ribbed:true,repeatX:10,repeatY:1.5});
   const cuffTex=makeKnitTextures({base:'#7d2746',dark:'#5d1a32',light:'#9d3b5d',ribbed:true,repeatX:4,repeatY:1.2});
-  const sleeveTex=makeKnitTextures({base:'#8c2f4f',dark:'#671e38',light:'#ad466a',ribbed:false,repeatX:3,repeatY:2.2});
+  const sleeveTex=makeKnitTextures({base:'#973450',dark:'#72243e',light:'#b6496b',ribbed:false,repeatX:3,repeatY:2.2});
   const tapeTex=makeTapeTexture();
   const ginghamTex=makeGinghamTexture();
   const slacksTex=makeSlacksTexture();
@@ -1143,12 +1157,21 @@ function detailTailor(model,bones,K){
     [.800,.426,.386],[.950,.384,.368],[1.075,.324,.344],
     [1.148,.244,.276],[1.195,.186,.210],[1.228,.168,.182]
   ];
+  // Short cardigan rises above the trouser hips. Keep the pockets, buttons
+  // and tape on that same fitted surface as the hem is raised.
+  function coatHeight(y){
+    return y+.080*(1-THREE.MathUtils.smoothstep(y,.43,.96));
+  }
   function surface(angle,y,offset){
+    y=coatHeight(y);
     const i=outline.findIndex(row=>row[0]>=y);
     const upper=outline[i<0?outline.length-1:i], lower=outline[Math.max(0,i-1)];
     const t=upper===lower?0:THREE.MathUtils.clamp((y-lower[0])/(upper[0]-lower[0]),0,1);
     const w=THREE.MathUtils.lerp(lower[1],upper[1],t);
-    const d=THREE.MathUtils.lerp(lower[2],upper[2],t);
+    const back=Math.max(0,-Math.cos(angle));
+    const gather=Math.exp(-((y-.62)**2)/.019)*back;
+    const d=THREE.MathUtils.lerp(lower[2],upper[2],t)
+      + .027*gather*Math.cos(7*angle+y*3);
     return new THREE.Vector3((w+offset)*Math.sin(angle),y,-.028+(d+offset)*Math.cos(angle));
   }
   function panel(rows,steps,material,offset,{uvU=1,uvV=1,thick=0}={}){
@@ -1337,7 +1360,7 @@ function detailTailor(model,bones,K){
     tapeSpine.push({p,n,s});
   }
   const tPos=[], tUv=[], tIdx=[];
-  const halfW=.033, thickT=.009;
+  const halfW=.044, thickT=.009;
   for(let i=0;i<=tapeSamples;i++){
     const cur=tapeSpine[i];
     const prev=tapeSpine[Math.max(0,i-1)].p;
@@ -1412,7 +1435,7 @@ function detailTailor(model,bones,K){
 
   // Subtle dark inner lining inside cardigan waist so lying-down (nap) views don't see hollow interior
   const liner=new THREE.Mesh(new THREE.CylinderGeometry(.39,.40,.04,24),M('#3a2c31',{flat:false}));
-  liner.position.set(0,.445,-.028);liner.scale.set(1,1,.88);
+  liner.position.set(0,coatHeight(.445),-.028);liner.scale.set(1,1,.88);
   K.place(liner,bones.chest);
 
   // 6. Tailored charcoal-brown wool slacks with knee-joint overlap & turned-up trouser cuffs + sculpted plum horsebit loafers!
@@ -1421,11 +1444,12 @@ function detailTailor(model,bones,K){
     const sSign=side==='l'?1:-1;
     const x=sSign*.170;
     for(const [bone,profile] of [
-      ['upperleg',[[.01,.245],[.124,.258],[.136,.285],[.150,.345],[.168,.495],[.148,.560]]],
+      ['upperleg',[[.01,.245],[.124,.258],[.136,.285],[.150,.345],[.174,.535],[.156,.635]]],
       ['lowerleg',[[.136,.130],[.146,.136],[.148,.190],[.136,.196],[.135,.270],[.140,.330],[.124,.358],[.01,.368]]]
     ]){
       const legGeo=new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),16);
       const legMesh=new THREE.Mesh(legGeo,charcoal);
+      legMesh.scale.set(1.12,1,1.10);
       legMesh.position.x=x;
       K.place(legMesh,bones[bone+side]);
     }
@@ -1461,7 +1485,7 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
   const add=(bone,obj,p,r=[0,0,0],s=1)=>{obj.position.set(...p);obj.rotation.set(...r);if(typeof s==='number')obj.scale.setScalar(s);else obj.scale.set(...s);
     obj.traverse(m=>{if(m.isMesh)m.castShadow=bone!==head;});bone.add(obj);return obj;};
   const parts={};
-  if(variant==='D')head.scale.x*=1.09;
+  if(variant==='D')root.scale.set(1.025,1,.90);
   parts.face=add(head,buildFaceRig(variant,newMat),[0,0,0]);parts.mouth=parts.face.userData.mouth;
   const headMesh=model.getObjectByName('Rogue_Head');
   sculptCheeks(headMesh,head,variant);
@@ -1512,7 +1536,20 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
   parts.speech=buildSpeech();parts.speech.position.set(0,2.75,0);model.add(parts.speech);
 
   // 동작
-  const mixer=new THREE.AnimationMixer(model);const clips={};for(const c of gltf.animations)clips[c.name]=c;
+  // The GLB animates head.scale even in Idle. Apply the portrait proportions
+  // to every scale key so blending, naps and wake-up retain the same face.
+  const portraitScale=variant==='D' ? [1.015,1.02,.98] : [.86,1.17,.98];
+  head.scale.multiply(new THREE.Vector3(...portraitScale));
+  const mixer=new THREE.AnimationMixer(model), clips={};
+  for(const clip of gltf.animations){
+    const track=clip.tracks.find(track=>track.name===head.name+'.scale');
+    if(track){
+      // GLTFLoader can share a sampler's values across animations.
+      track.values=track.values.slice();
+      for(let i=0;i<track.values.length;i++)track.values[i]*=portraitScale[i%3];
+    }
+    clips[clip.name]=clip;
+  }
   let current=null;
   const play=(name,{loop=true,fade=.2,speed=1}={})=>{const a=mixer.clipAction(clips[name]);a.reset();a.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,Infinity);
     a.clampWhenFinished=!loop;a.timeScale=speed;if(current&&current!==a){if(fade>0)a.crossFadeFrom(current,fade,false);else current.stop();}a.play();current=a;return a;};

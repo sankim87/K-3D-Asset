@@ -90,13 +90,13 @@ function buildCapVisor() {
       const a = THREE.MathUtils.lerp(startA, endA, v);
       const centerWeight = Math.sin(v * Math.PI);
       // Rounded baseball bill silhouette peaking cleanly at rear center
-      const reach = 0.004 + u * (0.025 + 0.168 * Math.pow(centerWeight, 0.58));
+      const reach = -0.014 + u * (0.043 + 0.168 * Math.pow(centerWeight, 0.58));
       // Slight gentle pinch inward in X near the tip like a real curved baseball bill
       const xRad = 0.184 + reach * (0.72 + 0.18 * centerWeight);
       const zRad = 0.178 + reach;
       // Gently cupped transversely & sloped cleanly downward
       const cup = -0.022 * u * (1 - centerWeight * centerWeight);
-      const slope = -u * (0.040 + 0.026 * centerWeight) - 0.014 * u * u * centerWeight;
+      const slope = -u * (0.040 + 0.026 * centerWeight) - 0.058 * u * u * centerWeight;
       const thick = THREE.MathUtils.lerp(0.013, 0.008, u) * (0.6 + 0.4 * centerWeight);
       const x = Math.sin(a) * xRad;
       const z = Math.cos(a) * zRad;
@@ -131,6 +131,11 @@ function buildCapVisor() {
     const t0 = c, t1 = c + 1;
     const b0 = countPerSide + t0, b1 = countPerSide + t1;
     idx.push(t0, t1, b0, t1, b1, b0);
+  }
+  for(let row=0;row<rows;row++){
+    const left=row*cols, right=left+segs;
+    idx.push(left, left+countPerSide, left+cols, left+cols, left+countPerSide, left+cols+countPerSide);
+    idx.push(right, right+cols, right+countPerSide, right+cols, right+cols+countPerSide, right+countPerSide);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -302,7 +307,7 @@ function buildHighTop(materials, side) {
         const y=THREE.MathUtils.lerp(lower.y,upper.y,t)+.002;
         const depth=upperDepth(x,y,THREE.MathUtils.lerp(lower.z,upper.z,t));
         const z=depth+.004+arch*(side>0?.007:.001);
-        rings.push([[x,y-.004,z-.002],[x,y+.004,z-.002],[x,y+.004,z+.002],[x,y-.004,z+.002]]);
+        rings.push([[x,y-.006,z-.002],[x,y+.006,z-.002],[x,y+.006,z+.002],[x,y-.006,z+.002]]);
       }
       shoe.add(new THREE.Mesh(loft(rings,{flip:side>0}),materials.lace));
     }
@@ -313,28 +318,28 @@ function buildHighTop(materials, side) {
 export function createSkater({height=1.54}={}) {
   const root = new THREE.Group();
   root.name = 'alley-skater';
-  root.scale.setScalar(height / 1.54);
+  root.scale.set(1.16,1,.93).multiplyScalar(height / 1.54);
 
   const palette = {
     hand:     0xc49c82,
-    skin:     0x201a1c,
-    hair:     0x292224,
-    hairLight:0x393033,
-    cap:      0x6b5c54,
+    skin:     0x302526,
+    hair:     0x302726,
+    hairLight:0x463837,
+    cap:      0x765f58,
     capDark:  0x544741,
     band:     0x857369,
-    shirt:    0x564844,
+    shirt:    0x514342,
     shirtIn:  0x2c2423,
     sleeve:   0x382f2e,
-    shorts:   0x4b3e3a,
-    pocket:   0x544641,
-    flap:     0x5c4d47,
-    shoes:    0x3a3133,
+    shorts:   0x524541,
+    pocket:   0x514039,
+    flap:     0x68544c,
+    shoes:    0x4a3834,
     shoeTrim: 0x473d3f,
-    sole:     0xcbb39b,
+    sole:     0xa68c7c,
     soleDark: 0x998470,
     lace:     0xdfd0be,
-    sock:     0xcbb8a2,
+    sock:     0xb89f8b,
   };
   const materials = Object.fromEntries(
     Object.entries(palette).map(([name, color]) => [
@@ -368,16 +373,24 @@ export function createSkater({height=1.54}={}) {
   const legsRoot = group(root, 0, 0, 0);
   // Relaxed athletic stance matching skater-I.webp (left leg slightly forward-out, right planted)
   const legSpecs = [
-    {side: -1, x: -0.098, z: -0.032, yaw: -0.28, leanZ: -0.068, leanX:  0.035},
-    {side:  1, x:  0.100, z:  0.042, yaw:  0.22, leanZ:  0.072, leanX: -0.045},
+    {side: -1, x: -0.117, z: 0.019, yaw: -0.28, leanZ: -0.068, leanX:  0.035},
+    {side:  1, x:  0.119, z: -0.009, yaw:  0.22, leanZ:  0.072, leanX: -0.045},
   ];
   for (const spec of legSpecs) {
     const leg = group(legsRoot, spec.x, 0, spec.z);
     leg.rotation.y = spec.yaw;
 
     const shoe = buildHighTop(materials, spec.side);
+    shoe.rotation.y=spec.side>0 ? .53 : -.10;
+    shoe.scale.set(1.18,1.05,1.08);
+    shoe.position.z=-.018;
     leg.add(shoe);
 
+    // Keep the sole planted while the unloaded leg leans in from the ankle.
+    const calfAxis=group(leg,0,.15,0);
+    calfAxis.rotation.z=spec.side<0 ? -.115 : -.025;
+    calfAxis.rotation.x=spec.side<0 ? .075 : .025;
+    const legCloth=group(calfAxis,0,-.15,0);
     // Slim dark lower calf
     const calfRings = [];
     for (const [y, r] of [[0.14, 0.031], [0.22, 0.033], [0.34, 0.039], [0.46, 0.045]]) {
@@ -388,7 +401,7 @@ export function createSkater({height=1.54}={}) {
       }
       calfRings.push(ring);
     }
-    addMesh(leg, loft(calfRings, {closed: true}), 'skin');
+    addMesh(legCloth, loft(calfRings, {closed: true}), 'skin');
 
     // Crinkled slouched cream socks
     const sockRings = [];
@@ -411,10 +424,13 @@ export function createSkater({height=1.54}={}) {
       }
       sockRings.push(ring);
     }
-    addMesh(leg, loft(sockRings, {closed: true}), 'sock');
+    addMesh(legCloth, loft(sockRings, {closed: true}), 'sock');
 
     // Wide A-line boxy cargo shorts leg with flared hem & vertical pleats
-    const shortsLeg = group(leg, 0, 0.302, 0.004);
+    const shortsLeg = group(legCloth, 0, 0.350, 0.004);
+    shortsLeg.scale.set(.94,.88,.98);
+    shortsLeg.position.x+=spec.side>0 ? .006 : .024;
+    shortsLeg.position.z+=.017;
     shortsLeg.rotation.z = spec.leanZ;
     shortsLeg.rotation.x = spec.leanX;
     const sRings = [];
@@ -432,13 +448,25 @@ export function createSkater({height=1.54}={}) {
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2;
         const sx = Math.sin(a), cz = Math.cos(a);
-        const crease = 1 + 0.05 * pleatAmt * Math.cos(a * 3 - spec.side * 0.5);
+        const crease = 1 + 0.105 * pleatAmt * Math.cos(a * 3 - spec.side * 0.5 + y*2.8);
         const boxy = 1 + 0.04 * Math.cos(a * 4);
         ring.push([sx * rx * crease * boxy, y, cz * rz * crease * boxy]);
       }
       sRings.push(ring);
     }
-    addMesh(shortsLeg, loft(sRings, {closed: true, capTop: true}), 'shorts');
+    const shorts=addMesh(shortsLeg,loft(sRings,{closed:true,capTop:true}),'shorts');
+    const shade=[];
+    const pos=shorts.geometry.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const a=Math.atan2(pos.getX(i),pos.getZ(i));
+      const pleat=.5+.5*Math.cos(3*a-spec.side*.5+pos.getY(i)*2.8);
+      const inseam=Math.max(0,-spec.side*Math.sin(a));
+      const value=1-.32*(1-pleat)**3-.26*inseam**4;
+      shade.push(value,value,value);
+    }
+    shorts.geometry.setAttribute('color',new THREE.Float32BufferAttribute(shade,3));
+    shorts.material=materials.shorts.clone();
+    shorts.material.vertexColors=true;
 
     // 3D Bellows Cargo Pocket seated flush on outer thigh
     const pocketGroup = group(shortsLeg, spec.side * 0.100, 0.150, 0.010);
@@ -454,7 +482,8 @@ export function createSkater({height=1.54}={}) {
   }
 
   // ==================== TORSO, PELVIS, OVERSIZED TEE & LAYERED SLEEVES ====================
-  const torso = group(root, 0, 0.652, 0.005);
+  const torso = group(root, .023, 0.652, .028);
+  torso.scale.set(.982,1,.97);
 
   // Unified shorts waistband + hip/crotch bridge
   const hipRings = [];
@@ -498,16 +527,41 @@ export function createSkater({height=1.54}={}) {
       const sidePocketLift = lv.hem * 0.048 * Math.pow(Math.abs(sx), 1.5);
       const backDrape = lv.hem * (-0.024 * Math.max(0, -cz));
       const frontDrape = lv.hem * (-0.016 * Math.max(0, cz));
-      const diagFold = lv.crease * 0.015 * Math.sin(a * 2 + lv.y * 8.5 + 0.5);
+      const diagFold = lv.crease * 0.027 * Math.sin(a * 2 + lv.y * 8.5 + 0.5);
       const rearBag = Math.max(0, -cz) * (lv.hem * 0.026 + lv.crease * 0.014);
+      // Two diagonal folds converge where the pocketed hand lifts the hem.
+      const diagonal=sx+.40-2.9*lv.y;
+      const frontFold=Math.max(0,1-Math.abs(diagonal)*2.4)*Math.max(0,cz);
+      const backFold=Math.max(0,1-Math.abs(sx-.42+1.9*lv.y)*2)*Math.max(0,-cz);
       const x = sx * (lv.rx + diagFold * 0.45);
-      const z = cz * lv.rz - rearBag + diagFold * 0.65;
-      const y = lv.y + sidePocketLift + backDrape + frontDrape;
+      const z = cz * lv.rz - rearBag + diagFold * 0.65 + frontFold*.065 - backFold*.052;
+      const y = lv.y + lv.hem * (.046 * Math.sin(2*a+.65)-.023*cz) + sidePocketLift + backDrape + frontDrape;
       ring.push([x, y, z]);
     }
     teeRings.push(ring);
   }
-  addMesh(torso, loft(teeRings, {closed: true}), 'shirt');
+  const teeGeometry=loft(teeRings,{closed:true}).toNonIndexed();
+  const clothColors=[];
+  const clothVertex=new THREE.Vector3();
+  // The concept uses broad triangular folds. Tint each return plane as a
+  // unit so the fold still reads at the small size of the game character.
+  const corners=teeGeometry.attributes.position;
+  const center=new THREE.Vector3();
+  for(let i=0;i<corners.count;i+=3){
+    center.set(0,0,0);
+    for(let k=0;k<3;k++)center.add(clothVertex.fromBufferAttribute(corners,i+k));
+    center.divideScalar(3);
+    const front=center.z>=0;
+    const diagonal=front ? center.x/.17+.40-2.9*center.y : center.x/.17-.42+1.9*center.y;
+    const crease=Math.exp(-((diagonal+.28)**2)/.065);
+    const hem=Math.exp(-((center.y-.095+.35*center.x)**2)/.002);
+    const value=1-.47*crease-.18*hem;
+    for(let k=0;k<3;k++)clothColors.push(value,value,value);
+  }
+  teeGeometry.setAttribute('color',new THREE.Float32BufferAttribute(clothColors,3));
+  const tee=addMesh(torso,teeGeometry,'shirt');
+  tee.material=materials.shirt.clone();
+  tee.material.vertexColors=true;
 
   // Ribbed crewneck collar band
   const collarRings = [];
@@ -541,8 +595,8 @@ export function createSkater({height=1.54}={}) {
   // ==================== SMOOTH DROPPED SHORT SLEEVES, BAGGY LONG SLEEVES & HANDS IN POCKETS ====================
   for (const side of [-1, 1]) {
     // 1. Wide flared dropped short sleeve flowing smoothly out of the sloped tee shoulder (no sharp shoulder corner!)
-    const shAnchor = group(torso, side * 0.118, 0.386, 0.0);
-    shAnchor.rotation.z = side * 0.36;
+    const shAnchor = group(torso, side * 0.109, 0.386, 0.0);
+    shAnchor.rotation.z = side * 0.30;
     shAnchor.rotation.y = side * 0.04;
     const ssRings = [];
     const ssLevels = [
@@ -597,17 +651,17 @@ export function createSkater({height=1.54}={}) {
     addMesh(torso, loft(lsRings, {closed: true, capBottom: true, capTop: true, flip: true}), 'sleeve');
 
     // 3. Clean tucked-in hand & flush slanted slash-pocket opening on the shorts hip
-    const pocketFrame = group(torso, side * 0.134, 0.016, 0.072);
+    const pocketFrame = group(torso, side * 0.145, 0.016, 0.084);
     pocketFrame.rotation.set(0.24, side * 0.58, -side * 0.38);
-    const wrist = addMesh(pocketFrame, new THREE.BoxGeometry(0.032, 0.044, 0.022), 'hand', side * 0.012, 0.014, 0.005);
+    const wrist = addMesh(pocketFrame, new THREE.BoxGeometry(0.038, 0.052, 0.026), 'hand', side * 0.012, 0.014, 0.005);
     wrist.rotation.z = -side * 0.12;
     addMesh(pocketFrame, new THREE.BoxGeometry(0.010, 0.068, 0.014), 'shirtIn', 0.0, -0.002, 0.005);
     addMesh(pocketFrame, new THREE.BoxGeometry(0.014, 0.078, 0.018), 'pocket', -side * 0.007, -0.004, 0.009);
   }
 
   // ==================== HEAD, EARS, GLOWING EYES, SPIKY HAIR & BACKWARD CAP ====================
-  const head = group(torso, 0, 0.518, 0.008);
-  head.scale.set(0.86, 0.85, 0.86);
+  const head = group(torso, -.036, 0.518, -.020);
+  head.scale.set(.815,.814,.825);
 
   // Stylized low-poly head (rounded cranium, crisp jaw taper)
   const faceGeo = new THREE.SphereGeometry(1, 16, 12);
@@ -687,12 +741,12 @@ export function createSkater({height=1.54}={}) {
 
   // Backward Snapback Cap sitting snugly on the hair dome
   const hat = group(head, 0, 0.222, -0.010);
-  hat.rotation.set(-0.37, 0.06, 0.13);
+  hat.rotation.set(-0.37, .38, 0.13);
 
   addMesh(hat, buildCapCrown(), 'cap');
   // Hair immediately behind the adjustment opening follows the cap's tilt.
   const backing=addMesh(hat,new THREE.SphereGeometry(1,24,14),'hair',0,.012,-.002);
-  backing.scale.set(.185,.147,.182);
+  backing.scale.set(.186,.149,.184);
   addMesh(hat, buildCapVisor(), 'cap');
 
   // 6-panel seam ridges converging at top button
@@ -746,15 +800,16 @@ export function createSkater({height=1.54}={}) {
     hole.rotation.set(Math.PI / 2, 0, -frac);
   }
 
-  head.rotation.set(0.03, -0.04, -0.02);
+  head.rotation.set(0.03, -.23, -0.02);
 
   return {
     root,
     head,
     update(time) {
       torso.rotation.x = 0.035;
-      torso.rotation.z = -0.025 + 0.014 * Math.sin(time * 1.7);
-      head.rotation.y = -0.04 + 0.075 * Math.sin(time * 0.9);
+      torso.rotation.y = .22;
+      torso.rotation.z = -.024 + 0.014 * Math.sin(time * 1.7);
+      head.rotation.y = -.23 + 0.075 * Math.sin(time * 0.9);
       head.rotation.x = 0.03 + 0.012 * Math.sin(time * 1.3);
     },
   };
