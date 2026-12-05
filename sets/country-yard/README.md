@@ -1,6 +1,6 @@
 # Set 01 · 시골 마당 (Country Yard)
 
-시골 마당 배경과 생활 소품 **24종**을 순수 Three.js 절차적 지오메트리 및 PBR 재질로 구현한 세트입니다.
+시골 마당 배경과 생활 소품 **26종**을 순수 Three.js 절차적 지오메트리 및 PBR 재질로 구현한 세트입니다.
 
 - **라이브 마당 쇼케이스**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/
 - **레퍼런스 전후 비교표**: https://sankim87.github.io/K-3D-Asset/sets/country-yard/compare.html
@@ -11,7 +11,7 @@
 
 ## 세트 요약 지표
 
-- **소품 수**: 24종 (총 `159,242 △`)
+- **소품 수**: 26종 (총 `165,328 △`)
 - **평균 윤곽 겹침률 (IoU)**: `77.0%` (초기 10종 레퍼런스 이미지 기준)
 - **물리 정합성**: 전 소품 정지·개그 프레임 지면 침하 없음 (`minY >= -0.002m`), 콘솔 에러 `0건`
 - **질감 및 셰이딩**: `surfaces.js`의 512px 절차적 PBR 맵(Albedo, Relief/Bump, Sobel Normal, Roughness, Metalness) 및 `MeshPhysicalMaterial` Clearcoat 적용
@@ -20,11 +20,11 @@
 
 - [index.html](index.html) / [gallery.js](gallery.js) / [gallery.css](gallery.css) — 마당 전체 및 개별 소품 인터랙티브 3D 뷰어 (`개그!`, `부품 펼치기`, `대기 동작`, 부품 클릭 라벨)
 - [compare.html](compare.html) — 생성 레퍼런스, 수정 전, 고도화 후 3단 비교표 및 개별 JS 다운로드 내장 리포트
-- [catalog.js](catalog.js) — 24종 메타데이터, 삼각형 예산, 마당 배치 좌표 (쌀통은 API 어댑터로 감싸서 등록)
+- [catalog.js](catalog.js) — 26종 메타데이터, 삼각형 예산, 마당 배치 좌표 (쌀통은 API 어댑터로 감싸서 등록)
 - [studio.js](studio.js) — ACES Filmic 조명 환경, 접지 그림자(`makeContactShadow`), 소품별 카메라 각도
 - [props/workshop.js](props/workshop.js) — 공통 3D 빌더(`bevelBox`, `lathe`, `shell`, `wire`, `rod`, `bulb`, `clothPattern`, `setup`)
 - [props/surfaces.js](props/surfaces.js) — 재질별 512px PBR 생성기(`finishMaterial`, `seasonedLeaf`)
-- `references/` — 레퍼런스 원화 24종(쌀통은 JPG) 및 김치 단면 레퍼런스(`kimchi-inside.png`)
+- `references/` — 레퍼런스 원화 24종(쌀통은 JPG, 잠자리·나비는 레퍼런스 없이 모델 렌더로 대신) 및 김치 단면 레퍼런스(`kimchi-inside.png`)
 - `renders/` — 각 소품별 `-model.webp`, `-side.webp`, `-back.webp`, `-action.webp`, `-before.webp` 및 `comparison-sheet.jpg`
 
 ## 소품 목록 (개별 사용 바로가기)
@@ -55,6 +55,8 @@
 | `numeric-pager` | [숫자 삐삐](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/numeric-pager/numeric-pager.preview.html) | 너비 0.065 m · 높이 0.044 m | 1,406 / 1,800 | [README](props/numeric-pager/README.md) | [numeric-pager.js](props/numeric-pager/numeric-pager.js) | [원화](references/numeric-pager.png) |
 | `portable-cassette` | [휴대용 카세트와 헤드폰](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/portable-cassette/portable-cassette.preview.html) | 본체 너비 0.12 m · 높이 0.10 m | 3,880 / 4,500 | [README](props/portable-cassette/README.md) | [portable-cassette.js](props/portable-cassette/portable-cassette.js) | [원화](references/portable-cassette.png) |
 | `nureongi` | [누렁이와 나무 개집](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/nureongi/nureongi.preview.html) | 개집 가로 0.68 m · 깊이 0.54 m | 4,676 / 8,000 | [README](props/nureongi/README.md) | [nureongi.js](props/nureongi/nureongi.js) | [nureongi.png](references/nureongi.png) |
+| `dragonfly` | [갈대 끝 고추잠자리](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/dragonfly/dragonfly.preview.html) | 몸길이 약 0.044 m · 줄기 0.17 m | 3,402 / 4,000 | [README](props/dragonfly/README.md) | [dragonfly.js](props/dragonfly/dragonfly.js) | 모델 렌더로 대신 |
+| `butterfly` | [코스모스 위 나비](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/butterfly/butterfly.preview.html) | 호랑나비 날개 편 너비 약 0.08 m · 꽃 0.18 m | 2,684 / 4,000 | [README](props/butterfly/README.md) | [butterfly.js](props/butterfly/butterfly.js) | 모델 렌더로 대신 |
 
 ## 공통 런타임 API
 

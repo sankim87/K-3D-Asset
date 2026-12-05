@@ -30,10 +30,10 @@ K-3D-Asset/
 │       ├── vendor/addons/            # three.js r183 GLTFLoader·BufferGeometryUtils·SkeletonUtils
 │       └── README.md                 # 캐릭터 사양·API·라이선스
 └── sets/
-    ├── country-yard/                 # [Set 01] 시골 마당 세트 (24종)
+    ├── country-yard/                 # [Set 01] 시골 마당 세트 (26종)
     │   ├── index.html                # 마당 전체 & 소품별 인터랙티브 3D 쇼케이스
     │   ├── compare.html              # 레퍼런스·수정 전후 비교 리포트
-    │   ├── catalog.js                # 24종 카탈로그·배치 좌표·예산 정의
+    │   ├── catalog.js                # 26종 카탈로그·배치 좌표·예산 정의
     │   ├── studio.js                 # 스튜디오 조명·접지 그림자·카메라 프리셋
     │   ├── references/               # 생성 레퍼런스 원화 (PNG 23종 + 쌀통 JPG + kimchi-inside.png)
     │   ├── renders/                  # 360°(-model/-side/-back)·개그(-action) 렌더 및 비교 시트
@@ -64,7 +64,7 @@ K-3D-Asset/
 
 ---
 
-## Set 01 · 시골 마당 (Country Yard · 24종)
+## Set 01 · 시골 마당 (Country Yard · 26종)
 
 | 레퍼런스 | 3D 모델 | 소품명 (`id`) | 특징 및 상호작용 (`playGag`) | 삼각형 | 문서 · 미리보기 |
 | :---: | :---: | :--- | :--- | :---: | :--- |
@@ -92,6 +92,8 @@ K-3D-Asset/
 | <img src="sets/country-yard/references/numeric-pager.png" width="84"> | <img src="sets/country-yard/renders/numeric-pager-model.webp" width="84"> | **숫자 삐삐**<br>`numeric-pager` | 두 번 짧게 떨린 뒤 액정에 8282가 나타납니다. | 1,406 △ | [개별 문서](sets/country-yard/props/numeric-pager/README.md) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/numeric-pager/numeric-pager.preview.html) |
 | <img src="sets/country-yard/references/portable-cassette.png" width="84"> | <img src="sets/country-yard/renders/portable-cassette-model.webp" width="84"> | **휴대용 카세트와 헤드폰**<br>`portable-cassette` | 재생 키가 눌리면 두 릴이 감기고 정지 키가 내려옵니다. | 3,880 △ | [개별 문서](sets/country-yard/props/portable-cassette/README.md) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/portable-cassette/portable-cassette.preview.html) |
 | <img src="sets/country-yard/references/nureongi.png" width="84"> | <img src="sets/country-yard/renders/nureongi-model.webp" width="84"> | **누렁이와 나무 개집**<br>`nureongi` | 아치형 출입구 나무 판자 개집과 녹슨 골판 함석 지붕·"누렁이" 명패·스컬프팅 각면 로우폴리 황토색 누렁이(반접힘 갈색 귀·크림 가슴/양말·C자 꼬리)·모서리 아이볼트 13단 U자 쇠사슬·사다리꼴 양은 밥그릇과 흰밥. 프로펠러 꼬리를 돌리며 3연타 짖고 개집·밥그릇이 들썩임. | 4,676 △ | [개별 문서](sets/country-yard/props/nureongi/README.md) · [모듈](sets/country-yard/props/nureongi/nureongi.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/nureongi/nureongi.preview.html) |
+| <img src="sets/country-yard/renders/dragonfly-model.webp" width="84"> | <img src="sets/country-yard/renders/dragonfly-action.webp" width="84"> | **갈대 끝 고추잠자리**<br>`dragonfly` | 맞닿은 붉은 겹눈·마디 아홉 개 붉은 배·호박색 밑동과 연지가 있는 투명 날개 네 장. 붕 날아올라 8자를 그리고 갈대 끝에 다시 앉습니다. | 3,402 △ | [개별 문서](sets/country-yard/props/dragonfly/README.md) · [모듈](sets/country-yard/props/dragonfly/dragonfly.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/dragonfly/dragonfly.preview.html) |
+| <img src="sets/country-yard/renders/butterfly-model.webp" width="84"> | <img src="sets/country-yard/renders/butterfly-action.webp" width="84"> | **코스모스 위 나비**<br>`butterfly` | 호랑나비·배추흰나비·노랑나비 세 종 날개 무늬, 꼬리 달린 뒷날개, 곤봉 더듬이. 팔랑팔랑 떠올라 꽃 둘레를 돌고 다시 앉습니다. | 2,684 △ | [개별 문서](sets/country-yard/props/butterfly/README.md) · [모듈](sets/country-yard/props/butterfly/butterfly.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/sets/country-yard/props/butterfly/butterfly.preview.html) |
 
 더 자세한 세트 기술 사양과 비교 시트는 [시골 마당 세트 문서](sets/country-yard/README.md)를 참고하세요.
 
@@ -108,7 +110,7 @@ K-3D-Asset/
 ## Set 02 · 시골 동네·읍내 시장 (Village & Market · 10종)
 
 1980~90년대 한국 시골 마을 어귀와 읍내 오일장 골목을 연출하기 위한 **Three.js 절차적 건축·장소 에셋 10종**입니다.
-Set 01(시골 마당 소품 24종)을 건물 마당과 장터 앞에 바로 올려 합동 씬으로 연출할 수 있으며, `y = 0` 자동 접지(`checkGround`), Sobel 탄젠트 스페이스 노멀맵·러프니스 PBR 텍스처(`surfaces.js`), 노을/야간 점등(`setSunset`), 개그/연출 애니메이션(`playGag()`)을 모두 지원합니다.
+Set 01(시골 마당 소품 26종)을 건물 마당과 장터 앞에 바로 올려 합동 씬으로 연출할 수 있으며, `y = 0` 자동 접지(`checkGround`), Sobel 탄젠트 스페이스 노멀맵·러프니스 PBR 텍스처(`surfaces.js`), 노을/야간 점등(`setSunset`), 개그/연출 애니메이션(`playGag()`)을 모두 지원합니다.
 
 | ID | 이름 | 구역 | 삼각형 수 | 기본 모델 | 연출 동작 (`playGag`) |
 | --- | --- | --- | :---: | :---: | :---: |

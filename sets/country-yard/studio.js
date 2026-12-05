@@ -27,6 +27,7 @@ export const referenceAngles={
   'hojokban':[-30, 37], 'najeon-box':[-21, 44], 'yugi-setting':[-10, 32], 'gomusin':[41, 39], 'dosirak':[-18, 47],
   'numeric-pager':[-24,15], 'portable-cassette':[-20,17],
   'phone-booth':[22, 14], 'cargo-bike':[28, 16], 'nureongi':[34, 21],
+  'dragonfly':[35, 22], 'butterfly':[35, 28],
 };
 export function cameraDirection(id){
   const [a,b]=referenceAngles[id].map(THREE.MathUtils.degToRad);
