@@ -17,6 +17,17 @@ A와 C의 파마는 정수리 몰림 없이 3차원 곱슬 다발이 두피 표�
 
 D는 옆가르마에서 목덜미까지 결을 이어 낮은 쪽머리로 모았고, 절차적 뜨개·골지 텍스처와 범프맵으로 카디건·소매·주머니·줄자·로퍼의 디테일을 보강했어요. [선택한 시안 D](references/tailor-D.webp) · [D와 I의 전신 렌더](renders/tailor-skater.webp)
 
+### A와 C의 원본 컨셉 시안
+
+A와 C는 처음에 AI로 뽑은 "힙한 할머니" 컨셉 시트에서 시작했어요. 그중 1번과 3번 시트를 원본 그대로 보관해요.
+
+| 버전 | 원본 시안 | 크기 |
+| :--- | :--- | :--- |
+| `A` 시장 패셔니스타 | [concept-A-market-fashionista.jpg](references/concept-A-market-fashionista.jpg) | 2752×1536 JPEG |
+| `C` 로큰롤 농사 할매 | [concept-C-rocknroll-farmer.jpg](references/concept-C-rocknroll-farmer.jpg) | 2752×1536 JPEG |
+
+옷차림·머리·소품 색을 다시 맞출 때 이 두 장을 기준으로 봐요.
+
 ### D와 I의 시안 비교
 
 [선택한 시안 · 수정 전 · 수정 후 비교판](renders/reference-fit.webp)의 네 줄은 D 앞·뒤 사선, I 앞·뒤 사선 순서예요. 같은 조명과 카메라에서 수정 전후를 렌더하고, 각 인물을 높이 320px로 등비 조정해 수평 중앙과 발밑을 맞췄어요. 시안 인물의 윤곽은 손으로 따고 바닥 그림자는 제외했어요.
