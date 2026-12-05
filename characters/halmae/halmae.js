@@ -97,37 +97,200 @@ function dropHair(mesh){
 
 // ---------- 머리 소품 (head 뼈 공간: 원점=목 위 y1.241, +Y 위, +Z 얼굴 앞) ----------
 // ---------- 뽀글 파마: 두피 껍질 위에 작은 곱슬 고리 수백 개를 촘촘히 심어요 ----------
-function buildCurls({base,mix,volume=1,count=300,seed=11,hairlineY=.6,topY=99}){
-  const grp=new THREE.Group();grp.name='perm';
-  const baseM=M(base,{flat:false,r:.9});
-  // 두피 덩어리 2개 (정수리·뒤통수). 파마는 위·옆으로 부풀어요.
-  const shells=[{c:new THREE.Vector3(0,.6,-.1),r:new THREE.Vector3(.55*volume,.42*volume,.53*volume)},
-                {c:new THREE.Vector3(0,.32,-.2),r:new THREE.Vector3(.5,.37,.37)}];
-  for(const S of shells){const m=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),baseM);m.scale.copy(S.r);m.position.copy(S.c);grp.add(m);}
-  const inside=(p,S,k=.985)=>{const d=p.clone().sub(S.c);return (d.x/S.r.x)**2+(d.y/S.r.y)**2+(d.z/S.r.z)**2<k;};
-  let s=seed;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
-  const geo=new THREE.TorusGeometry(.028,.027,5,9); // 구멍이 거의 닫힌 작은 고리 = 꼬불꼬불한 매듭
-  const mat=new THREE.MeshStandardMaterial({roughness:.85,flatShading:false});
-  const im=new THREE.InstancedMesh(geo,mat,count*4);const imTop=new THREE.InstancedMesh(geo,mat,count*4);const dummy=new THREE.Object3D();const col=new THREE.Color();let n=0,nt=0;
-  const sideSweep=volume<.97 ? -.85 : .95;
-  const golden=Math.PI*(3-Math.sqrt(5));
-  for(const layer of [0,1])for(const [si,S] of shells.entries()){const N=si===0?count:Math.round(count*.55);
-    for(let i=0;i<N&&n<count*4;i++){const y=1-(i+.5)/N*2,rr=Math.sqrt(1-y*y),th=golden*i+layer*1.3;
-      const u=new THREE.Vector3(Math.cos(th)*rr,y,Math.sin(th)*rr);
-      const p=S.c.clone().add(u.clone().multiply(S.r));
-      const other=shells[1-si];if(inside(p,other))continue;          // 두 덩어리가 겹친 속은 건너뛰어요
-      if(p.y<.08)continue;                                            // 목덜미 아래는 비워요
-      if(p.z>.18&&p.y<hairlineY-.07*Math.abs(u.x)+.025*Math.sin(th*2))continue;                             // 이마·얼굴 자리는 비워요
-      if(Math.abs(p.x)>.4&&p.y<.36&&p.z>-.12)continue;                // 귀는 드러나게
-      const nrm=new THREE.Vector3(u.x/S.r.x,u.y/S.r.y,u.z/S.r.z).normalize();
-      if(layer&&rnd()<.45)continue;dummy.position.copy(p).addScaledVector(nrm,layer?.03+rnd()*.012:.006+rnd()*.012);
-      dummy.lookAt(dummy.position.clone().add(nrm));dummy.rotateZ(.55*Math.sin(th*2)+sideSweep*u.x+(rnd()-.5)*.65);dummy.rotateX(.78+(rnd()-.5)*.55); // 고리를 세워서 옆에서 보이게 = 말린 컬
-      dummy.scale.set(1.05+rnd()*.4,.62+rnd()*.35,.76+rnd()*.26);dummy.updateMatrix();const top=dummy.position.y>topY;const tgt=top?imTop:im;const ti=top?nt:n;tgt.setMatrixAt(ti,dummy.matrix);
-      const r=rnd();let acc=0;for(const [c,w] of mix){acc+=w;if(r<=acc){col.set(c);break;}}
-      col.offsetHSL(0,0,(rnd()-.5)*.025);tgt.setColorAt(ti,col);if(top)nt++;else n++;}}
-  for(const [m,c] of [[im,n],[imTop,nt]]){m.count=c;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;grp.add(m);}
-  grp.userData.top=imTop; // 모자 안쪽 정수리 컬: 모자를 쓰면 숨겨서 모자를 뚫고 나오지 않게
-  return grp;
+const STRAW_HAT_POSITION = new THREE.Vector3(0,.78,-.04);
+const STRAW_HAT_ROTATION = new THREE.Euler(-.08,0,.04);
+
+function buildPerm(silver) {
+  const hair = new THREE.Group();
+  hair.name = 'perm';
+  const top = new THREE.Group();
+  top.name = 'perm-crown';
+  hair.userData.top = top;
+
+  const shadow = new THREE.Color(silver ? '#898380' : '#272124');
+  const mid = new THREE.Color(silver ? '#c0bcb5' : '#403435');
+  const light = new THREE.Color(silver ? '#ddd7cc' : '#70605a');
+  const material = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8});
+  const height = silver ? .401 : .463;
+  const width = silver ? .482 : .497;
+  const depth = silver ? .476 : .487;
+  const centerY = .502;
+  const centerZ = -.074;
+  const tau = 2*Math.PI;
+  const cap = {positions:[],colors:[],indices:[]};
+  const lower = {positions:[],colors:[],indices:[]};
+  const crown = {positions:[],colors:[],indices:[]};
+  const hatInverse = new THREE.Quaternion().setFromEuler(STRAW_HAT_ROTATION).invert();
+
+  function hairline(angle) {
+    const front = Math.max(0,Math.cos(angle));
+    const temple = Math.abs(Math.sin(angle))**9;
+    const bend = (.015*Math.sin(angle*6)+.011*Math.sin(angle*11+.8))*front;
+    const templeDip = (silver ? .237 : .164)*front**.45*Math.sin(angle)**2;
+    const hem = (silver ? .182 : .148) + .431*front**.55 + .208*temple + bend
+      + .018*Math.sin(angle+.5)*front-templeDip;
+    return Math.acos((hem-centerY)/height);
+  }
+
+  const napeWeight = angle => THREE.MathUtils.smoothstep(-Math.cos(angle),.03,.78);
+
+  function scalp(angle, polar, hem, target) {
+    const sinPolar = Math.sin(polar);
+    const x = Math.sin(angle)*sinPolar;
+    const z = Math.cos(angle)*sinPolar;
+    // Broad lobes give the crown and rear a soft, asymmetric silhouette.
+    const wave = sinPolar**2*(.011*Math.sin(7*angle+4*polar)+.007*Math.sin(13*angle-3*polar));
+    const edge = THREE.MathUtils.smoothstep(polar/hem,.56,1);
+    const nape = napeWeight(angle)*edge;
+    const rear = -Math.cos(angle);
+    const behindEar = THREE.MathUtils.smoothstep(rear,-.15,.13)
+      *(1-THREE.MathUtils.smoothstep(rear,.34,.76))*edge;
+    const scallop = .022*Math.sin(7*angle+.45)+.013*Math.cos(12*angle-.7);
+    // Continue the hairline into the ear line on both sides of the temple.
+    const templeJoin = THREE.MathUtils.smoothstep(rear,-.68,-.45)
+      *(1-THREE.MathUtils.smoothstep(rear,-.11,.20))*edge;
+    const drop = nape*((silver ? .111 : .099)+scallop) + .157*behindEar + .042*templeJoin;
+    const taper = nape*nape*.041; // tuck the lower hair in toward the neck
+    return target.set(
+      (width+wave-taper)*x + (silver ? .020 : -.019)*Math.cos(polar)**2,
+      centerY+height*Math.cos(polar) + .023*x + wave*.8 - drop,
+      centerZ+(depth+wave-taper)*z
+    );
+  }
+
+  function addVertex(surface, p, color) {
+    surface.positions.push(p.x,p.y,p.z);
+    surface.colors.push(color.r,color.g,color.b);
+  }
+
+  // A single fitted scalp sits in the gaps between the locks. Its underside
+  // closes the cut in the original head along the curved hairline.
+  const capSides = 64, capRows = 18;
+  const capPoint = new THREE.Vector3();
+  const seamColor = new THREE.Color();
+  for(let row=0;row<=capRows+1;row++){
+    const u = Math.min(1,row/capRows);
+    for(let i=0;i<capSides;i++){
+      const angle = i*tau/capSides;
+      const hem = hairline(angle);
+      scalp(angle,.001+u*(hem-.001),hem,capPoint);
+      if(row>capRows) {
+        const inset = silver ? .94 : .83;
+        capPoint.x*=inset;
+        capPoint.z=centerZ+(capPoint.z-centerZ)*inset;
+        capPoint.y-=THREE.MathUtils.lerp(silver ? .086 : .061,.024,napeWeight(angle));
+      }
+      const grain = .12+.17*Math.sin(19*angle+7*u)**2+.10*Math.sin(31*angle-11*u)**2;
+      seamColor.copy(shadow).lerp(mid,grain);
+      addVertex(cap,capPoint,seamColor);
+      if(row>0){
+        const a=(row-1)*capSides+i, b=(row-1)*capSides+(i+1)%capSides;
+        cap.indices.push(a,a+capSides,b,b,a+capSides,b+capSides);
+      }
+    }
+  }
+
+  let seed = silver ? 5 : 11;
+  function random() {
+    seed = seed*16807%2147483647;
+    return seed/2147483647;
+  }
+
+  const base = new THREE.Vector3(), normal = new THREE.Vector3();
+  const flow = new THREE.Vector3(), across = new THREE.Vector3();
+  const axis = new THREE.Vector3(), rimX = new THREE.Vector3(), rimY = new THREE.Vector3();
+  const vertex = new THREE.Vector3(), hatLocal = new THREE.Vector3();
+  const lockColor = new THREE.Color(), strandColor = new THREE.Color();
+  const golden = Math.PI*(3-Math.sqrt(5));
+  const lockCount = silver ? 236 : 258;
+  const hairlineCount = 42;
+
+  // Each lock starts in the base and leaves it along an open, tapering coil.
+  // Rotate the direction on the scalp so neighboring curls bend in families.
+  for(let i=0;i<lockCount+hairlineCount;i++){
+    const alongEdge = i>=lockCount;
+    const angle = (alongEdge ? (i-lockCount)*tau/hairlineCount : golden*i)+(random()-.5)*.15;
+    const hem = hairline(angle);
+    const nape = alongEdge ? napeWeight(angle) : 0;
+    const polar = alongEdge ? hem-.025-(.13-.055*nape)*random() :
+      Math.acos(1-(i+.5)/lockCount*(1-Math.cos(hem*.96)));
+    scalp(angle,polar,hem,base);
+    normal.set(base.x/width**2,(base.y-centerY)/height**2,(base.z-centerZ)/depth**2).normalize();
+    const sweep = (silver ? -1 : 1)*(.61+.27*Math.cos(angle-.7));
+    flow.set(sweep,.66-1.34*nape,.20-.50*Math.cos(polar)).addScaledVector(normal,-flow.dot(normal)).normalize();
+    const fringe = Math.max(0,Math.cos(angle))**4;
+    if(alongEdge)flow.applyAxisAngle(normal, (silver ? -.89 : .88)*fringe+.62*(1-fringe));
+    flow.applyAxisAngle(normal,(random()-.5)*.78);
+    across.crossVectors(normal,flow).normalize();
+
+    const edge = THREE.MathUtils.smoothstep(hem-polar,0,.32);
+    const size = (.66+.34*edge)*(.80+.40*random());
+    const wave = !alongEdge && random()<(silver ? .38 : .55);
+    const looseSpan = silver ? .132 : .156;
+    const span = (wave ? .204 : looseSpan)*size;
+    const tightCurl = silver ? .030 : .036;
+    const curl = (wave ? .044 : tightCurl)*size;
+    const loft = (.031+random()*.038)*size;
+    const widthAtRoot = (wave ? .024 : silver ? .018 : .021)*size;
+    const count = silver ? 12 : 13, sides = 5;
+    const phase = random()*tau;
+    const tightTurns = silver ? 1.62 : 1.42;
+    const turns = (wave ? 1.03 : tightTurns)+(random()-.5)*.40;
+    const chirality = Math.sin(4*angle+polar)>.3 ? -1 : 1;
+    const path = [];
+    for(let j=0;j<=count;j++){
+      const t=j/count, a=phase+t*tau*turns*chirality;
+      const bloom = Math.sin(Math.PI*t)**.66;
+      const point = base.clone()
+        .addScaledVector(flow,span*(t-.47)+.70*curl*Math.cos(a)*(bloom+.12))
+        .addScaledVector(across,curl*Math.sin(a)*(bloom+.19)+.016*t*t*chirality)
+        .addScaledVector(normal,-.019+loft*bloom+(.018+.016*Math.sin(a))*t);
+      point.y-=nape*(.023+.019*Math.sin(5*angle))*t*t;
+      path.push(point);
+    }
+
+    // At any point reaching the brim, conceal the whole lock under the hat.
+    const underHat = silver && path.some(p=>
+      hatLocal.copy(p).sub(STRAW_HAT_POSITION).applyQuaternion(hatInverse).y>-.025-widthAtRoot);
+    const surface = underHat ? crown : lower;
+    const first = surface.positions.length/3;
+
+    const glint = random();
+    const nearEar = (1-edge)*Math.abs(Math.sin(angle))**3;
+    lockColor.copy(mid).lerp(light,silver ? .26+glint*.54 : glint*.35+nearEar*.31);
+    for(let j=0;j<=count;j++){
+      const t=j/count;
+      axis.subVectors(path[Math.min(j+1,count)],path[Math.max(0,j-1)]).normalize();
+      rimX.crossVectors(normal,axis).normalize();
+      rimY.crossVectors(axis,rimX).normalize();
+      const radius = widthAtRoot*(.20+.80*Math.sin(Math.PI*t)**.61)*(1-.54*t**3);
+      for(let k=0;k<sides;k++){
+        const theta = k*tau/sides;
+        vertex.copy(path[j]).addScaledVector(rimX,Math.cos(theta)*radius)
+          .addScaledVector(rimY,Math.sin(theta)*radius*.66);
+        strandColor.copy(lockColor).lerp(shadow,.13+.23*(1-Math.sin(theta))*.5 + .21*(1-t)**3);
+        addVertex(surface,vertex,strandColor);
+        if(j>0){
+          const a=first+(j-1)*sides+k, b=first+(j-1)*sides+(k+1)%sides;
+          surface.indices.push(a,b,a+sides,b,b+sides,a+sides);
+        }
+      }
+    }
+  }
+
+  for(const [surface,parent,name] of [[cap,hair,'fitted-scalp'],[lower,hair,'side-and-nape-curls'],[crown,top,'crown-curls']]){
+    if(!surface.indices.length)continue;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(surface.positions,3));
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(surface.colors,3));
+    geo.setIndex(surface.indices);
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo,material);
+    mesh.name = name;
+    parent.add(mesh);
+  }
+  hair.add(top);
+  return hair;
 }
 
 // ---------- 호미: 나무 자루 + 쇠테 + ㄱ자로 굽은 목 + 끝이 뾰족한 세모 날 ----------
@@ -545,8 +708,7 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
   parts.face.userData.fitRelief(headMesh);
   // 레이캐스트가 서 있는 자세의 경계 구를 남겨요. 누우면 머리가 그 구 밖으로 나가 가까운 카메라에서 잘려요.
   headMesh.boundingSphere=null;headMesh.boundingBox=null;headMesh.frustumCulled=false;
-  parts.hair=add(head,V.hair==='perm'?buildCurls({base:'#3a3135',mix:[['#3f3439',.5],['#4c4146',.35],['#6e656b',.15]],volume:.97,count:320})
-    :buildCurls({base:'#bdb8b4',mix:[['#c6c1bd',.45],['#d4d0cc',.35],['#b0aaa6',.2]],volume:.96,count:280,seed:5,topY:.74}),[0,0,0]);
+  parts.hair=add(head,buildPerm(V.hair==='short'),[0,0,0]);
   if(variant==='A'){
     parts.glasses=add(head,buildSunglasses(),[0,.33,.53],[.12,0,0]);
     parts.glasses.userData.nose=parts.glasses.position.clone();parts.glasses.userData.forehead=new THREE.Vector3(0,.66,.46);
@@ -578,8 +740,8 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
     parts.tosiL=add(bones.lowerarml,buildTosi(tt),[0,.13,0]);parts.tosiR=add(bones.lowerarmr,buildTosi(tt),[0,.13,0]);
     for(const t of [parts.tosiL,parts.tosiR])for(const y of [-.13,.13]){const r=ring(.12,.014,M('#ffd23f'));r.rotation.x=Math.PI/2;r.position.y=y;t.add(r);}
     parts.hat=buildStrawHat();parts.hat.traverse(m=>{if(m.isMesh)m.castShadow=true;});
-    parts.hat.userData.onHead={p:new THREE.Vector3(0,.78,-.04),r:new THREE.Euler(-.08,0,.04)};
-    add(head,parts.hat,[0,.78,-.04],[-.08,0,.04]);parts.hair.userData.top.visible=false;
+    parts.hat.userData.onHead={p:STRAW_HAT_POSITION.clone(),r:STRAW_HAT_ROTATION.clone()};
+    add(head,parts.hat,STRAW_HAT_POSITION.toArray(),STRAW_HAT_ROTATION.toArray());parts.hair.userData.top.visible=false;
     parts.hoe=buildHoe();parts.hoe.traverse(m=>{if(m.isMesh)m.castShadow=true;});model.add(parts.hoe);
   }
   model.scale.setScalar(height/2.25);

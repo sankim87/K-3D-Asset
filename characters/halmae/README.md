@@ -4,13 +4,25 @@
 
 | 버전 | 이름 | 옷차림 | 머리 |
 | :--- | :--- | :--- | :--- |
-| `A` | 시장 패셔니스타 | 분홍 바람막이, 민트 스카프, 흰 꽃무늬 몸빼, 흰 운동화, 색안경 | 검은 뽀글 파마 |
-| `C` | 로큰롤 농사 할매 | 청 셔츠, 빨간 목 스카프, 꽃무늬 앞치마·팔토시, 빨간 장화, 동그란 안경 | 흰 뽀글 파마 |
+| `A` | 시장 패셔니스타 | 분홍 바람막이, 민트 스카프, 흰 꽃무늬 몸빼, 흰 운동화, 색안경 | 정수리를 살려 넘긴 짙은 갈색 곱슬 파마 |
+| `C` | 로큰롤 농사 할매 | 청 셔츠, 빨간 목 스카프, 꽃무늬 앞치마·팔토시, 빨간 장화, 동그란 안경 | 관자놀이와 목덜미를 짧게 다듬은 은빛 곱슬 파마 |
 
 - 미리보기: [halmae.preview.html](halmae.preview.html) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/halmae/halmae.preview.html)
 - 모듈: [halmae.js](halmae.js)
 
 <img src="renders/halmae-turnaround.webp" width="720" alt="할매 A·C 앞·옆·뒤 모습">
+
+## 파마 머리
+
+시장 할매는 정수리에 굵은 S자 컬과 가는 컬이 겹쳐요. 관자놀이에서 일부 밝은 머리카락이 짙은 컬 사이로 보여요. 농사 할매는 은빛의 잔컬을 이마 옆과 목덜미에 모았어요. 모자를 쓸 때는 챙과 겹치는 컬을 감추고, 낮잠을 잘 때 다시 드러내요.
+
+[파마 제작 레퍼런스](references/halmae-perm-study.webp)는 컬의 방향과 옆·뒤 볼륨을 비교하기 위한 생성 이미지예요. 은빛 잔컬과 짧은 목덜미는 동아시아 미용실의 시술 사례도 참고했어요. [은빛 레이어 파마](https://beauty.hotpepper.jp/slnH000294480/style/L136901862.html) · [파마의 방향과 길이 비교](https://www.hairmake-magnolia.co.jp/care-blog/entry/magnoliachinatsu-kunelprecious/)
+
+정면·사선·뒤를 같은 카메라와 조명으로 비교했어요. 모자를 벗은 상태의 머리카락은 A 41,432 △, C 35,792 △예요.
+
+![시장 할매와 농사 할매 파마의 정면·사선·뒤 전후 비교](renders/halmae-perm-comparison.webp)
+
+귀 뒤에서 목덜미로 이어지는 머리 다발을 조금씩 다른 길이로 내렸어요. 아랫부분은 목 쪽으로 좁아지고, 끝 컬은 아래로 말려 들어가요. [옆·뒤 사선·뒤에서 본 목덜미 전후 비교](renders/halmae-nape-comparison.webp)
 
 ## 이 폴더만의 예외: `.glb` 기본 모델
 
