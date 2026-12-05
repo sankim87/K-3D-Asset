@@ -21,8 +21,8 @@ const VARIANTS={
   },
   D:{
     label:'D 동네 양장점 할머니',
-    cells:{'0,0':'#fde0cc','2,0':'#39302e','3,0':'#af8b54','5,0':'#843952','6,0':'#843952',
-      '0,1':'#8e3854','1,1':'#eadac4','7,1':'#474044','5,2':'#fbd8c2','3,2':'#613849'},
+    cells:{'0,0':'#fde0cc','2,0':'#39302e','3,0':'#c79a4e','5,0':'#862e4e','6,0':'#862e4e',
+      '0,1':'#8b3050','1,1':'#8b3050','7,1':'#473f42','5,2':'#fbd8c2','3,2':'#6a304e'},
     hair:'chignon'
   },
   C:{ // 로큰롤 농사 할매
@@ -115,14 +115,15 @@ function buildHair(style) {
   top.name = 'perm-crown';
   hair.userData.top = top;
 
-  const shadow = new THREE.Color(swept ? '#514b4e' : silver ? '#898380' : '#272124');
-  const mid = new THREE.Color(swept ? '#8c8486' : silver ? '#cecac3' : '#635453');
+  const shadow = new THREE.Color(swept ? '#4e4546' : silver ? '#8b8582' : '#2a2224');
+  const mid = new THREE.Color(swept ? '#7c7270' : silver ? '#d5d1ca' : '#655452');
+  const highlight = new THREE.Color(swept ? '#9a908d' : silver ? '#ece9e2' : '#7b6764');
   const material = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86,flatShading:true});
-  const height = silver ? .401 : .463;
-  const width = silver ? .482 : .497;
-  const depth = silver ? .476 : .487;
-  const centerY = .502;
-  const centerZ = -.074;
+  const height = swept ? .492 : silver ? .410 : .472;
+  const width = swept ? .542 : silver ? .488 : .506;
+  const depth = swept ? .518 : silver ? .480 : .494;
+  const centerY = swept ? .508 : .502;
+  const centerZ = swept ? -.072 : -.074;
   const tau = 2*Math.PI;
   const cap = {positions:[],colors:[],indices:[]};
   const crown = {positions:[],colors:[],indices:[]};
@@ -132,39 +133,72 @@ function buildHair(style) {
   function hairline(angle) {
     const front = Math.max(0,Math.cos(angle));
     const temple = Math.abs(Math.sin(angle))**9;
-    const bend = (.015*Math.sin(angle*6)+.011*Math.sin(angle*11+.8))*front;
-    const templeDip = (silver ? .237 : .164)*front**.45*Math.sin(angle)**2;
-    const part = swept ? .064*Math.sin(2*angle+.3)*front**2 : .032*Math.cos(8*angle+.6)*front;
-    const hem = part + (silver ? .182 : .148) + .431*front**.55 + .208*temple + bend
-      + .018*Math.sin(angle+.5)*front-templeDip;
-    return Math.acos((hem-centerY)/height);
+    const bend = (.014*Math.sin(angle*6)+.010*Math.sin(angle*11+.8))*front;
+    const templeDip = (swept ? .195 : silver ? .235 : .164)*front**.45*Math.sin(angle)**2;
+    // D gets an asymmetric curved side-part framing the forehead like tailor-D.webp
+    const part = swept
+      ? (.095*Math.exp(-((angle + .42)**2)/.18) - .072*Math.exp(-((angle - .55)**2)/.32))*front
+      : .028*Math.cos(7*angle+.5)*front;
+    const hem = part + (swept ? .115 : silver ? .182 : .148) + (swept ? .425 : .431)*front**.55
+      + (swept ? .155 : .208)*temple + bend + .018*Math.sin(angle+.5)*front - templeDip;
+    return Math.acos(THREE.MathUtils.clamp((hem-centerY)/height,-.98,.98));
   }
 
   const napeWeight = angle => THREE.MathUtils.smoothstep(-Math.cos(angle),.03,.78);
+
+  // Organic 3D curl field for A/C (no radial pole pinching!) and directional combed wave for D.
+  function waveValue(angle, polar) {
+    const sinP = Math.sin(polar), cosP = Math.cos(polar);
+    const sx = Math.sin(angle)*sinP, sy = cosP, sz = Math.cos(angle)*sinP;
+    if (swept) {
+      // Smooth combed waves sweeping back from the side part (-0.42 rad) toward the nape bun
+      const poleFade = THREE.MathUtils.smoothstep(polar, .08, .52);
+      const streak = Math.sin(7.5*(sx + .35*sy) + 5.2*sz + 1.4*Math.sin(3.2*sz));
+      const sideWave = Math.sin(4.2*sz - 3.6*sy + 1.8*sx) * poleFade;
+      // Lush wavy crest above the right-front & left-front temples (tailor-D silhouette!)
+      const frontLobeL = Math.exp(-((angle - .68)**2)/.42) * Math.exp(-((polar - .78)**2)/.26);
+      const frontLobeR = Math.exp(-((angle + .95)**2)/.36) * Math.exp(-((polar - .82)**2)/.24);
+      const partDip = Math.exp(-((angle + .40)**2)/.09) * Math.exp(-((polar - .68)**2)/.22);
+      const volume = .038*sideWave + .074*frontLobeL + .056*frontLobeR - .046*partDip;
+      const shade = THREE.MathUtils.clamp(.5 + .40*streak + .20*sideWave, 0, 1);
+      return {disp: volume, shade};
+    }
+    // Organic multi-directional 3D perm curl clusters for A & C — completely pole-free!
+    const f1 = silver ? 6.4 : 5.8;
+    const f2 = silver ? 9.8 : 8.8;
+    const c1 = Math.sin(f1*sx + 4.4*sz + .8*sy) * Math.cos(f1*sy - 4.2*sx + .6*sz);
+    const c2 = Math.sin(f2*sz - 5.4*sy + 3.6*sx) * Math.cos(5.2*sx + 4.8*sz);
+    const c3 = Math.cos(7.2*(sx - sz) + 4.5*sy);
+    const puffs = .55*c1 + .30*c2 + .15*c3;
+    // Gentle side-swept top loft over the forehead like halmae-perm-study.webp
+    const crownLoft = Math.max(0, sy) * (.028 + .022*Math.sin(angle + .6));
+    const amp = silver ? .062 : .076;
+    const disp = amp * (puffs + .22) * (.45 + .55*sinP) + crownLoft;
+    const shade = THREE.MathUtils.clamp(.52 + .52*puffs, 0, 1);
+    return {disp, shade};
+  }
 
   function scalp(angle, polar, hem, target) {
     const sinPolar = Math.sin(polar);
     const x = Math.sin(angle)*sinPolar;
     const z = Math.cos(angle)*sinPolar;
-    // Broad lobes give the crown and rear a soft, asymmetric silhouette.
-    const phase = lockPhase(angle,polar);
-    const ridge = (.5+.5*Math.cos(phase))**.7;
-    const wave = sinPolar**1.4 * (swept ? .045 : .098) * (ridge-.20);
+    const {disp} = waveValue(angle, polar);
     const edge = THREE.MathUtils.smoothstep(polar/hem,.56,1);
     const nape = napeWeight(angle)*edge;
     const rear = -Math.cos(angle);
-    const behindEar = THREE.MathUtils.smoothstep(rear,-.15,.13)
-      *(1-THREE.MathUtils.smoothstep(rear,.34,.76))*edge;
-    const scallop = .022*Math.sin(7*angle+.45)+.013*Math.cos(12*angle-.7);
-    // Continue the hairline into the ear line on both sides of the temple.
+    const behindEar = THREE.MathUtils.smoothstep(rear, swept ? -.04 : -.18, swept ? .22 : .12)
+      *(1-THREE.MathUtils.smoothstep(rear, swept ? .44 : .38, .80))*edge;
+    const scallop = swept ? .012*Math.sin(5*angle+.3) : (.020*Math.sin(7*angle+.45)+.012*Math.cos(12*angle-.7));
     const templeJoin = THREE.MathUtils.smoothstep(rear,-.68,-.45)
       *(1-THREE.MathUtils.smoothstep(rear,-.11,.20))*edge;
-    const drop = nape*((silver ? .111 : .099)+scallop) + .157*behindEar + .042*templeJoin;
-    const taper = nape*nape*.041; // tuck the lower hair in toward the neck
+    const drop = nape*((swept ? .110 : silver ? .111 : .099)+scallop) + (swept ? .142 : .157)*behindEar + .042*templeJoin;
+    const taper = nape*nape*(swept ? .052 : .041);
+    // Slight cozy cheek-framing fullness on D's sides
+    const sideFull = swept ? .032 * Math.abs(x) * sinPolar : 0;
     return target.set(
-      (width+wave-taper)*x + (silver ? .020 : -.019)*Math.cos(polar)**2,
-      centerY+height*Math.cos(polar) + .023*x + wave*.8 - drop,
-      centerZ+(depth+wave-taper)*z
+      (width+disp+sideFull-taper)*x + (swept ? .008 : silver ? .020 : -.019)*Math.cos(polar)**2,
+      centerY+height*Math.cos(polar) + (swept ? .014 : .023)*x + disp*.75 - drop,
+      centerZ+(depth+disp-taper)*z
     );
   }
 
@@ -173,14 +207,7 @@ function buildHair(style) {
     surface.colors.push(color.r,color.g,color.b);
   }
 
-  // Broad continuous ridges sweep over the skull and soften into the nape.
-  function lockPhase(angle, polar) {
-    if(swept)return 6*angle+6.8*polar+2.2*Math.cos(angle-.4)*Math.sin(polar);
-    return (silver ? 9 : 8)*angle + (silver ? -1 : 1)*
-      (2.4*Math.sin(2.8*polar+.75*Math.sin(angle)) + .8*Math.sin(2*angle+polar));
-  }
-
-  const sides = swept ? 36 : 64, rows = swept ? 11 : 16;
+  const sides = swept ? 44 : 56, rows = swept ? 16 : 16;
   const point = new THREE.Vector3(), color = new THREE.Color();
   for(let row=0;row<=rows+1;row++){
     const u = Math.min(1,row/rows);
@@ -189,13 +216,14 @@ function buildHair(style) {
       const polar = .001+u*(hem-.001);
       scalp(angle,polar,hem,point);
       if(row>rows){
-        const inset = silver ? .94 : .83;
+        const inset = silver ? .93 : swept ? .86 : .84;
         point.x*=inset;
         point.z=centerZ+(point.z-centerZ)*inset;
-        point.y-=THREE.MathUtils.lerp(silver ? .086 : .061,.024,napeWeight(angle));
+        point.y-=THREE.MathUtils.lerp(silver ? .078 : .052,.022,napeWeight(angle));
       }
-      const ridge = .5+.5*Math.cos(lockPhase(angle,polar));
-      color.copy(shadow).lerp(mid,.30+.69*ridge);
+      const {shade} = waveValue(angle, polar);
+      if (shade > .65) color.copy(mid).lerp(highlight, (shade - .65)/.35);
+      else color.copy(shadow).lerp(mid, .18 + .82*(shade/.65));
       addVertex(cap,point,color);
       if(row>0){
         const a=(row-1)*sides+i, b=(row-1)*sides+(i+1)%sides;
@@ -203,12 +231,11 @@ function buildHair(style) {
       }
     }
   }
-  // Split faces at the crown for the removable straw hat. Duplicate the seam
-  // vertices into the second mesh so both pieces retain the same silhouette.
+  // Split faces cleanly INSIDE the straw hat crown so no sky gap leaks below the brim.
   if(silver){
     const bodyIndices=[], remap=new Map();
     const inBrim = Array.from({length:cap.positions.length/3},(_,i)=>
-      hatLocal.fromArray(cap.positions,i*3).sub(STRAW_HAT_POSITION).applyQuaternion(hatInverse).y>-.012);
+      hatLocal.fromArray(cap.positions,i*3).sub(STRAW_HAT_POSITION).applyQuaternion(hatInverse).y > .048);
     for(let i=0;i<cap.indices.length;i+=3){
       const tri=cap.indices.slice(i,i+3);
       if(!tri.some(k=>inBrim[k])){bodyIndices.push(...tri);continue;}
@@ -228,18 +255,35 @@ function buildHair(style) {
     cap.indices=bodyIndices.map(k=>bodyMap.get(k));
   }
   if(swept){
-    const coil=new THREE.SphereGeometry(1,24,10);
+    // Plump coiled low chignon bun nestled cleanly into the nape
+    const coil=new THREE.SphereGeometry(1,26,14);
     const knot=coil.attributes.position;
+    const cols=[];
+    const cTmp=new THREE.Color();
     for(let i=0;i<knot.count;i++){
       const x=knot.getX(i),y=knot.getY(i),z=knot.getZ(i);
-      const radius=1+.075*(1-y*y)*Math.cos(4*Math.atan2(x,z)+4.5*y);
-      knot.setXYZ(i,x*radius,y,z*radius);
+      const a=Math.atan2(x,z);
+      const wrap=Math.cos(4*a + 5.0*y);
+      const twist=Math.sin(2*a - 3.2*y);
+      const radius=1 + .085*(1-y*y)*wrap + .035*twist;
+      knot.setXYZ(i,x*radius,y*(1+.04*wrap),z*radius);
+      const sh=THREE.MathUtils.clamp(.48 + .38*wrap + .14*twist, 0, 1);
+      if(sh>.65) cTmp.copy(mid).lerp(highlight,(sh-.65)/.35);
+      else cTmp.copy(shadow).lerp(mid,.20+.80*(sh/.65));
+      cols.push(cTmp.r,cTmp.g,cTmp.b);
     }
+    coil.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
     coil.computeVertexNormals();
-    const bun=new THREE.Mesh(coil,M('#74696b'));
+    const bun=new THREE.Mesh(coil,material);
     bun.name='low-chignon';
-    bun.scale.set(.275,.209,.219);bun.position.set(.145,.226,-.498);
-    bun.rotation.z=.35;hair.add(bun);
+    bun.scale.set(.268,.212,.220);
+    bun.position.set(.055,.216,-.476);
+    bun.rotation.set(-.10,.08,.18);
+    hair.add(bun);
+    const tie=new THREE.Mesh(new THREE.TorusGeometry(.168,.028,6,18),M('#453c3d'));
+    tie.position.set(.046,.228,-.418);
+    tie.rotation.set(.18,.08,.12);
+    hair.add(tie);
   }
 
   for(const [surface,parent,name] of [[cap,hair,'sculpted-hair'],[crown,top,'crown-waves']]){
@@ -517,18 +561,27 @@ function buildSunglasses(){
 }
 function buildRoundGlasses(tailor=false){
   const grp=new THREE.Group();grp.name='round-glasses';
-  const wire=M('#3a3a3a',{r:.4,m:.5,flat:false}),lens=M('#dff3ff',{opacity:.25,r:.05,flat:false});
-  for(const x of [-.14,.14]){const rim=new THREE.Mesh(new THREE.TorusGeometry(.1,.012,6,20),wire);rim.position.x=x;grp.add(rim);
-    const l=new THREE.Mesh(new THREE.CircleGeometry(.095,20),lens);l.position.set(x,0,-.004);grp.add(l);}
-  const br=new THREE.Mesh(new THREE.TorusGeometry(.04,.01,4,8,Math.PI),wire);br.position.y=.01;grp.add(br);
-  const temples=tailor ? M('#ac864d',{m:.48,r:.38}) : wire;
+  const rimMat=tailor ? M('#252022',{r:.42,m:.25,flat:false}) : M('#3a3a3a',{r:.4,m:.5,flat:false});
+  const lens=M('#e8f4ff',{opacity:.22,r:.05,flat:false});
+  const gold=M('#c99c52',{m:.58,r:.32,flat:false});
+  const radius=tailor ? .108 : .10, tube=tailor ? .0145 : .012, sep=tailor ? .146 : .14;
+  for(const x of [-sep,sep]){
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,24),rimMat);rim.position.x=x;grp.add(rim);
+    const l=new THREE.Mesh(new THREE.CircleGeometry(radius-.005,22),lens);l.position.set(x,0,-.004);grp.add(l);
+  }
+  const br=new THREE.Mesh(new THREE.TorusGeometry(.042,tailor?.009:.01,6,10,Math.PI),tailor?gold:rimMat);
+  br.position.y=tailor?.005:.01;grp.add(br);
+  const temples=tailor ? gold : rimMat;
   for(const side of [-1,1]){
     if(tailor){
-      const path=new THREE.CatmullRomCurve3([[.24,0,0],[.32,.004,-.08],[.42,.006,-.25],
-        [.45,.006,-.38],[.439,-.025,-.43]].map(([x,y,z])=>new THREE.Vector3(side*x,y,z)));
-      grp.add(new THREE.Mesh(new THREE.TubeGeometry(path,10,.008,5,false),temples));
+      // Gold hinge endpiece bridging the round rim cleanly into the temple wire
+      const hinge=new THREE.Mesh(new THREE.BoxGeometry(.024,.014,.014),gold);
+      hinge.position.set(side*(sep+radius+.006),.004,-.002);grp.add(hinge);
+      const path=new THREE.CatmullRomCurve3([[sep+radius+.012,.004,-.004],[.33,.005,-.09],[.42,.007,-.26],
+        [.448,.006,-.39],[.435,-.030,-.445]].map(([x,y,z])=>new THREE.Vector3(side*x,y,z)));
+      grp.add(new THREE.Mesh(new THREE.TubeGeometry(path,14,.0085,6,false),temples));
     }else{
-      const arm=new THREE.Mesh(new THREE.BoxGeometry(.015,.015,.42),wire);
+      const arm=new THREE.Mesh(new THREE.BoxGeometry(.015,.015,.42),rimMat);
       arm.position.set(side*.25,0,-.21);grp.add(arm);
     }
   }
@@ -659,144 +712,541 @@ function detailC(model,bones,K){
   for(const sd of ['l','r']){const x=sd==='l'?.168:-.168;const r=ring(.12,.022,M('#a81d1d'));r.rotation.x=Math.PI/2;r.position.set(x,.215,.04);K.place(r,bones['lowerleg'+sd]);}
 }
 
+function stripCells(mesh, dropSet){
+  const g=mesh.geometry,uv=g.attributes.uv,idx=g.index;
+  const isDrop=i=>dropSet.has(`${Math.floor(uv.getX(i)*8)},${Math.floor(uv.getY(i)*4)}`);
+  const keep=[];
+  for(let t=0;t<idx.count;t+=3){
+    const a=idx.getX(t),b=idx.getX(t+1),c=idx.getX(t+2);
+    if(isDrop(a)&&isDrop(b)&&isDrop(c))continue;
+    keep.push(a,b,c);
+  }
+  const ng=g.clone();ng.setIndex(keep);mesh.geometry=ng;
+}
+
+function makeKnitTextures({base='#8c2f4f',dark='#6b203a',light='#a84266',ribbed=false,repeatX=6,repeatY=4}={}){
+  const S=256;
+  const cv=document.createElement('canvas');cv.width=cv.height=S;
+  const cx=cv.getContext('2d');
+  const bv=document.createElement('canvas');bv.width=bv.height=S;
+  const bx=bv.getContext('2d');
+  cx.fillStyle=base;cx.fillRect(0,0,S,S);
+  bx.fillStyle='#808080';bx.fillRect(0,0,S,S);
+  if(ribbed){
+    const cols=16,cw=S/cols;
+    for(let i=0;i<cols;i++){
+      const x=i*cw;
+      cx.fillStyle=dark;cx.fillRect(x,0,cw*.36,S);
+      cx.fillStyle=light;cx.fillRect(x+cw*.46,0,cw*.32,S);
+      bx.fillStyle='#242424';bx.fillRect(x,0,cw*.36,S);
+      bx.fillStyle='#ececec';bx.fillRect(x+cw*.46,0,cw*.38,S);
+      // Subtle knit horizontal stitches inside each rib wale
+      cx.strokeStyle='rgba(40,10,20,.18)';cx.lineWidth=1.4;
+      for(let y=0;y<S;y+=10){cx.beginPath();cx.moveTo(x+cw*.4,y);cx.lineTo(x+cw*.85,y+3);cx.stroke();}
+    }
+  }else{
+    // Cozy V-stitch knit fabric + subtle cable columns
+    const wales=16,rows=24,cw=S/wales,rh=S/rows;
+    for(let c=0;c<wales;c++){
+      const x=c*cw, cable=(c%4===1||c%4===2);
+      if(cable){
+        cx.fillStyle='rgba(255,210,225,.07)';cx.fillRect(x,0,cw,S);
+        bx.fillStyle='#9e9e9e';bx.fillRect(x+1,0,cw-2,S);
+      }else{
+        cx.fillStyle='rgba(35,8,18,.09)';cx.fillRect(x,0,cw*.25,S);
+        bx.fillStyle='#626262';bx.fillRect(x,0,cw*.28,S);
+      }
+      for(let r=0;r<rows;r++){
+        const y=r*rh;
+        cx.strokeStyle=light;cx.globalAlpha=.34;cx.lineWidth=2.1;
+        cx.beginPath();cx.moveTo(x+2,y+2);cx.lineTo(x+cw*.5,y+rh-1);cx.lineTo(x+cw-2,y+2);cx.stroke();
+        cx.strokeStyle=dark;cx.globalAlpha=.32;cx.lineWidth=1.5;
+        cx.beginPath();cx.moveTo(x+1,y+rh*.5);cx.lineTo(x+cw*.5,y+rh+1);cx.lineTo(x+cw-1,y+rh*.5);cx.stroke();
+        bx.strokeStyle='#dcdcdc';bx.lineWidth=2.0;
+        bx.beginPath();bx.moveTo(x+2,y+2);bx.lineTo(x+cw*.5,y+rh-1);bx.lineTo(x+cw-2,y+2);bx.stroke();
+      }
+    }
+    cx.globalAlpha=1;
+  }
+  const map=new THREE.CanvasTexture(cv);map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(repeatX,repeatY);map.colorSpace=THREE.SRGBColorSpace;
+  const bump=new THREE.CanvasTexture(bv);bump.wrapS=bump.wrapT=THREE.RepeatWrapping;bump.repeat.set(repeatX,repeatY);
+  return {map,bump};
+}
+
+function makeTapeTexture(){
+  const W=1024,H=128;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const c=cv.getContext('2d');
+  c.fillStyle='#8fd0b5';c.fillRect(0,0,W,H);
+  // Subtle woven edge borders
+  c.fillStyle='#78bfa1';c.fillRect(0,0,W,7);c.fillRect(0,H-7,W,7);
+  c.fillStyle='#245746';
+  c.font='bold 26px ui-monospace,monospace';c.textAlign='center';c.textBaseline='middle';
+  const step=16;
+  for(let i=0;i*step<W;i++){
+    const x=i*step+4;
+    const major=i%5===0, cm=i%10===0;
+    const len=cm?40:major?28:18;
+    const w=cm?3.6:2.2;
+    c.fillRect(x,6,w,len);
+    c.fillRect(x,H-6-len,w,len*.55);
+    if(cm&&i>0&&i<62){
+      c.save();c.translate(x+2,H*.56);c.fillText(String(i),0,0);c.restore();
+    }
+  }
+  const t=new THREE.CanvasTexture(cv);t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+  return t;
+}
+
+function makeGinghamTexture(){
+  const S=128;
+  const cv=document.createElement('canvas');cv.width=cv.height=S;
+  const c=cv.getContext('2d');
+  c.fillStyle='#f8e8d4';c.fillRect(0,0,S,S);
+  const cell=32;
+  c.fillStyle='rgba(208,62,56,.46)';
+  for(let x=0;x<S;x+=cell*2)c.fillRect(x,0,cell,S);
+  for(let y=0;y<S;y+=cell*2)c.fillRect(0,y,S,cell);
+  c.fillStyle='rgba(176,34,34,.55)';
+  for(let x=0;x<S;x+=cell*2)for(let y=0;y<S;y+=cell*2)c.fillRect(x,y,cell,cell);
+  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3.5,2.5);t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeSlacksTexture(){
+  const S=128;
+  const cv=document.createElement('canvas');cv.width=cv.height=S;
+  const c=cv.getContext('2d');
+  c.fillStyle='#4a4142';c.fillRect(0,0,S,S);
+  c.strokeStyle='rgba(255,245,235,.06)';c.lineWidth=1;
+  for(let i=-S;i<S*2;i+=6){c.beginPath();c.moveTo(i,0);c.lineTo(i+S,S);c.stroke();}
+  c.strokeStyle='rgba(15,10,12,.09)';
+  for(let i=-S;i<S*2;i+=6){c.beginPath();c.moveTo(i+3,0);c.lineTo(i+3+S,S);c.stroke();}
+  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+}
+
+// Sculpted plum leather horsebit loafer grounded strictly at y = 0 in bind pose.
+function buildLoafer(side,xCenter){
+  const g=new THREE.Group();g.name=side>0?'loafer-left':'loafer-right';
+  g.position.set(xCenter,0,0);
+  const soleM=M('#4f243b',{r:.72,flat:false});
+  const upperM=M('#733352',{r:.54,flat:false});
+  const weltM=M('#5b2843',{r:.62,flat:false});
+  const goldM=M('#d6a84c',{r:.26,m:.68,flat:false});
+
+  // Rounded loafer footprint (min y = 0.000 exactly)
+  const sh=new THREE.Shape();
+  sh.moveTo(0,-.125);
+  sh.bezierCurveTo(.098,-.125,.118,-.065,.114,.025);
+  sh.bezierCurveTo(.118,.115,.116,.205,.072,.242);
+  sh.bezierCurveTo(.035,.264,-.035,.264,-.072,.242);
+  sh.bezierCurveTo(-.116,.205,-.118,.115,-.114,.025);
+  sh.bezierCurveTo(-.118,-.065,-.098,-.125,0,-.125);
+
+  const soleH=.032;
+  const soleGeo=new THREE.ExtrudeGeometry(sh,{depth:soleH,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:1,curveSegments:12});
+  soleGeo.rotateX(Math.PI/2);soleGeo.translate(0,soleH+.004,0);
+  g.add(new THREE.Mesh(soleGeo,soleM));
+
+  // Smooth rounded leather loafer body (lofted levels)
+  const segs=18, rings=[];
+  const levels=[
+    [.034,.114,.248,-.122],
+    [.064,.112,.242,-.118],
+    [.094,.104,.215,-.112],
+    [.118,.092,.152,-.104],
+    [.134,.082,.092,-.096],
+  ];
+  for(const [y,rx,zF,zB] of levels){
+    const ringPts=[];
+    for(let i=0;i<segs;i++){
+      const a=i/segs*Math.PI*2, sx=Math.sin(a), cz=Math.cos(a);
+      const z=cz>=0 ? zF*cz : -zB*cz;
+      ringPts.push([sx*rx,y,z]);
+    }
+    rings.push(ringPts);
+  }
+  const pos=[], idx=[];
+  for(const r of rings)for(const p of r)pos.push(...p);
+  for(let r=0;r<rings.length-1;r++){
+    for(let c=0;c<segs;c++){
+      const cn=(c+1)%segs, a=r*segs+c, b=r*segs+cn, d=(r+1)*segs+c, e=(r+1)*segs+cn;
+      idx.push(a,b,d,b,e,d);
+    }
+  }
+  // Cap top cleanly
+  const topC=pos.length/3;pos.push(0,.136,.01);
+  const base=(rings.length-1)*segs;
+  for(let c=0;c<segs;c++)idx.push(topC,base+c,base+(c+1)%segs);
+  const upGeo=new THREE.BufferGeometry();
+  upGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  upGeo.setIndex(idx);upGeo.computeVertexNormals();
+  g.add(new THREE.Mesh(upGeo,upperM));
+
+  // Raised moccasin apron seam ridge around forefoot vamp
+  const apronPts=[];
+  for(let i=0;i<=16;i++){
+    const a=THREE.MathUtils.lerp(-Math.PI*.48,Math.PI*.48,i/16);
+    apronPts.push(new THREE.Vector3(Math.sin(a)*.092,.106-.012*Math.cos(a),.075+Math.cos(a)*.128));
+  }
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(apronPts),18,.0065,5,false),weltM));
+
+  // Leather instep keeper strap + crisp seated gold horsebit hardware
+  const strapPts=[];
+  for(let i=0;i<=8;i++){
+    const t=i/8, x=THREE.MathUtils.lerp(-.095,.095,t);
+    strapPts.push(new THREE.Vector3(x,.118-.014*(x/.095)**2,.135-.016*(x/.095)**2));
+  }
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(strapPts),10,.010,6,false),weltM));
+
+  // Gold horsebit: central horizontal bar + two sculpted side C-stirrups seated flush on instep!
+  const bit=new THREE.Group();
+  bit.position.set(0,.126,.144);bit.rotation.x=.32;
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.0075,.0075,.088,8),goldM);
+  bar.rotation.z=Math.PI/2;bit.add(bar);
+  for(const s of [-1,1]){
+    const loop=new THREE.Mesh(new THREE.TorusGeometry(.016,.006,6,14,Math.PI*1.35),goldM);
+    loop.position.set(s*.048,0,0);
+    loop.rotation.z=s>0?-Math.PI*.68:Math.PI*.32;
+    bit.add(loop);
+    const keeper=new THREE.Mesh(new THREE.BoxGeometry(.016,.018,.012),weltM);
+    keeper.position.set(s*.060,0,-.002);bit.add(keeper);
+  }
+  g.add(bit);
+  return g;
+}
+
 function detailTailor(model,bones,K){
+  // Strip raw Rogue tunic, belt, strap, bulky neck scarf, arm shoulder-pads/cream-cuffs, and blocky boots
   const body=model.getObjectByName('Rogue_Body');
-  const mint=M('#91c8ac'),ink=M('#386354'),brass=M('#c99e60');
-  const button=new THREE.SphereGeometry(1,8,5);
-  const box=(w,h,d,mat)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
-  // Elliptical sections follow the Rogue torso measurements in bind pose.
-  // The opening, hem and measuring tape follow the same fitted surface.
-  const fabric=M('#843857',{flat:false}), rib=M('#71304d'), blouse=M('#e4d2b6');
-  const outline=[[.425,.402,.36],[.50,.424,.38],[.66,.436,.385],
-    [.82,.422,.389],[.96,.378,.370],[1.08,.31,.355],[1.15,.230,.292],[1.175,.192,.229]];
+  stripCells(body,new Set(['0,1','1,1','5,0','6,0','3,0']));
+  for(const armName of ['Rogue_ArmLeft','Rogue_ArmRight']){
+    const arm=model.getObjectByName(armName);
+    if(arm)stripCells(arm,new Set(['5,0','1,1']));
+  }
+  for(const legName of ['Rogue_LegLeft','Rogue_LegRight']){
+    const leg=model.getObjectByName(legName);
+    if(leg)stripCells(leg,new Set(['3,2']));
+  }
+
+  const knit=makeKnitTextures({base:'#8c2f4f',dark:'#671e38',light:'#ad466a',ribbed:false,repeatX:6,repeatY:4});
+  const ribTex=makeKnitTextures({base:'#7d2746',dark:'#5d1a32',light:'#9d3b5d',ribbed:true,repeatX:10,repeatY:1.5});
+  const cuffTex=makeKnitTextures({base:'#7d2746',dark:'#5d1a32',light:'#9d3b5d',ribbed:true,repeatX:4,repeatY:1.2});
+  const sleeveTex=makeKnitTextures({base:'#8c2f4f',dark:'#671e38',light:'#ad466a',ribbed:false,repeatX:3,repeatY:2.2});
+  const tapeTex=makeTapeTexture();
+  const ginghamTex=makeGinghamTexture();
+  const slacksTex=makeSlacksTexture();
+
+  const fabric=new THREE.MeshStandardMaterial({map:knit.map,bumpMap:knit.bump,bumpScale:.014,roughness:.88,flatShading:false,side:THREE.DoubleSide});
+  const ribMat=new THREE.MeshStandardMaterial({map:ribTex.map,bumpMap:ribTex.bump,bumpScale:.018,roughness:.88,flatShading:false,side:THREE.DoubleSide});
+  const sleeveMat=new THREE.MeshStandardMaterial({map:sleeveTex.map,bumpMap:sleeveTex.bump,bumpScale:.013,roughness:.88,flatShading:false});
+  const cuffMat=new THREE.MeshStandardMaterial({map:cuffTex.map,bumpMap:cuffTex.bump,bumpScale:.018,roughness:.88,flatShading:false});
+  const blouseMat=M('#f0e1c9',{flat:false,r:.82});
+  const blousePlacket=M('#e5d2b5',{flat:false,r:.82});
+  const collarMat=M('#f5e8d3',{flat:false,r:.80});
+  const brass=M('#d4a54c',{r:.34,m:.55,flat:false});
+  const silver=M('#cfd4da',{r:.30,m:.72,flat:false});
+  const buttonGeo=new THREE.SphereGeometry(1,12,8);
+
+  // Fitted torso contour matching Rogue bind pose cleanly from hip hem up to neck base
+  const outline=[
+    [.420,.406,.356],[.495,.428,.376],[.640,.440,.384],
+    [.800,.426,.386],[.950,.384,.368],[1.075,.324,.344],
+    [1.148,.244,.276],[1.195,.186,.210],[1.228,.168,.182]
+  ];
   function surface(angle,y,offset){
     const i=outline.findIndex(row=>row[0]>=y);
-    const upper=outline[i<0 ? outline.length-1 : i], lower=outline[Math.max(0,i-1)];
-    const t=upper===lower ? 0 : THREE.MathUtils.clamp((y-lower[0])/(upper[0]-lower[0]),0,1);
+    const upper=outline[i<0?outline.length-1:i], lower=outline[Math.max(0,i-1)];
+    const t=upper===lower?0:THREE.MathUtils.clamp((y-lower[0])/(upper[0]-lower[0]),0,1);
     const w=THREE.MathUtils.lerp(lower[1],upper[1],t);
     const d=THREE.MathUtils.lerp(lower[2],upper[2],t);
-    return new THREE.Vector3((w+offset)*Math.sin(angle),y,-.032+(d+offset)*Math.cos(angle));
+    return new THREE.Vector3((w+offset)*Math.sin(angle),y,-.028+(d+offset)*Math.cos(angle));
   }
-  function panel(rows,steps,material,offset){
-    const positions=[],indices=[];
+  function panel(rows,steps,material,offset,{uvU=1,uvV=1,thick=0}={}){
+    const positions=[], uvs=[], indices=[];
+    const yMin=rows[0][0], yMax=rows[rows.length-1][0], ySpan=Math.max(.001,yMax-yMin);
     for(const [j,[y,start,end]] of rows.entries()){
+      const v=(y-yMin)/ySpan*uvV;
       for(let k=0;k<=steps;k++){
-        const angle=THREE.MathUtils.lerp(start,end,k/steps);
+        const frac=k/steps;
+        const angle=THREE.MathUtils.lerp(start,end,frac);
         positions.push(...surface(angle,y,offset).toArray());
-        if(j && k){
-          const v=j*(steps+1)+k;
-          indices.push(v-steps-2,v-steps-1,v,v-steps-2,v,v-1);
+        uvs.push(frac*uvU,v);
+        if(j&&k){
+          const idxV=j*(steps+1)+k;
+          indices.push(idxV-steps-2,idxV-steps-1,idxV,idxV-steps-2,idxV,idxV-1);
         }
       }
     }
     const geo=new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-    geo.setIndex(indices);geo.computeVertexNormals();material.side=THREE.DoubleSide;
-    K.place(new THREE.Mesh(geo,material),bones.chest);
-  }
-  const opening=[[.425,.12],[.485,.12],[.56,.12],[.65,.12],[.74,.14],[.84,.21],
-    [.94,.32],[1.02,.47],[1.10,.65],[1.15,.73]];
-  panel(opening.map(([y,a])=>[y,a,2*Math.PI-a]),48,fabric,.032);
-  panel(opening.slice(0,2).map(([y,a])=>[y,a,2*Math.PI-a]),48,rib,.034);
-  panel(opening.map(([y,a])=>[y,-a-.04,a+.04]),8,blouse,.030);
-  for(const side of [-1,1]){
-    const collar=M('#f0dfc6');
-    const rows=[[.973,side*.24,side*.28],[1.050,side*.06,side*.45],[1.105,side*.04,side*.54]];
-    panel(rows,4,collar,.040);
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+    geo.setIndex(indices);geo.computeVertexNormals();
+    const mesh=new THREE.Mesh(geo,material);
+    K.place(mesh,bones.chest);
+    // Optional bottom/outer rim cap if thick > 0
+    if(thick>0){
+      const rimPos=[], rimIdx=[];
+      const buildEdge=(rowIdx,flip)=>{
+        const [y,start,end]=rows[rowIdx];
+        const baseI=rimPos.length/3;
+        for(let k=0;k<=steps;k++){
+          const angle=THREE.MathUtils.lerp(start,end,k/steps);
+          rimPos.push(...surface(angle,y,offset).toArray());
+          rimPos.push(...surface(angle,y,offset-thick).toArray());
+          if(k){
+            const a=baseI+(k-1)*2,b=a+1,c=a+2,d=a+3;
+            if(flip)rimIdx.push(a,b,c,b,d,c);else rimIdx.push(a,c,b,b,c,d);
+          }
+        }
+      };
+      buildEdge(0,false);
+      buildEdge(rows.length-1,true);
+      const rg=new THREE.BufferGeometry();
+      rg.setAttribute('position',new THREE.Float32BufferAttribute(rimPos,3));
+      rg.setIndex(rimIdx);rg.computeVertexNormals();
+      K.place(new THREE.Mesh(rg,material),bones.chest);
+    }
+    return mesh;
   }
   function pin(object,angle,y,offset){
     object.position.copy(surface(angle,y,offset));
     object.rotation.y=angle;
     return K.place(object,bones.chest);
   }
+
+  // 1. Cardigan torso + chunky ribbed bottom hem + vertical ribbed V-neck front plackets
+  const opening=[
+    [.430,.12],[.495,.12],[.580,.12],[.675,.12],[.770,.145],
+    [.865,.22],[.960,.34],[1.055,.50],[1.135,.66],[1.185,.74]
+  ];
+  panel(opening.map(([y,a])=>[y,a,2*Math.PI-a]),52,fabric,.032,{uvU:1,uvV:1,thick:.016});
+  // Chunky ribbed bottom hem wrapping front & back with slight outward fullness
+  panel(opening.slice(0,2).map(([y,a])=>[y,a-.01,2*Math.PI-a+.01]),56,ribMat,.039,{uvU:1,uvV:1,thick:.014});
+  // Raised vertical ribbed button placket bands along both V-neck edges
   for(const side of [-1,1]){
-    const end=side===1 ? .746 : .69;
-    const rows=[];
-    for(let i=0;i<=14;i++){
-      const t=i/14, y=end+(1.145-end)*t, a=side*(.60+.10*Math.sin(t*Math.PI));
-      rows.push([y,a-.081,a+.081]);
-      if(i%2===0)pin(box(.022,.006,.004,ink),a-.024,y+.004,.066);
-    }
-    panel(rows,3,mint,.060);
-    const knit=new THREE.CylinderGeometry(.132,.137,.105,36);
-    const loops=knit.attributes.position;
-    for(let i=0;i<loops.count;i++){
-      const x=loops.getX(i),z=loops.getZ(i);
-      const relief=1+.025*Math.cos(18*Math.atan2(z,x));
-      loops.setXYZ(i,x*relief,loops.getY(i),z*relief);
-    }
-    knit.computeVertexNormals();
-    const cuff=new THREE.Mesh(knit,rib);
-    cuff.rotation.z=Math.PI/2;cuff.position.set(side*.535,1.105,0);
-    K.place(cuff,bones[side>0?'lowerarml':'lowerarmr']);
-    const x=side*.168, gold=box(.113,.018,.02,brass);
-    const foot=bones[side>0?'footl':'footr'];
-    const shoe=model.getObjectByName(side>0?'Rogue_LegLeft':'Rogue_LegRight');
-    const vamp=K.hit(shoe,x,.123);
-    const front=vamp ? vamp.p.z : .20;
-    gold.position.set(x,.123,front+.005);K.place(gold,foot);
-    for(const end of [-1,1]){
-      const clasp=ring(.018,.005,brass);
-      clasp.position.set(x+end*.051,.123,front);K.place(clasp,foot);
-    }
+    const placketRows=opening.map(([y,a])=>side>0?[y,a-.015,a+.085]:[y,2*Math.PI-a-.085,2*Math.PI-a+.015]);
+    panel(placketRows,4,ribMat,.041,{uvU:.16,uvV:1,thick:.009});
   }
-  panel([[1.12,.67,2*Math.PI-.67],[1.145,.67,2*Math.PI-.67]],40,mint,.060);
-  for(const y of [.527,.677,.83]){
-    const stud=new THREE.Mesh(button,brass);stud.scale.set(.024,.024,.012);
-    pin(stud,.20,y,.052);
-  }
-  const position=new THREE.Vector3(), source=body.geometry;
-  const covered=Array.from({length:source.attributes.position.count},(_,i)=>{
-    body.getVertexPosition(i,position).applyMatrix4(body.matrixWorld);
-    return position.y>.42 && position.y<1.12;
-  });
-  const indices=[];
-  for(let i=0;i<source.index.count;i+=3){
-    const tri=[source.index.getX(i),source.index.getX(i+1),source.index.getX(i+2)];
-    if(!tri.every(vertex=>covered[vertex]))indices.push(...tri);
-  }
-  body.geometry=source.clone();body.geometry.setIndex(indices);
-  // Ease the upper back of the cardigan into the existing neckline.
-  const collarBack=M('#863c58');
-  panel([[1.115,.72,2*Math.PI-.72],[1.15,.72,2*Math.PI-.72],
-    [1.175,.74,2*Math.PI-.74]],36,collarBack,.026);
-  panel([[.44,-.036,.036],[.65,-.036,.036],[.85,-.036,.036],[1.035,-.036,.036]],3,M('#d8c4a7'),.038);
-  for(const y of [.54,.71,.88,1.025]){
-    const pearl=new THREE.Mesh(button,blouse);pearl.scale.set(.015,.015,.007);
-    pin(pearl,0,y,.046);
-  }
-  const pocket=M('#73324c');
-  for(const side of [-1,1]){
-    const a=.70*side;
-    panel([[.535,a-.21,a+.21],[.55,a-.235,a+.235],[.675,a-.235,a+.235]],6,pocket,.058);
-  }
-  const cloth=document.createElement('canvas');cloth.width=cloth.height=32;
-  const brush=cloth.getContext('2d');
-  brush.fillStyle='#f3ccb0';brush.fillRect(0,0,32,32);
-  brush.fillStyle='rgba(180,53,56,.68)';
-  brush.fillRect(0,0,16,32);brush.fillRect(0,0,32,16);
-  const checks=new THREE.CanvasTexture(cloth);checks.colorSpace=THREE.SRGBColorSpace;
-  checks.wrapS=checks.wrapT=THREE.RepeatWrapping;checks.repeat.set(8,4);
-  const cushion=new THREE.Mesh(button,M('#ffffff',{map:checks}));cushion.scale.set(.059,.040,.038);
-  pin(cushion,.69,.687,.064);
-  for(const [a,y] of [[.60,.736],[.70,.749],[.81,.737]]){
-    pin(box(.005,.057,.005,brass),a,y,.068);
-    const tip=new THREE.Mesh(button,M('#edbf81'));tip.scale.setScalar(.011);
-    pin(tip,a,y+.030,.068);
-  }
-  // Overlap the two trouser pieces at the animated knee.
-  const charcoal=M('#49444a');
-  for(const side of ['l','r']){
-    const x=side==='l'?.168:-.168;
-    for(const [bone,profile] of [
-      ['upperleg',[[.125,.285],[.141,.34],[.16,.50],[.14,.56]]],
-      ['lowerleg',[[.124,.13],[.135,.14],[.138,.182],[.131,.187],[.125,.26],[.13,.335]]]
-    ]){
-      const leg=new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),10),charcoal);
-      leg.position.x=x;K.place(leg,bones[bone+side]);
-    }
+  // Smooth upper-back neck trim (strictly behind the collar sides so no dark strip shows under the chin)
+  panel([[1.135,.86,2*Math.PI-.86],[1.185,.92,2*Math.PI-.92],[1.220,.98,2*Math.PI-.98]],30,fabric,.026,{uvU:.8,uvV:.2});
+
+  // 3 matte-gold cardigan buttons along the left front placket (viewer's right, matching tailor-D)
+  for(const [y,a] of [[.505,.16],[.660,.16],[.815,.22]]){
+    const stud=new THREE.Mesh(buttonGeo,brass);stud.scale.set(.027,.027,.012);
+    pin(stud,a,y,.048);
   }
 
+  // 2. Warm cream blouse + center shirt placket + 4 pearl buttons + ribbed blouse hem
+  const blouseRows=opening.map(([y,a])=>[y,-a-.06,a+.06]);
+  blouseRows.push([1.242,-.86,.86]);
+  panel(blouseRows,12,blouseMat,.029);
+  // Subtle cream hem band at bottom of blouse
+  panel([[.426,-.16,.16],[.488,-.16,.16]],6,blousePlacket,.033);
+  // Center blouse placket & 4 delicate pearl buttons
+  panel([[.44,-.038,.038],[.66,-.038,.038],[.88,-.038,.038],[1.12,-.038,.038]],4,blousePlacket,.035);
+  for(const y of [.54,.70,.86,1.02]){
+    const pearl=new THREE.Mesh(buttonGeo,collarMat);pearl.scale.set(.014,.014,.007);
+    pin(pearl,0,y,.042);
+  }
+  // Cute scalloped Peter Pan blouse collar hugging right under the chin smoothly!
+  for(const side of [-1,1]){
+    const collarPts=[];
+    const cSegs=14;
+    for(let i=0;i<=cSegs;i++){
+      const t=i/cSegs;
+      const a=side*THREE.MathUtils.lerp(.04,.68,t);
+      // 3 gentle rounded scallops along the lower collar edge
+      const scallop=.020*Math.abs(Math.sin(t*Math.PI*3));
+      const yTop=THREE.MathUtils.lerp(1.225,1.228,t);
+      const yBot=THREE.MathUtils.lerp(1.072,1.125,t)-scallop*Math.sin(t*Math.PI);
+      collarPts.push({a,yTop,yBot});
+    }
+    const cPos=[], cIdx=[];
+    for(let i=0;i<=cSegs;i++){
+      const {a,yTop,yBot}=collarPts[i];
+      const pT=surface(a,yTop,.040), pB=surface(a,yBot,.046);
+      const pT2=surface(a,yTop,.028), pB2=surface(a,yBot,.032);
+      cPos.push(...pT.toArray(),...pB.toArray(),...pT2.toArray(),...pB2.toArray());
+      if(i>0){
+        const k=(i-1)*4, n=i*4;
+        if(side>0){
+          cIdx.push(k,n,k+1,n,n+1,k+1, k+2,k+3,n+2,n+2,k+3,n+3, k+1,n+1,k+3,n+1,n+3,k+3);
+        }else{
+          cIdx.push(k,k+1,n,n,k+1,n+1, k+2,n+2,k+3,n+2,n+3,k+3, k+1,k+3,n+1,n+1,k+3,n+3);
+        }
+      }
+    }
+    const cg=new THREE.BufferGeometry();
+    cg.setAttribute('position',new THREE.Float32BufferAttribute(cPos,3));
+    cg.setIndex(cIdx);cg.computeVertexNormals();
+    K.place(new THREE.Mesh(cg,collarMat),bones.chest);
+  }
+
+  // 3. Two 3D knitted patch pockets with ribbed top trim + plump gingham pincushion tucked INSIDE left pocket!
+  for(const side of [-1,1]){
+    const a=.64*side;
+    const pRows=[[.498,a-.21,a+.21],[.535,a-.235,a+.235],[.645,a-.235,a+.235]];
+    panel(pRows,8,fabric,.055,{uvU:.28,uvV:.24,thick:.022});
+    panel([[.638,a-.238,a+.238],[.676,a-.238,a+.238]],8,ribMat,.060,{uvU:.28,uvV:.3,thick:.024});
+    for(const edgeA of [a-.235,a+.235]){
+      const wall=new THREE.Mesh(new THREE.BoxGeometry(.014,.175,.026),ribMat);
+      pin(wall,edgeA,.586,.048);
+    }
+  }
+  const cushionMat=new THREE.MeshStandardMaterial({map:ginghamTex,roughness:.84,flatShading:false});
+  const cushionGeo=new THREE.SphereGeometry(1,18,12);
+  const cAttr=cushionGeo.attributes.position;
+  for(let i=0;i<cAttr.count;i++){
+    const x=cAttr.getX(i),y=cAttr.getY(i),z=cAttr.getZ(i);
+    const pleat=1+.045*Math.cos(6*Math.atan2(x,z))*(1-y*y);
+    cAttr.setXYZ(i,x*pleat,y,z*pleat);
+  }
+  cushionGeo.computeVertexNormals();
+  const cushion=new THREE.Mesh(cushionGeo,cushionMat);
+  cushion.scale.set(.078,.058,.052);
+  pin(cushion,.64,.696,.048);
+  const pinSpecs=[
+    {a:.54,y:.748,rz:.32,head:'#e6b64c'},
+    {a:.64,y:.764,rz:.02,head:'#e05246'},
+    {a:.74,y:.748,rz:-.30,head:'#f0c965'},
+  ];
+  for(const sp of pinSpecs){
+    const needle=new THREE.Group();
+    const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.003,.003,.076,6),brass);
+    needle.add(shaft);
+    const tip=new THREE.Mesh(buttonGeo,M(sp.head,{r:.30,flat:false}));
+    tip.scale.setScalar(.0145);tip.position.y=.042;needle.add(tip);
+    needle.rotation.z=sp.rz;
+    pin(needle,sp.a,sp.y,.054);
+  }
+
+  // 4. Smoothly draped, kink-free PRINTED mint measuring tape wrapping around neck & shoulders!
+  const tapeMat=new THREE.MeshStandardMaterial({map:tapeTex,roughness:.76,flatShading:false,side:THREE.DoubleSide});
+  // Smooth control points in (angle, y, offset) -> interpolated smoothly with CatmullRomCurve3 so shoulders never kink!
+  const tapeCtrl=[
+    [-.58, .635, .052],
+    [-.64, .820, .055],
+    [-.68, 1.010, .055],
+    [-.78, 1.135, .052],
+    [-1.25, 1.182, .048],
+    [-Math.PI, 1.192, .046],
+    [-2*Math.PI+1.25, 1.182, .048],
+    [-2*Math.PI+.78, 1.135, .052],
+    [-2*Math.PI+.68, 1.010, .055],
+    [-2*Math.PI+.64, .860, .055],
+    [-2*Math.PI+.58, .725, .052],
+  ];
+  const ctrlCurve=new THREE.CatmullRomCurve3(tapeCtrl.map(([a,y,o])=>new THREE.Vector3(a,y,o)));
+  const tapeSamples=64;
+  const tapeSpine=[];
+  for(let i=0;i<=tapeSamples;i++){
+    const s=i/tapeSamples;
+    const ayo=ctrlCurve.getPoint(s);
+    const p=surface(ayo.x,ayo.y,ayo.z);
+    const n=surface(ayo.x,ayo.y,ayo.z+.05).sub(p).normalize();
+    tapeSpine.push({p,n,s});
+  }
+  const tPos=[], tUv=[], tIdx=[];
+  const halfW=.033, thickT=.009;
+  for(let i=0;i<=tapeSamples;i++){
+    const cur=tapeSpine[i];
+    const prev=tapeSpine[Math.max(0,i-1)].p;
+    const next=tapeSpine[Math.min(tapeSamples,i+1)].p;
+    const tang=next.clone().sub(prev).normalize();
+    const sideV=new THREE.Vector3().crossVectors(cur.n,tang).normalize();
+    const tl=cur.p.clone().addScaledVector(sideV,-halfW).addScaledVector(cur.n,thickT);
+    const tr=cur.p.clone().addScaledVector(sideV, halfW).addScaledVector(cur.n,thickT);
+    const br=cur.p.clone().addScaledVector(sideV, halfW);
+    const bl=cur.p.clone().addScaledVector(sideV,-halfW);
+    tPos.push(...tl.toArray(),...tr.toArray(),...br.toArray(),...bl.toArray());
+    const u=cur.s*2.0;
+    tUv.push(u,0, u,1, u,1, u,0);
+    if(i>0){
+      const k=(i-1)*4, n=i*4;
+      tIdx.push(k,k+1,n, n,k+1,n+1, k+1,k+2,n+1, n+1,k+2,n+2, k+2,k+3,n+2, n+2,k+3,n+3, k+3,k,n+3, n+3,k,n);
+    }
+  }
+  const tapeGeo=new THREE.BufferGeometry();
+  tapeGeo.setAttribute('position',new THREE.Float32BufferAttribute(tPos,3));
+  tapeGeo.setAttribute('uv',new THREE.Float32BufferAttribute(tUv,2));
+  tapeGeo.setIndex(tIdx);tapeGeo.computeVertexNormals();
+  K.place(new THREE.Mesh(tapeGeo,tapeMat),bones.chest);
+
+  // Metal end-ferrule clamps at both hanging tips of the measuring tape
+  for(const endIdx of [0,tapeSamples]){
+    const end=tapeSpine[endIdx];
+    const adj=tapeSpine[endIdx===0?1:tapeSamples-1];
+    const tang=end.p.clone().sub(adj.p).normalize();
+    const ferrule=new THREE.Mesh(new THREE.BoxGeometry(halfW*2.06,.016,thickT*1.35),silver);
+    ferrule.position.copy(end.p).addScaledVector(end.n,thickT*.5);
+    const m4=new THREE.Matrix4().makeBasis(
+      new THREE.Vector3().crossVectors(end.n,tang).normalize(),
+      tang,
+      end.n
+    );
+    ferrule.quaternion.setFromRotationMatrix(m4);
+    K.place(ferrule,bones.chest);
+  }
+
+  // 5. Seamless knitted cardigan sleeves + chunky ribbed maroon wrist cuffs (zero wrist skin clipping!)
+  for(const side of [-1,1]){
+    const bUp=bones[side>0?'upperarml':'upperarmr'];
+    const bLo=bones[side>0?'lowerarml':'lowerarmr'];
+    const upSleeveGeo=new THREE.CylinderGeometry(.138,.150,.28,20,4);
+    const upSleeve=new THREE.Mesh(upSleeveGeo,sleeveMat);
+    upSleeve.rotation.z=side*Math.PI/2;
+    upSleeve.position.set(side*.355,1.106,0);
+    K.place(upSleeve,bUp);
+
+    const loSleeveGeo=new THREE.CylinderGeometry(.134,.140,.18,20,3);
+    const loSleeve=new THREE.Mesh(loSleeveGeo,sleeveMat);
+    loSleeve.rotation.z=side*Math.PI/2;
+    loSleeve.position.set(side*.510,1.106,0);
+    K.place(loSleeve,bLo);
+
+    // Chunky 18-ribbed maroon wrist cuff cleanly clearing the wrist mesh (radius .145-.148, x = .618)
+    const knitCuff=new THREE.CylinderGeometry(.146,.149,.132,36);
+    const loops=knitCuff.attributes.position;
+    for(let i=0;i<loops.count;i++){
+      const x=loops.getX(i),z=loops.getZ(i);
+      const relief=1+.026*Math.cos(18*Math.atan2(z,x));
+      loops.setXYZ(i,x*relief,loops.getY(i),z*relief);
+    }
+    knitCuff.computeVertexNormals();
+    const cuff=new THREE.Mesh(knitCuff,cuffMat);
+    cuff.rotation.z=side*Math.PI/2;
+    cuff.position.set(side*.618,1.106,0);
+    K.place(cuff,bLo);
+  }
+
+  // Subtle dark inner lining inside cardigan waist so lying-down (nap) views don't see hollow interior
+  const liner=new THREE.Mesh(new THREE.CylinderGeometry(.39,.40,.04,24),M('#3a2c31',{flat:false}));
+  liner.position.set(0,.445,-.028);liner.scale.set(1,1,.88);
+  K.place(liner,bones.chest);
+
+  // 6. Tailored charcoal-brown wool slacks with knee-joint overlap & turned-up trouser cuffs + sculpted plum horsebit loafers!
+  const charcoal=new THREE.MeshStandardMaterial({map:slacksTex,roughness:.88,flatShading:false});
+  for(const side of ['l','r']){
+    const sSign=side==='l'?1:-1;
+    const x=sSign*.170;
+    for(const [bone,profile] of [
+      ['upperleg',[[.01,.245],[.124,.258],[.136,.285],[.150,.345],[.168,.495],[.148,.560]]],
+      ['lowerleg',[[.136,.130],[.146,.136],[.148,.190],[.136,.196],[.135,.270],[.140,.330],[.124,.358],[.01,.368]]]
+    ]){
+      const legGeo=new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),16);
+      const legMesh=new THREE.Mesh(legGeo,charcoal);
+      legMesh.position.x=x;
+      K.place(legMesh,bones[bone+side]);
+    }
+    // Rounded knee joint bridge on lowerleg so extreme bends in Cheer / Lie_StandUp stay completely sealed
+    const knee=new THREE.Mesh(new THREE.SphereGeometry(.138,14,10),charcoal);
+    knee.position.set(x,.292,.006);
+    K.place(knee,bones['lowerleg'+side]);
+    // Proper plum leather horsebit loafer attached cleanly to foot bone
+    K.place(buildLoafer(sSign,x),bones['foot'+side]);
+  }
 }
 
 export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).href,variant='A',height=1.45,onSfx=null}={}){
