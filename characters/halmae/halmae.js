@@ -132,16 +132,29 @@ function buildPerm(silver) {
     return Math.acos((hem-centerY)/height);
   }
 
-  function scalp(angle, polar, target) {
+  const napeWeight = angle => THREE.MathUtils.smoothstep(-Math.cos(angle),.03,.78);
+
+  function scalp(angle, polar, hem, target) {
     const sinPolar = Math.sin(polar);
     const x = Math.sin(angle)*sinPolar;
     const z = Math.cos(angle)*sinPolar;
     // Broad lobes give the crown and rear a soft, asymmetric silhouette.
     const wave = sinPolar**2*(.011*Math.sin(7*angle+4*polar)+.007*Math.sin(13*angle-3*polar));
+    const edge = THREE.MathUtils.smoothstep(polar/hem,.56,1);
+    const nape = napeWeight(angle)*edge;
+    const rear = -Math.cos(angle);
+    const behindEar = THREE.MathUtils.smoothstep(rear,-.15,.13)
+      *(1-THREE.MathUtils.smoothstep(rear,.34,.76))*edge;
+    const scallop = .022*Math.sin(7*angle+.45)+.013*Math.cos(12*angle-.7);
+    // Continue the hairline into the ear line on both sides of the temple.
+    const templeJoin = THREE.MathUtils.smoothstep(rear,-.68,-.45)
+      *(1-THREE.MathUtils.smoothstep(rear,-.11,.20))*edge;
+    const drop = nape*((silver ? .111 : .099)+scallop) + .157*behindEar + .042*templeJoin;
+    const taper = nape*nape*.041; // tuck the lower hair in toward the neck
     return target.set(
-      (width+wave)*x + (silver ? .020 : -.019)*Math.cos(polar)**2,
-      centerY+height*Math.cos(polar) + .023*x + wave*.8,
-      centerZ+(depth+wave)*z
+      (width+wave-taper)*x + (silver ? .020 : -.019)*Math.cos(polar)**2,
+      centerY+height*Math.cos(polar) + .023*x + wave*.8 - drop,
+      centerZ+(depth+wave-taper)*z
     );
   }
 
@@ -159,12 +172,13 @@ function buildPerm(silver) {
     const u = Math.min(1,row/capRows);
     for(let i=0;i<capSides;i++){
       const angle = i*tau/capSides;
-      scalp(angle,.001+u*(hairline(angle)-.001),capPoint);
+      const hem = hairline(angle);
+      scalp(angle,.001+u*(hem-.001),hem,capPoint);
       if(row>capRows) {
         const inset = silver ? .94 : .83;
         capPoint.x*=inset;
         capPoint.z=centerZ+(capPoint.z-centerZ)*inset;
-        capPoint.y-=silver ? .086 : .061;
+        capPoint.y-=THREE.MathUtils.lerp(silver ? .086 : .061,.024,napeWeight(angle));
       }
       const grain = .12+.17*Math.sin(19*angle+7*u)**2+.10*Math.sin(31*angle-11*u)**2;
       seamColor.copy(shadow).lerp(mid,grain);
@@ -197,12 +211,13 @@ function buildPerm(silver) {
     const alongEdge = i>=lockCount;
     const angle = (alongEdge ? (i-lockCount)*tau/hairlineCount : golden*i)+(random()-.5)*.15;
     const hem = hairline(angle);
-    const polar = alongEdge ? hem-.025-.13*random() :
+    const nape = alongEdge ? napeWeight(angle) : 0;
+    const polar = alongEdge ? hem-.025-(.13-.055*nape)*random() :
       Math.acos(1-(i+.5)/lockCount*(1-Math.cos(hem*.96)));
-    scalp(angle,polar,base);
+    scalp(angle,polar,hem,base);
     normal.set(base.x/width**2,(base.y-centerY)/height**2,(base.z-centerZ)/depth**2).normalize();
     const sweep = (silver ? -1 : 1)*(.61+.27*Math.cos(angle-.7));
-    flow.set(sweep,.66,.20-.50*Math.cos(polar)).addScaledVector(normal,-flow.dot(normal)).normalize();
+    flow.set(sweep,.66-1.34*nape,.20-.50*Math.cos(polar)).addScaledVector(normal,-flow.dot(normal)).normalize();
     const fringe = Math.max(0,Math.cos(angle))**4;
     if(alongEdge)flow.applyAxisAngle(normal, (silver ? -.89 : .88)*fringe+.62*(1-fringe));
     flow.applyAxisAngle(normal,(random()-.5)*.78);
@@ -226,10 +241,12 @@ function buildPerm(silver) {
     for(let j=0;j<=count;j++){
       const t=j/count, a=phase+t*tau*turns*chirality;
       const bloom = Math.sin(Math.PI*t)**.66;
-      path.push(base.clone()
+      const point = base.clone()
         .addScaledVector(flow,span*(t-.47)+.70*curl*Math.cos(a)*(bloom+.12))
         .addScaledVector(across,curl*Math.sin(a)*(bloom+.19)+.016*t*t*chirality)
-        .addScaledVector(normal,-.019+loft*bloom+(.018+.016*Math.sin(a))*t));
+        .addScaledVector(normal,-.019+loft*bloom+(.018+.016*Math.sin(a))*t);
+      point.y-=nape*(.023+.019*Math.sin(5*angle))*t*t;
+      path.push(point);
     }
 
     // At any point reaching the brim, conceal the whole lock under the hat.
