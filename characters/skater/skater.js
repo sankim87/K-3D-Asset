@@ -324,6 +324,7 @@ export function createSkater({height=1.54}={}) {
     hand:     0xc49c82,
     skin:     0x201a1c,
     hair:     0x292224,
+    hairLight:0x393033,
     cap:      0x6b5c54,
     capDark:  0x544741,
     band:     0x857369,
@@ -619,6 +620,10 @@ export function createSkater({height=1.54}={}) {
   for (let i = 0; i < fPos.count; i++) {
     let x = fPos.getX(i), y = fPos.getY(i), z = fPos.getZ(i);
     const jaw = THREE.MathUtils.smoothstep(-y, 0.10, 0.95);
+    const front=Math.max(0,z);
+    const cheek=Math.exp(-((Math.abs(x)-.55)**2/.08+(y+.12)**2/.10));
+    const socket=Math.exp(-((Math.abs(x)-.36)**2/.04+(y-.09)**2/.025));
+    z+=front*(.064*cheek-.025*socket+.052*Math.exp(-(x*x/.035+(y+.04)**2/.075)));
     x *= 0.165 * (1 - 0.18 * jaw);
     y = 0.155 + y * 0.170 + 0.024 * jaw;
     z = 0.012 + z * 0.158 * (1 - 0.08 * jaw) + 0.022 * jaw * Math.max(0, z);
@@ -650,6 +655,9 @@ export function createSkater({height=1.54}={}) {
     {pos: [-0.098, 0.244,  0.106], len: 0.140, w: 0.044, t: 0.028, bendX: -0.052, bendZ:  0.042, rot: [0.16, -0.42, -0.36]},
     {pos: [ 0.104, 0.240,  0.100], len: 0.138, w: 0.044, t: 0.028, bendX:  0.052, bendZ:  0.038, rot: [0.16,  0.44,  0.36]},
     {pos: [ 0.006, 0.264,  0.142], len: 0.118, w: 0.038, t: 0.024, bendX:  0.012, bendZ:  0.048, rot: [0.26,  0.05,  0.05]},
+    // The shorter tips tuck under the main bangs and finish above the eyes.
+    {pos: [-0.116, 0.242, 0.105], len: 0.092, w: 0.029, t: 0.025, bendX: -0.044, bendZ: 0.047, rot: [0.14,-0.34,-0.48]},
+    {pos: [ 0.122, 0.237, 0.095], len: 0.090, w: 0.028, t: 0.024, bendX:  0.047, bendZ: 0.034, rot: [0.16, 0.37, 0.48]},
     // Downward-sweeping side tufts framing the ears/cheeks (not sticking straight out)
     {pos: [-0.144, 0.214,  0.048], len: 0.138, w: 0.042, t: 0.028, bendX: -0.048, bendZ:  0.018, rot: [0.08, -0.78, -0.32]},
     {pos: [ 0.144, 0.212,  0.046], len: 0.136, w: 0.042, t: 0.028, bendX:  0.048, bendZ:  0.018, rot: [0.08,  0.78,  0.32]},
@@ -664,7 +672,16 @@ export function createSkater({height=1.54}={}) {
   ];
   for (const s of spikes) {
     const geo = hairSpike(s.len, s.w, s.t, {bendX: s.bendX, bendZ: s.bendZ});
-    const m = addMesh(head, geo, 'hair', ...s.pos);
+    // Fold each broad forelock into a swept ridge and a narrower return plane.
+    const pos=geo.attributes.position;
+    for(let row=0;row<=5;row++){
+      const t=row/5, i=row*4;
+      pos.setX(i,pos.getX(i)+s.w*.29*Math.sin(Math.PI*t));
+      pos.setZ(i,pos.getZ(i)+s.t*.44*Math.sin(Math.PI*t));
+    }
+    geo.computeVertexNormals();
+    const lit=s.pos[2]>.07 && (s.pos[0]<-.02 || s.pos[0]>.08);
+    const m = addMesh(head, geo, lit ? 'hairLight' : 'hair', ...s.pos);
     m.rotation.set(...s.rot);
   }
 

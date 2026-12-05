@@ -101,6 +101,28 @@ function dropHair(mesh){
   const ng=g.clone();ng.setIndex(keep);mesh.geometry=ng;
 }
 
+// Work in the head bone's bind space so the sculpt follows every facial pose.
+function sculptCheeks(mesh,head,variant){
+  const headIndex=mesh.skeleton.bones.indexOf(head);
+  const toHead=mesh.skeleton.boneInverses[headIndex].clone().multiply(mesh.bindMatrix);
+  const toMesh=toHead.clone().invert(), point=new THREE.Vector3();
+  const geometry=mesh.geometry, positions=geometry.attributes.position;
+  const fullness=variant==='A' ? .032 : variant==='C' ? .020 : .027;
+  for(let i=0;i<positions.count;i++){
+    point.fromBufferAttribute(positions,i).applyMatrix4(toHead);
+    if(point.z<.18)continue;
+    const x=Math.abs(point.x), y=point.y;
+    const cheek=Math.exp(-(((x-.265)/.098)**2+((y-.225)/.082)**2));
+    const jaw=Math.exp(-(((x-.245)/.13)**2+((y-.098)/.072)**2));
+    const front=THREE.MathUtils.smoothstep(point.z,.18,.35);
+    point.x+=Math.sign(point.x)*front*(.012*cheek-.010*jaw);
+    point.z+=front*(fullness*cheek-.010*jaw);
+    point.applyMatrix4(toMesh);positions.setXYZ(i,point.x,point.y,point.z);
+  }
+  positions.needsUpdate=true;
+  geometry.computeVertexNormals();geometry.computeBoundingSphere();geometry.computeBoundingBox();
+}
+
 // ---------- 머리 소품 (head 뼈 공간: 원점=목 위 y1.241, +Y 위, +Z 얼굴 앞) ----------
 // 머리 덩어리가 이어지는 두피 표면과 목덜미 경계
 const STRAW_HAT_POSITION = new THREE.Vector3(0,.78,-.04);
@@ -131,6 +153,7 @@ function buildHair(style) {
   const hatLocal = new THREE.Vector3();
 
   function hairline(angle) {
+    angle=Math.atan2(Math.sin(angle),Math.cos(angle));
     const front = Math.max(0,Math.cos(angle));
     const temple = Math.abs(Math.sin(angle))**9;
     const bend = (.014*Math.sin(angle*6)+.010*Math.sin(angle*11+.8))*front;
@@ -151,6 +174,7 @@ function buildHair(style) {
     const sinP = Math.sin(polar), cosP = Math.cos(polar);
     const sx = Math.sin(angle)*sinP, sy = cosP, sz = Math.cos(angle)*sinP;
     if (swept) {
+      angle=Math.atan2(Math.sin(angle),Math.cos(angle));
       // Smooth combed waves sweeping back from the side part (-0.42 rad) toward the nape bun
       const poleFade = THREE.MathUtils.smoothstep(polar, .08, .52);
       const streak = Math.sin(7.5*(sx + .35*sy) + 5.2*sz + 1.4*Math.sin(3.2*sz));
@@ -178,11 +202,23 @@ function buildHair(style) {
     return {disp, shade};
   }
 
+  // Sculpt the partings into a continuous surface so the locks meet cleanly.
+  function lockRelief(angle,u){
+    const count=swept ? 7 : silver ? 10 : 8;
+    const sweep=swept ? 1.06*Math.cos(angle+.45)*u :
+      .26*Math.sin(u*tau*1.20+angle)+.12*Math.sin(2*angle-u*3);
+    const phase=count*(angle-sweep);
+    const envelope=THREE.MathUtils.smoothstep(u,.05,.31);
+    const lobe=(.5+.5*Math.cos(phase))**.72;
+    const groove=(.5+.5*Math.cos(phase+Math.PI))**4;
+    return envelope*(lobe-.57*groove);
+  }
+
   function scalp(angle, polar, hem, target) {
     const sinPolar = Math.sin(polar);
     const x = Math.sin(angle)*sinPolar;
     const z = Math.cos(angle)*sinPolar;
-    const {disp} = waveValue(angle, polar);
+    const disp=waveValue(angle,polar).disp+(swept ? .033 : silver ? .024 : .043)*lockRelief(angle,polar/hem);
     const edge = THREE.MathUtils.smoothstep(polar/hem,.56,1);
     const nape = napeWeight(angle)*edge;
     const rear = -Math.cos(angle);
@@ -207,7 +243,7 @@ function buildHair(style) {
     surface.colors.push(color.r,color.g,color.b);
   }
 
-  const sides = swept ? 44 : 56, rows = swept ? 16 : 16;
+  const sides=swept ? 48 : 64, rows=18;
   const point = new THREE.Vector3(), color = new THREE.Color();
   for(let row=0;row<=rows+1;row++){
     const u = Math.min(1,row/rows);
@@ -221,7 +257,7 @@ function buildHair(style) {
         point.z=centerZ+(point.z-centerZ)*inset;
         point.y-=THREE.MathUtils.lerp(silver ? .078 : .052,.022,napeWeight(angle));
       }
-      const {shade} = waveValue(angle, polar);
+      const shade=THREE.MathUtils.clamp(waveValue(angle,polar).shade+.21*lockRelief(angle,u),0,1);
       if (shade > .65) color.copy(mid).lerp(highlight, (shade - .65)/.35);
       else color.copy(shadow).lerp(mid, .18 + .82*(shade/.65));
       addVertex(cap,point,color);
@@ -435,7 +471,18 @@ function buildFaceRig(variant,skinMat){
   const fw=[];for(const [y,w] of [[.5,.17],[.555,.13],[.6,.1]]){const t=new THREE.Mesh(new THREE.TorusGeometry(w,.004,4,18,Math.PI*.5),line);t.position.set(0,y-w*.8,.455);t.rotation.z=Math.PI*.25;grp.add(t);fw.push(t);}
   for(const x of [-.14,.14]){const t=new THREE.Mesh(new THREE.TorusGeometry(.08,.008,4,10,Math.PI*.45),line);t.position.set(x*1.05,.17,.47);t.rotation.z=x>0?-.35:Math.PI*.8;grp.add(t);}
   const crows=[];for(const sd of [-1,1]){for(const k of [-1,0,1]){const c=new THREE.Mesh(new THREE.BoxGeometry(.041,.004,.005),line);c.position.set(sd*.275,.37+k*.028,.39);c.rotation.set(0,sd*.9,k*.35*sd);grp.add(c);crows.push(c);}
-    const bag=new THREE.Mesh(new THREE.TorusGeometry(.055,.008,4,10,Math.PI*.6),line);bag.position.set(sd*.175,.31,.448);bag.rotation.z=Math.PI*1.2;grp.add(bag);}
+    // A shallow under-eye fold, tapered into the cheek at both ends.
+    const pad=new THREE.PlaneGeometry(.122,.032,8,4);
+    const pos=pad.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const u=pos.getX(i)/.061, v=pos.getY(i)/.016;
+      const taper=Math.max(0,1-u*u);
+      pos.setXYZ(i,pos.getX(i),v*.015*taper+.015*u*u+.005*sd*u,
+        .022*taper*(1-v*v)-.007);
+    }
+    const bag=new THREE.Mesh(sk(pad),skin);bag.position.set(sd*.175,.292,.45);
+    grp.add(bag);
+  }
   const chin=new THREE.Mesh(new THREE.TorusGeometry(.06,.008,4,10,Math.PI*.6),line);chin.position.set(0,.045,.4);chin.rotation.z=Math.PI*1.2;grp.add(chin);
   const relief=grp.children.slice(reliefStart);
   // --- 눈
@@ -444,8 +491,21 @@ function buildFaceRig(variant,skinMat){
     const eye=makeEye(sd,variant,{lid:lidM,lash,fold:line});
     grp.add(eye.group);
     const b=new THREE.Group();b.position.set(sd*.175,.475,.425);grp.add(b);
-    // 눈썹: 숱이 많은 쪽(눈머리)이 굵고 끝이 가늘어지는 세 마디
-    for(const [k,r] of [[-1,.024],[0,.021],[1,.016]]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),browM);m.scale.set(1.9,1,1);m.position.x=k*.04*sd;b.add(m);}
+    // One raised arch per brow with a fuller inner end and a fine tail.
+    const arch=new THREE.CatmullRomCurve3([[-.058,0],[-.027,.012],[.009,.016],[.043,.010],[.066,-.001]]
+      .map(([x,y])=>new THREE.Vector3(x*sd,y,-.09*x)));
+    const browGeo=new THREE.TubeGeometry(arch,10,.016,6,false);
+    const browPos=browGeo.attributes.position, vertex=new THREE.Vector3();
+    for(let row=0;row<=10;row++){
+      const t=row/10, center=arch.getPointAt(t);
+      const taper=.15+.85*Math.sin(Math.PI*t)**.55*(1-.50*t);
+      for(let k=0;k<=6;k++){
+        const i=row*7+k;
+        vertex.fromBufferAttribute(browPos,i).sub(center).multiplyScalar(taper).add(center);
+        browPos.setXYZ(i,vertex.x,vertex.y,vertex.z);
+      }
+    }
+    browGeo.computeVertexNormals();b.add(new THREE.Mesh(browGeo,browM));
     eyes.push({eye,brow:b,sd});
   }
   // --- 입
@@ -1296,6 +1356,7 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
   if(variant==='D')head.scale.x*=1.09;
   parts.face=add(head,buildFaceRig(variant,newMat),[0,0,0]);parts.mouth=parts.face.userData.mouth;
   const headMesh=model.getObjectByName('Rogue_Head');
+  sculptCheeks(headMesh,head,variant);
   parts.face.userData.fitRelief(headMesh);
   // 레이캐스트가 서 있는 자세의 경계 구를 남겨요. 누우면 머리가 그 구 밖으로 나가 가까운 카메라에서 잘려요.
   headMesh.boundingSphere=null;headMesh.boundingBox=null;headMesh.frustumCulled=false;
