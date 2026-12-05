@@ -44,6 +44,7 @@
       <div class="row">
         <button id="vA" aria-pressed="true">A 시장 패셔니스타</button>
         <button id="vC" aria-pressed="false">C 로큰롤 농사 할매</button>
+        <button id="vD" aria-pressed="false">D 동네 양장점 할머니</button>
       </div>
     </div>
     <div class="panel">
@@ -106,15 +107,16 @@ const onSfx=n=>{toast.textContent='효과음: '+(SFX[n]||n);toast.classList.add(
 const cache={};let h=null,variant='A',yaw=0;
 async function show(v){
   variant=v;
-  for(const k of ['A','C'])document.getElementById('v'+k).setAttribute('aria-pressed',String(k===v));
+  for(const k of ['A','C','D'])document.getElementById('v'+k).setAttribute('aria-pressed',String(k===v));
+  const next=await (cache[v]??=createHalmae({variant:v,onSfx}));
+  if(v!==variant)return;
   if(h)s.remove(h.root);
-  h=cache[v]||(cache[v]=await createHalmae({variant:v,onSfx}));
+  h=next;
   h.setBlink(Number(document.getElementById('blink').value));
   s.add(h.root);nap();
 }
 function nap(){h.root.position.y=.42;h.root.rotation.y=yaw=-Math.PI/2;h.nap();h.say(variant==='C'?'드르렁… 퓨우…':'음냐… 우리 강새이…');}
-document.getElementById('vA').onclick=()=>show('A');
-document.getElementById('vC').onclick=()=>show('C');
+for(const v of ['A','C','D'])document.getElementById('v'+v).onclick=()=>show(v);
 document.getElementById('nap').onclick=nap;
 document.getElementById('stir').onclick=()=>{nap();h.react(1);};
 document.getElementById('oing').onclick=()=>{nap();h.react(2);};

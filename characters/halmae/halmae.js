@@ -19,6 +19,12 @@ const VARIANTS={
     pattern:{cell:'7,1',kind:'mompe',scale:3.2},
     hair:'perm'
   },
+  D:{
+    label:'D 동네 양장점 할머니',
+    cells:{'0,0':'#fde0cc','2,0':'#39302e','3,0':'#af8b54','5,0':'#843952','6,0':'#843952',
+      '0,1':'#8e3854','1,1':'#eadac4','7,1':'#474044','5,2':'#fbd8c2','3,2':'#613849'},
+    hair:'chignon'
+  },
   C:{ // 로큰롤 농사 할매
     label:'C 로큰롤 농사 할매',
     cells:{'0,0':'#fde0cc','2,0':'#2a1d1a','3,0':'#c9c9c9','5,0':'#3f5f8f','6,0':'#e9dcc0',
@@ -96,21 +102,22 @@ function dropHair(mesh){
 }
 
 // ---------- 머리 소품 (head 뼈 공간: 원점=목 위 y1.241, +Y 위, +Z 얼굴 앞) ----------
-// ---------- 뽀글 파마: 두피 껍질 위에 작은 곱슬 고리 수백 개를 촘촘히 심어요 ----------
+// 머리 덩어리가 이어지는 두피 표면과 목덜미 경계
 const STRAW_HAT_POSITION = new THREE.Vector3(0,.78,-.04);
 const STRAW_HAT_ROTATION = new THREE.Euler(-.08,0,.04);
 
-function buildPerm(silver) {
+function buildHair(style) {
+  const silver = style === 'short';
+  const swept = style === 'chignon';
   const hair = new THREE.Group();
-  hair.name = 'perm';
+  hair.name = style;
   const top = new THREE.Group();
   top.name = 'perm-crown';
   hair.userData.top = top;
 
-  const shadow = new THREE.Color(silver ? '#898380' : '#272124');
-  const mid = new THREE.Color(silver ? '#c0bcb5' : '#403435');
-  const light = new THREE.Color(silver ? '#ddd7cc' : '#70605a');
-  const material = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8});
+  const shadow = new THREE.Color(swept ? '#514b4e' : silver ? '#898380' : '#272124');
+  const mid = new THREE.Color(swept ? '#8c8486' : silver ? '#cecac3' : '#635453');
+  const material = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86,flatShading:true});
   const height = silver ? .401 : .463;
   const width = silver ? .482 : .497;
   const depth = silver ? .476 : .487;
@@ -118,16 +125,17 @@ function buildPerm(silver) {
   const centerZ = -.074;
   const tau = 2*Math.PI;
   const cap = {positions:[],colors:[],indices:[]};
-  const lower = {positions:[],colors:[],indices:[]};
   const crown = {positions:[],colors:[],indices:[]};
   const hatInverse = new THREE.Quaternion().setFromEuler(STRAW_HAT_ROTATION).invert();
+  const hatLocal = new THREE.Vector3();
 
   function hairline(angle) {
     const front = Math.max(0,Math.cos(angle));
     const temple = Math.abs(Math.sin(angle))**9;
     const bend = (.015*Math.sin(angle*6)+.011*Math.sin(angle*11+.8))*front;
     const templeDip = (silver ? .237 : .164)*front**.45*Math.sin(angle)**2;
-    const hem = (silver ? .182 : .148) + .431*front**.55 + .208*temple + bend
+    const part = swept ? .064*Math.sin(2*angle+.3)*front**2 : .032*Math.cos(8*angle+.6)*front;
+    const hem = part + (silver ? .182 : .148) + .431*front**.55 + .208*temple + bend
       + .018*Math.sin(angle+.5)*front-templeDip;
     return Math.acos((hem-centerY)/height);
   }
@@ -139,7 +147,9 @@ function buildPerm(silver) {
     const x = Math.sin(angle)*sinPolar;
     const z = Math.cos(angle)*sinPolar;
     // Broad lobes give the crown and rear a soft, asymmetric silhouette.
-    const wave = sinPolar**2*(.011*Math.sin(7*angle+4*polar)+.007*Math.sin(13*angle-3*polar));
+    const phase = lockPhase(angle,polar);
+    const ridge = (.5+.5*Math.cos(phase))**.7;
+    const wave = sinPolar**1.4 * (swept ? .045 : .098) * (ridge-.20);
     const edge = THREE.MathUtils.smoothstep(polar/hem,.56,1);
     const nape = napeWeight(angle)*edge;
     const rear = -Math.cos(angle);
@@ -163,122 +173,68 @@ function buildPerm(silver) {
     surface.colors.push(color.r,color.g,color.b);
   }
 
-  // A single fitted scalp sits in the gaps between the locks. Its underside
-  // closes the cut in the original head along the curved hairline.
-  const capSides = 64, capRows = 18;
-  const capPoint = new THREE.Vector3();
-  const seamColor = new THREE.Color();
-  for(let row=0;row<=capRows+1;row++){
-    const u = Math.min(1,row/capRows);
-    for(let i=0;i<capSides;i++){
-      const angle = i*tau/capSides;
-      const hem = hairline(angle);
-      scalp(angle,.001+u*(hem-.001),hem,capPoint);
-      if(row>capRows) {
+  // Broad continuous ridges sweep over the skull and soften into the nape.
+  function lockPhase(angle, polar) {
+    if(swept)return 8*angle+3.8*polar+1.7*Math.sin(angle-.6)*Math.sin(polar);
+    return (silver ? 9 : 8)*angle + (silver ? -1 : 1)*
+      (2.4*Math.sin(2.8*polar+.75*Math.sin(angle)) + .8*Math.sin(2*angle+polar));
+  }
+
+  const sides = 64, rows = 16;
+  const point = new THREE.Vector3(), color = new THREE.Color();
+  for(let row=0;row<=rows+1;row++){
+    const u = Math.min(1,row/rows);
+    for(let i=0;i<sides;i++){
+      const angle = i*tau/sides, hem = hairline(angle);
+      const polar = .001+u*(hem-.001);
+      scalp(angle,polar,hem,point);
+      if(row>rows){
         const inset = silver ? .94 : .83;
-        capPoint.x*=inset;
-        capPoint.z=centerZ+(capPoint.z-centerZ)*inset;
-        capPoint.y-=THREE.MathUtils.lerp(silver ? .086 : .061,.024,napeWeight(angle));
+        point.x*=inset;
+        point.z=centerZ+(point.z-centerZ)*inset;
+        point.y-=THREE.MathUtils.lerp(silver ? .086 : .061,.024,napeWeight(angle));
       }
-      const grain = .12+.17*Math.sin(19*angle+7*u)**2+.10*Math.sin(31*angle-11*u)**2;
-      seamColor.copy(shadow).lerp(mid,grain);
-      addVertex(cap,capPoint,seamColor);
+      const ridge = .5+.5*Math.cos(lockPhase(angle,polar));
+      color.copy(shadow).lerp(mid,.30+.69*ridge);
+      addVertex(cap,point,color);
       if(row>0){
-        const a=(row-1)*capSides+i, b=(row-1)*capSides+(i+1)%capSides;
-        cap.indices.push(a,a+capSides,b,b,a+capSides,b+capSides);
+        const a=(row-1)*sides+i, b=(row-1)*sides+(i+1)%sides;
+        cap.indices.push(a,a+sides,b,b,a+sides,b+sides);
       }
     }
   }
-
-  let seed = silver ? 5 : 11;
-  function random() {
-    seed = seed*16807%2147483647;
-    return seed/2147483647;
-  }
-
-  const base = new THREE.Vector3(), normal = new THREE.Vector3();
-  const flow = new THREE.Vector3(), across = new THREE.Vector3();
-  const axis = new THREE.Vector3(), rimX = new THREE.Vector3(), rimY = new THREE.Vector3();
-  const vertex = new THREE.Vector3(), hatLocal = new THREE.Vector3();
-  const lockColor = new THREE.Color(), strandColor = new THREE.Color();
-  const golden = Math.PI*(3-Math.sqrt(5));
-  const lockCount = silver ? 236 : 258;
-  const hairlineCount = 42;
-
-  // Each lock starts in the base and leaves it along an open, tapering coil.
-  // Rotate the direction on the scalp so neighboring curls bend in families.
-  for(let i=0;i<lockCount+hairlineCount;i++){
-    const alongEdge = i>=lockCount;
-    const angle = (alongEdge ? (i-lockCount)*tau/hairlineCount : golden*i)+(random()-.5)*.15;
-    const hem = hairline(angle);
-    const nape = alongEdge ? napeWeight(angle) : 0;
-    const polar = alongEdge ? hem-.025-(.13-.055*nape)*random() :
-      Math.acos(1-(i+.5)/lockCount*(1-Math.cos(hem*.96)));
-    scalp(angle,polar,hem,base);
-    normal.set(base.x/width**2,(base.y-centerY)/height**2,(base.z-centerZ)/depth**2).normalize();
-    const sweep = (silver ? -1 : 1)*(.61+.27*Math.cos(angle-.7));
-    flow.set(sweep,.66-1.34*nape,.20-.50*Math.cos(polar)).addScaledVector(normal,-flow.dot(normal)).normalize();
-    const fringe = Math.max(0,Math.cos(angle))**4;
-    if(alongEdge)flow.applyAxisAngle(normal, (silver ? -.89 : .88)*fringe+.62*(1-fringe));
-    flow.applyAxisAngle(normal,(random()-.5)*.78);
-    across.crossVectors(normal,flow).normalize();
-
-    const edge = THREE.MathUtils.smoothstep(hem-polar,0,.32);
-    const size = (.66+.34*edge)*(.80+.40*random());
-    const wave = !alongEdge && random()<(silver ? .38 : .55);
-    const looseSpan = silver ? .132 : .156;
-    const span = (wave ? .204 : looseSpan)*size;
-    const tightCurl = silver ? .030 : .036;
-    const curl = (wave ? .044 : tightCurl)*size;
-    const loft = (.031+random()*.038)*size;
-    const widthAtRoot = (wave ? .024 : silver ? .018 : .021)*size;
-    const count = silver ? 12 : 13, sides = 5;
-    const phase = random()*tau;
-    const tightTurns = silver ? 1.62 : 1.42;
-    const turns = (wave ? 1.03 : tightTurns)+(random()-.5)*.40;
-    const chirality = Math.sin(4*angle+polar)>.3 ? -1 : 1;
-    const path = [];
-    for(let j=0;j<=count;j++){
-      const t=j/count, a=phase+t*tau*turns*chirality;
-      const bloom = Math.sin(Math.PI*t)**.66;
-      const point = base.clone()
-        .addScaledVector(flow,span*(t-.47)+.70*curl*Math.cos(a)*(bloom+.12))
-        .addScaledVector(across,curl*Math.sin(a)*(bloom+.19)+.016*t*t*chirality)
-        .addScaledVector(normal,-.019+loft*bloom+(.018+.016*Math.sin(a))*t);
-      point.y-=nape*(.023+.019*Math.sin(5*angle))*t*t;
-      path.push(point);
-    }
-
-    // At any point reaching the brim, conceal the whole lock under the hat.
-    const underHat = silver && path.some(p=>
-      hatLocal.copy(p).sub(STRAW_HAT_POSITION).applyQuaternion(hatInverse).y>-.025-widthAtRoot);
-    const surface = underHat ? crown : lower;
-    const first = surface.positions.length/3;
-
-    const glint = random();
-    const nearEar = (1-edge)*Math.abs(Math.sin(angle))**3;
-    lockColor.copy(mid).lerp(light,silver ? .26+glint*.54 : glint*.35+nearEar*.31);
-    for(let j=0;j<=count;j++){
-      const t=j/count;
-      axis.subVectors(path[Math.min(j+1,count)],path[Math.max(0,j-1)]).normalize();
-      rimX.crossVectors(normal,axis).normalize();
-      rimY.crossVectors(axis,rimX).normalize();
-      const radius = widthAtRoot*(.20+.80*Math.sin(Math.PI*t)**.61)*(1-.54*t**3);
-      for(let k=0;k<sides;k++){
-        const theta = k*tau/sides;
-        vertex.copy(path[j]).addScaledVector(rimX,Math.cos(theta)*radius)
-          .addScaledVector(rimY,Math.sin(theta)*radius*.66);
-        strandColor.copy(lockColor).lerp(shadow,.13+.23*(1-Math.sin(theta))*.5 + .21*(1-t)**3);
-        addVertex(surface,vertex,strandColor);
-        if(j>0){
-          const a=first+(j-1)*sides+k, b=first+(j-1)*sides+(k+1)%sides;
-          surface.indices.push(a,b,a+sides,b,b+sides,a+sides);
+  // Split faces at the crown for the removable straw hat. Duplicate the seam
+  // vertices into the second mesh so both pieces retain the same silhouette.
+  if(silver){
+    const bodyIndices=[], remap=new Map();
+    const inBrim = Array.from({length:cap.positions.length/3},(_,i)=>
+      hatLocal.fromArray(cap.positions,i*3).sub(STRAW_HAT_POSITION).applyQuaternion(hatInverse).y>-.012);
+    for(let i=0;i<cap.indices.length;i+=3){
+      const tri=cap.indices.slice(i,i+3);
+      if(!tri.some(k=>inBrim[k])){bodyIndices.push(...tri);continue;}
+      for(const k of tri){
+        if(!remap.has(k)){
+          remap.set(k,crown.positions.length/3);
+          crown.positions.push(...cap.positions.slice(k*3,k*3+3));
+          crown.colors.push(...cap.colors.slice(k*3,k*3+3));
         }
+        crown.indices.push(remap.get(k));
       }
     }
+    const used=[...new Set(bodyIndices)];
+    const bodyMap=new Map(used.map((vertex,index)=>[vertex,index]));
+    cap.positions=used.flatMap(k=>cap.positions.slice(3*k,3*k+3));
+    cap.colors=used.flatMap(k=>cap.colors.slice(3*k,3*k+3));
+    cap.indices=bodyIndices.map(k=>bodyMap.get(k));
+  }
+  if(swept){
+    const bun=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),M('#686064'));
+    bun.name='low-chignon';
+    bun.scale.set(.235,.173,.173);bun.position.set(-.024,.245,-.471);
+    bun.rotation.z=.35;hair.add(bun);
   }
 
-  for(const [surface,parent,name] of [[cap,hair,'fitted-scalp'],[lower,hair,'side-and-nape-curls'],[crown,top,'crown-curls']]){
+  for(const [surface,parent,name] of [[cap,hair,'sculpted-hair'],[crown,top,'crown-waves']]){
     if(!surface.indices.length)continue;
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.Float32BufferAttribute(surface.positions,3));
@@ -685,6 +641,54 @@ function detailC(model,bones,K){
   for(const sd of ['l','r']){const x=sd==='l'?.168:-.168;const r=ring(.12,.022,M('#a81d1d'));r.rotation.x=Math.PI/2;r.position.set(x,.215,.04);K.place(r,bones['lowerleg'+sd]);}
 }
 
+function detailTailor(model,bones,K){
+  const body=model.getObjectByName('Rogue_Body');
+  const mint=M('#91c8ac'),ink=M('#386354'),brass=M('#c99e60');
+  const button=new THREE.SphereGeometry(1,8,5);
+  const box=(w,h,d,mat)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  for(const side of [-1,1]){
+    // The tape follows the chest contour, with asymmetric free ends.
+    const points=[],indices=[];
+    const end=side===1 ? .70 : .64;
+    for(let k=0;k<=12;k++){
+      const t=k/12, y=1.08+(end-1.08)*t, x=side*(.14+.07*Math.sin(t*1.7));
+      for(const offset of [-.029,.029]){
+        const hit=K.hit(body,x+offset,y);
+        if(hit)points.push(...hit.p.addScaledVector(hit.n,.021).toArray());
+        else points.push(x+offset,y,.15);
+      }
+      if(k){
+        const a=(k-1)*2;indices.push(a,a+2,a+1,a+1,a+2,a+3);
+        const mark=box(k%3===0?.032:.017,.005,.004,ink);
+        K.stick(body,x-.010,y,mark,{off:.026,bone:bones.chest});
+      }
+    }
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+    geometry.setIndex(indices);geometry.computeVertexNormals();mint.side=THREE.DoubleSide;
+    K.place(new THREE.Mesh(geometry,mint),bones.chest);
+  }
+  for(const y of [.70,.78,.86,.94]){
+    const stud=new THREE.Mesh(button,brass);stud.scale.set(.021,.021,.010);
+    K.stick(body,0,y,stud,{off:.015});
+  }
+  // Overlap the two trouser pieces at the animated knee.
+  const charcoal=M('#49444a');
+  for(const side of ['l','r']){
+    const x=side==='l'?.168:-.168;
+    for(const [bone,profile] of [
+      ['upperleg',[[.125,.285],[.141,.34],[.16,.50],[.14,.56]]],
+      ['lowerleg',[[.124,.13],[.134,.145],[.125,.26],[.13,.335]]]
+    ]){
+      const leg=new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),10),charcoal);
+      leg.position.x=x;K.place(leg,bones[bone+side]);
+    }
+  }
+  const cushion=new THREE.Mesh(button,M('#bd5857'));cushion.scale.set(.059,.037,.035);
+  K.stick(body,.255,.765,cushion,{off:.024});
+  K.stick(body,.25,.72,box(.14,.065,.018,M('#753348')),{off:.023});
+}
+
 export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).href,variant='A',height=1.45,onSfx=null}={}){
   const V=VARIANTS[variant];if(!V)throw new Error('unknown variant '+variant);
   const gltf=await new GLTFLoader().loadAsync(url);
@@ -708,7 +712,7 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
   parts.face.userData.fitRelief(headMesh);
   // 레이캐스트가 서 있는 자세의 경계 구를 남겨요. 누우면 머리가 그 구 밖으로 나가 가까운 카메라에서 잘려요.
   headMesh.boundingSphere=null;headMesh.boundingBox=null;headMesh.frustumCulled=false;
-  parts.hair=add(head,buildPerm(V.hair==='short'),[0,0,0]);
+  parts.hair=add(head,buildHair(V.hair),[0,0,0]);
   if(variant==='A'){
     parts.glasses=add(head,buildSunglasses(),[0,.33,.53],[.12,0,0]);
     parts.glasses.userData.nose=parts.glasses.position.clone();parts.glasses.userData.forehead=new THREE.Vector3(0,.66,.46);
@@ -726,6 +730,9 @@ export async function createHalmae({url=new URL('./Rogue.glb',import.meta.url).h
       for(const k of [0,1,2,3,4,5]){const a=k/6*Math.PI*2;const pl=new THREE.Mesh(new THREE.BoxGeometry(.012,.12,.02),M('#9c1450'));pl.position.set(Math.cos(a)*.188,.44,Math.sin(a)*.188);pl.rotation.y=-a;thigh.add(pl);}
       shin.position.set(x,0,0);
       K.place(thigh,bones['upperleg'+sd]);K.place(shin,bones['lowerleg'+sd]);}
+  }else if(variant==='D'){
+    parts.glasses=add(head,buildRoundGlasses(),[0,.365,.5]);
+    detailTailor(model,bones,K);
   }else{
     parts.glasses=add(head,buildRoundGlasses(),[0,.365,.5]);
     parts.patches=add(chest,buildPatches(),[0,0,0]);

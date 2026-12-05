@@ -1,28 +1,21 @@
 # 할매 캐릭터 (`halmae`)
 
-게임 "동네 대소동 · 할머니 낮잠 대작전"의 주인공 할매입니다. 같은 뼈대와 동작을 쓰는 두 버전이 있고, 첫 데모에서는 플레이어가 둘 중 하나를 고릅니다.
+게임 "동네 대소동 · 할머니 낮잠 대작전"의 주인공 할매입니다. 세 버전이 같은 몸체와 뼈대, 표정과 동작을 공유해요.
 
 | 버전 | 이름 | 옷차림 | 머리 |
 | :--- | :--- | :--- | :--- |
 | `A` | 시장 패셔니스타 | 분홍 바람막이, 민트 스카프, 흰 꽃무늬 몸빼, 흰 운동화, 색안경 | 정수리를 살려 넘긴 짙은 갈색 곱슬 파마 |
 | `C` | 로큰롤 농사 할매 | 청 셔츠, 빨간 목 스카프, 꽃무늬 앞치마·팔토시, 빨간 장화, 동그란 안경 | 관자놀이와 목덜미를 짧게 다듬은 은빛 곱슬 파마 |
+| `D` | 동네 양장점 할머니 | 자주색 카디건, 민트 줄자, 바늘방석, 회색 슬랙스 | 옆으로 빗어 낮게 묶은 회색 쪽머리 |
 
 - 미리보기: [halmae.preview.html](halmae.preview.html) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/halmae/halmae.preview.html)
 - 모듈: [halmae.js](halmae.js)
 
-<img src="renders/halmae-turnaround.webp" width="720" alt="할매 A·C 앞·옆·뒤 모습">
+![시장·농사 할머니의 현재 머리 형태](renders/sculpted-perms.webp)
 
-## 파마 머리
+A와 C의 파마는 굵은 S자 다발이 하나의 두피 표면을 따라 이어져요. C가 밀짚모자를 벗으면 정수리 부분이 다시 보여요. 모자를 벗은 상태에서 머리 전체는 각각 2,176개 삼각형이에요.
 
-시장 할매는 정수리에 굵은 S자 컬과 가는 컬이 겹쳐요. 관자놀이에서 일부 밝은 머리카락이 짙은 컬 사이로 보여요. 농사 할매는 은빛의 잔컬을 이마 옆과 목덜미에 모았어요. 모자를 쓸 때는 챙과 겹치는 컬을 감추고, 낮잠을 잘 때 다시 드러내요.
-
-[파마 제작 레퍼런스](references/halmae-perm-study.webp)는 컬의 방향과 옆·뒤 볼륨을 비교하기 위한 생성 이미지예요. 은빛 잔컬과 짧은 목덜미는 동아시아 미용실의 시술 사례도 참고했어요. [은빛 레이어 파마](https://beauty.hotpepper.jp/slnH000294480/style/L136901862.html) · [파마의 방향과 길이 비교](https://www.hairmake-magnolia.co.jp/care-blog/entry/magnoliachinatsu-kunelprecious/)
-
-정면·사선·뒤를 같은 카메라와 조명으로 비교했어요. 모자를 벗은 상태의 머리카락은 A 41,432 △, C 35,792 △예요.
-
-![시장 할매와 농사 할매 파마의 정면·사선·뒤 전후 비교](renders/halmae-perm-comparison.webp)
-
-귀 뒤에서 목덜미로 이어지는 머리 다발을 조금씩 다른 길이로 내렸어요. 아랫부분은 목 쪽으로 좁아지고, 끝 컬은 아래로 말려 들어가요. [옆·뒤 사선·뒤에서 본 목덜미 전후 비교](renders/halmae-nape-comparison.webp)
+D는 옆가르마에서 목덜미까지 결을 이어 낮은 쪽머리로 모았어요. [선택한 시안 D](references/tailor-D.webp) · [D와 I의 전신 렌더](renders/tailor-skater.webp)
 
 ## 이 폴더만의 예외: `.glb` 기본 모델
 
@@ -52,7 +45,7 @@ halmae.update(dt);
 
 | 함수 | 하는 일 |
 | :--- | :--- |
-| `createHalmae({variant, height, onSfx})` | 할매 한 명을 만듭니다. `variant`는 `'A'` 또는 `'C'`, 기본 키는 1.45 m입니다. |
+| `createHalmae({variant, height, onSfx})` | 할매 한 명을 만듭니다. `variant`는 `'A'`, `'C'`, `'D'` 중 하나이고, 기본 키는 1.45 m입니다. |
 | `nap()` | 누워서 코를 골고, 밀짚모자와 호미를 평상에 내려놓습니다. |
 | `react(1)` / `react(2)` | 뒤척임 / "오잉?" 반응을 한 뒤 1.1초 뒤 다시 잠듭니다. |
 | `playGag(대사)` | 벌떡 일어나 모자를 쓰고 호미를 들고 호통칩니다. 끝나면 Promise가 풀립니다. |
@@ -90,10 +83,8 @@ halmae.update(dt);
 
 ## 사양
 
-| 항목 | A | C |
-| :--- | :---: | :---: |
-| 삼각형 | 약 53,000 △ | 약 37,000 △ |
-| 기본 모델 파일 | `Rogue.glb` 3.5 MB (텍스처 포함) | 같은 파일 |
+| 서 있는 자세에서 보이는 삼각형 | A | C (모자 착용) | D |
+| --- | ---: | ---: | ---: |
+| 캐릭터 전체 | 13,007 | 13,331 | 10,587 |
 
-- 작은 메시가 할매 한 명에 약 115개 있습니다. 게임에 넣을 때 뼈마디별로 합쳐 그리기 호출을 줄일 예정입니다.
 - `vendor/addons/`에는 three.js r183의 `GLTFLoader.js`, `BufferGeometryUtils.js`, `SkeletonUtils.js`가 들어 있습니다 (MIT, [three.js 라이선스](../../sets/country-yard/vendor/THREE-LICENSE.txt)).
