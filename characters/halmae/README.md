@@ -22,6 +22,17 @@ Blender 4.0 파이프라인([`build_halmae_blender.py`](build_halmae_blender.py)
 
 [원화와 보강 전후 비교](renders/halmae-cartoon-review.webp) · [선택한 시안 D](references/tailor-D.webp) · [D와 I의 전신 렌더](renders/tailor-skater.webp)
 
+### A와 C의 원본 컨셉 시안
+
+A와 C는 처음에 AI로 뽑은 "힙한 할머니" 컨셉 시트에서 시작했어요. 그중 1번과 3번 시트를 원본 그대로 보관해요.
+
+| 버전 | 원본 시안 | 크기 |
+| :--- | :--- | :--- |
+| `A` 시장 패셔니스타 | [concept-A-market-fashionista.jpg](references/concept-A-market-fashionista.jpg) | 2752×1536 JPEG |
+| `C` 로큰롤 농사 할매 | [concept-C-rocknroll-farmer.jpg](references/concept-C-rocknroll-farmer.jpg) | 2752×1536 JPEG |
+
+옷차림·머리·소품 색을 다시 맞출 때 이 두 장을 기준으로 봐요.
+
 ### D와 I의 시안 비교
 
 [이슈 #23 보강 전후](renders/character-style-comparison.webp)에서 D의 블렌더 쪽머리와 카디건, I의 Blender 4.0 전신 A-포즈 리깅(`../skater/build_skater_blender.py` → `skater.glb`, 8,812 △)·뒤집어 쓴 스냅백 캡·박시 티셔츠·밀폐 카고 반바지·5손가락 로우폴리 손을 확인할 수 있어요. [D의 눈 감기·기상(하단 밀폐)과 I의 일상 자세·5부위 분리](renders/character-style-motion.webp) · [I 손을 뺀 일상 자세 6종 원화](../skater/references/skater-poses-concept.webp) · [I 일상 자세 6종 원화 vs 블렌더 3D 비교](../skater/renders/skater-poses-review.webp)
