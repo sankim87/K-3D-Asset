@@ -38,36 +38,36 @@ export const SKATER_POSE_LIMITS = Object.freeze({
 });
 
 const POCKET_STANCE = Object.freeze({
-  torsoPitch: 2,
-  torsoYaw: 4,
-  torsoRoll: -2,
-  neckPitch: 2,
-  headPitch: 2,
-  headYaw: -14,
-  headRoll: -3,
-  leftShoulderRaise: 5,
-  rightShoulderRaise: 5,
-  leftShoulderPitch: -20,
-  rightShoulderPitch: -20,
-  leftShoulderYaw: -42,
-  rightShoulderYaw: -42,
-  leftElbowBend: 60,
-  rightElbowBend: 60,
-  leftWristPitch: 12,
-  rightWristPitch: 12,
-  hipYaw: -4,
-  leftHipPitch: 5,
+  torsoPitch: 1,
+  torsoYaw: 0,
+  torsoRoll: 0,
+  neckPitch: 1,
+  headPitch: 1,
+  headYaw: 0,
+  headRoll: 0,
+  leftShoulderRaise: -2,
+  rightShoulderRaise: -2,
+  leftShoulderPitch: -4,
+  rightShoulderPitch: -4,
+  leftShoulderYaw: -29,
+  rightShoulderYaw: -29,
+  leftElbowBend: 31,
+  rightElbowBend: 31,
+  leftWristPitch: 26,
+  rightWristPitch: 26,
+  hipYaw: 0,
+  leftHipPitch: 4,
   rightHipPitch: -2,
-  leftHipSpread: 5,
+  leftHipSpread: 4,
   rightHipSpread: 3,
-  leftHipYaw: 14,
+  leftHipYaw: 12,
   rightHipYaw: 10,
-  leftKneeBend: 5,
+  leftKneeBend: 4,
   rightKneeBend: 2,
   leftAnklePitch: 0,
-  rightAnklePitch: 4,
+  rightAnklePitch: 3,
   leftAnkleRoll: 4,
-  rightAnkleRoll: 2,
+  rightAnkleRoll: 3,
 });
 
 // Named pose presets matching skater-I.webp (pocket/idle) and references/skater-poses-concept.webp.
@@ -76,13 +76,13 @@ export const SKATER_POSES = Object.freeze({
   pocket: POCKET_STANCE,
   relaxed: Object.freeze({
     torsoPitch: 1,
-    headPitch: 2,
-    headYaw: -5,
-    headRoll: -2,
-    leftShoulderRaise: 10,
-    rightShoulderRaise: 10,
-    leftShoulderPitch: 4,
-    rightShoulderPitch: 4,
+    headPitch: 1,
+    headYaw: 0,
+    headRoll: 0,
+    leftShoulderRaise: 8,
+    rightShoulderRaise: 8,
+    leftShoulderPitch: 3,
+    rightShoulderPitch: 3,
     leftElbowBend: 8,
     rightElbowBend: 8,
     leftWristPitch: -4,
@@ -439,11 +439,27 @@ export function createSkaterRig(root, { rigScene, bones, faceMesh, headMesh, bod
       const elBend = r(current[sideName + 'ElbowBend']);
       const wrPitch = r(current[sideName + 'WristPitch']);
 
-      // Split arm lift smoothly across ShoulderBase (36%) and Shoulder (64%) for seamless short-sleeve drape!
-      setBoneCharDelta(sideName + 'ShoulderBase', -shPitch * 0.30, 0, side * shRaise * 0.36, 'ZXY');
-      setBoneCharDelta(sideName + 'Shoulder', -shPitch * 0.70, side * shYaw, side * shRaise * 0.64, 'ZXY');
+      // Split arm lift smoothly across ShoulderBase (44%) and Shoulder (56%) for seamless short-sleeve drape!
+      setBoneCharDelta(sideName + 'ShoulderBase', -shPitch * 0.34, 0, side * shRaise * 0.44, 'ZXY');
+      setBoneCharDelta(sideName + 'Shoulder', -shPitch * 0.66, side * shYaw, side * shRaise * 0.56, 'ZXY');
       setBoneCharDelta(sideName + 'Elbow', -elBend, 0, 0, 'XYZ');
       setBoneCharDelta(sideName + 'Wrist', wrPitch, 0, 0, 'XYZ');
+
+      // Tuck fingers smoothly inside the shorts slash pocket ONLY when the arm is in pocket stance!
+      const wristBone = joints[sideName + 'Wrist'];
+      if (wristBone) {
+        const dRaise = Math.abs(current[sideName + 'ShoulderRaise'] - POCKET_STANCE[sideName + 'ShoulderRaise']);
+        const dPitch = Math.abs(current[sideName + 'ShoulderPitch'] - POCKET_STANCE[sideName + 'ShoulderPitch']);
+        const dYaw = Math.abs(current[sideName + 'ShoulderYaw'] - POCKET_STANCE[sideName + 'ShoulderYaw']);
+        const dElbow = Math.abs(current[sideName + 'ElbowBend'] - POCKET_STANCE[sideName + 'ElbowBend']);
+        const armDiff = Math.max(dRaise, dPitch, dYaw, dElbow);
+        const tuck = isPartDetached(sideName + 'Arm') ? 0 : 1 - THREE.MathUtils.smoothstep(armDiff, 4, 16);
+        wristBone.scale.set(
+          THREE.MathUtils.lerp(1, 0.72, tuck),
+          THREE.MathUtils.lerp(1, 0.22, tuck),
+          THREE.MathUtils.lerp(1, 0.72, tuck),
+        );
+      }
     }
 
     // Legs: Hip -> Knee -> Ankle

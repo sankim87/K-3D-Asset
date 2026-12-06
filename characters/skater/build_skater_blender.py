@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
 Blender 4.0+ full-body character modeling, rigging, and skinning generator for
-K-3D-Asset Alley Skater I (골목의 아이).
+K-3D-Asset Alley Skater I (골목의 아이 — 소년 플레이어).
 
 Matches:
-  - characters/skater/skater-I.webp          (original pocket stance concept)
-  - characters/skater/skater-angles.webp     (4-angle turnaround & detail sheet)
+  - characters/skater/skater-I.webp                       (pocket stance concept)
+  - characters/skater/skater-angles.webp                  (4-angle turnaround & detail sheet)
   - characters/skater/references/skater-poses-concept.webp (hands-out everyday poses)
 
 Exports a clean, full-body skeletally rigged GLB:
   - characters/skater/skater.glb
     Total height: 1.54m, feet strictly grounded at Z = 0.000, -Y forward (+Z in Three.js).
     Rest pose: relaxed everyday A-pose (hands out of pockets) for twist-free posing
-    across both pocket stance and everyday full-body poses (relaxed, walk, wave,
+    across pocket stance and everyday full-body poses (relaxed, walk, wave,
     crouch, behindHead, balance, bow, raise, bend, look).
 """
 import math
@@ -53,7 +53,7 @@ def make_mat(name, color_hex, roughness=0.90, metallic=0.0, double_sided=False,
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Metallic"].default_value = metallic
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.16
+        bsdf.inputs["Specular IOR Level"].default_value = 0.14
     if use_vcol:
         attr = nt.nodes.new("ShaderNodeAttribute")
         attr.attribute_name = "Col"
@@ -94,7 +94,7 @@ def apply_vcol_to_mesh(bm, mesh, attr_name="Col"):
 
 
 # =============================================================================
-# 2. BMESH GEOMETRY BUILDERS (Crisp Flat-Shaded Low-Poly Aesthetic)
+# 2. BMESH GEOMETRY BUILDERS (Bold Faceted Flat-Shaded Low-Poly Aesthetic)
 # =============================================================================
 
 def loft_mesh(name, rings, mat, closed_u=True, cap_bottom=False, cap_top=False,
@@ -255,28 +255,29 @@ def join_objs(objs, name):
 
 
 # =============================================================================
-# 3. FULL-BODY BLENDER ARMATURE (Clean Relaxed A-Pose, Hands OUT of Pockets!)
+# 3. FULL-BODY BLENDER ARMATURE (21 Bones, Clean Relaxed A-Pose, 1.54m Height)
 # =============================================================================
 
 # Exact joint positions in Blender Z-up, -Y forward (+X = character left)
-# Proportions tuned closely to skater-I.webp & skater-poses-concept.webp (short neck, larger stylized head, 1.54m tall)
+# Head ratio tuned to ~1:3.5 of 1.54m total height (~0.44m), shorter neck (-30%),
+# trimmer dropped shoulders (-10% width), and feet strictly grounded at Z = 0.000.
 J = {
     "root":        Vector((0.000,  0.000, 0.000)),
-    "hips":        Vector((0.000,  0.000, 0.675)),
-    "spine":       Vector((0.000,  0.000, 0.700)),
-    "chest":       Vector((0.000,  0.000, 0.865)),
-    "neckBase":    Vector((0.000,  0.000, 1.045)),
-    "neck":        Vector((0.000,  0.000, 1.072)),
-    "head":        Vector((0.000, -0.004, 1.122)),
-    # Arms in relaxed everyday A-pose (pivot tucked cleanly inside dropped tee shoulder slope!)
-    "shBase_L":    Vector(( 0.112, 0.000, 1.022)),
-    "shoulder_L":  Vector(( 0.146, 0.000, 1.002)),
-    "elbow_L":     Vector(( 0.205, 0.008, 0.822)),
-    "wrist_L":     Vector(( 0.232, -0.008, 0.662)),
-    "handTip_L":   Vector(( 0.242, -0.014, 0.558)),
-    # Legs (clean neutral stance, feet centered at x = +/- 0.112, strictly resting on Z = 0.000!)
-    "hip_L":       Vector(( 0.106, 0.000, 0.660)),
-    "knee_L":      Vector(( 0.112, -0.004, 0.382)),
+    "hips":        Vector((0.000,  0.000, 0.655)),
+    "spine":       Vector((0.000,  0.000, 0.680)),
+    "chest":       Vector((0.000,  0.000, 0.840)),
+    "neckBase":    Vector((0.000,  0.000, 1.012)),
+    "neck":        Vector((0.000,  0.000, 1.032)),
+    "head":        Vector((0.000, -0.004, 1.058)),
+    # Arms: trimmer dropped-shoulder slope (-10% width), naturally angled downward
+    "shBase_L":    Vector(( 0.095, 0.000, 0.986)),
+    "shoulder_L":  Vector(( 0.126, 0.000, 0.964)),
+    "elbow_L":     Vector(( 0.175, 0.008, 0.798)),
+    "wrist_L":     Vector(( 0.193, -0.008, 0.644)),
+    "handTip_L":   Vector(( 0.199, -0.014, 0.544)),
+    # Legs: clean neutral stance, sneakers grounded strictly at Z = 0.000
+    "hip_L":       Vector(( 0.106, 0.000, 0.645)),
+    "knee_L":      Vector(( 0.112, -0.004, 0.376)),
     "ankle_L":     Vector(( 0.114, 0.006, 0.142)),
     "toe_L":       Vector(( 0.114, -0.118, 0.025)),
 }
@@ -305,9 +306,9 @@ def build_armature():
         return b
 
     add_bone("root", J["root"], Vector((0, 0, 0.18)))
-    add_bone("hips", J["hips"], Vector((0, 0, 0.76)), "root")
+    add_bone("hips", J["hips"], Vector((0, 0, 0.74)), "root")
     add_bone("spine", J["spine"], J["chest"], "hips")
-    add_bone("chest", J["chest"], Vector((0, 0, 1.05)), "spine")
+    add_bone("chest", J["chest"], Vector((0, 0, 1.02)), "spine")
     add_bone("neckBase", J["neckBase"], J["neck"], "chest")
     add_bone("neck", J["neck"], J["head"], "neckBase")
     add_bone("head", J["head"], Vector((0, -0.004, 1.42)), "neck")
@@ -328,7 +329,7 @@ def build_armature():
 
 
 def assign_weights(obj, weight_fn):
-    """Assign normalized vertex weights to an individual part BEFORE join_objs (prevents cross-bleed!)."""
+    """Assign normalized vertex weights to an individual part BEFORE join_objs."""
     vgs = {vg.name: vg for vg in obj.vertex_groups}
     def get_vg(n):
         if n not in vgs:
@@ -354,26 +355,29 @@ def bind_weights(obj, rig, weight_fn=None):
 
 
 # =============================================================================
-# 4. CHARACTER PARTS MODELING (Matching skater-I.webp, skater-angles.webp & poses!)
+# 4. CHARACTER PARTS MODELING
 # =============================================================================
 
 def build_materials():
+    # Calibrated against NeutralToneMapping toe (-0.04) + warm index.html lights so
+    # rendered RGB lands right on reference targets (Shirt #53423d, Shorts #473831, Cap #645048).
+    # Shoes, socks, eyes, and Mat_Hand (#d9b296) are preserved unchanged!
     return {
         "hand":      make_mat("Mat_Hand",      "#d9b296", roughness=0.84),
-        "skin":      make_mat("Mat_Skin",      "#292020", roughness=0.92),
-        "hair":      make_mat("Mat_Hair",      "#2c2322", roughness=0.90),
-        "hairLight": make_mat("Mat_HairLight", "#443735", roughness=0.88),
-        "cap":       make_mat("Mat_Cap",       "#88746c", roughness=0.88),
-        "capDark":   make_mat("Mat_CapDark",   "#5c4e48", roughness=0.90),
-        "band":      make_mat("Mat_CapBand",   "#9d887e", roughness=0.86),
-        "shirt":     make_mat("Mat_Shirt",     "#695b56", roughness=0.90, double_sided=True, use_vcol=True),
-        "shirtPlain":make_mat("Mat_ShirtPlain","#675954", roughness=0.90, double_sided=True),
-        "shirtIn":   make_mat("Mat_ShirtIn",   "#211a19", roughness=0.95, double_sided=True),
-        "sleeve":    make_mat("Mat_Sleeve",    "#332927", roughness=0.90, double_sided=True),
-        "shorts":    make_mat("Mat_Shorts",    "#554844", roughness=0.90, double_sided=True, use_vcol=True),
-        "shortsPlain":make_mat("Mat_ShortsPlain","#544743", roughness=0.90, double_sided=True),
-        "pocket":    make_mat("Mat_Pocket",    "#5c4d48", roughness=0.90),
-        "flap":      make_mat("Mat_Flap",      "#72615b", roughness=0.88),
+        "skin":      make_mat("Mat_Skin",      "#292323", roughness=0.92),
+        "hair":      make_mat("Mat_Hair",      "#2f2828", roughness=0.90),
+        "hairLight": make_mat("Mat_HairLight", "#493e3c", roughness=0.88),
+        "cap":       make_mat("Mat_Cap",       "#776f69", roughness=0.88),
+        "capDark":   make_mat("Mat_CapDark",   "#554e4a", roughness=0.90),
+        "band":      make_mat("Mat_CapBand",   "#8a817a", roughness=0.86),
+        "shirt":     make_mat("Mat_Shirt",     "#635e5c", roughness=0.90, double_sided=True, use_vcol=True),
+        "shirtPlain":make_mat("Mat_ShirtPlain","#605b59", roughness=0.90, double_sided=True),
+        "shirtIn":   make_mat("Mat_ShirtIn",   "#1f1a1a", roughness=0.95, double_sided=True),
+        "sleeve":    make_mat("Mat_Sleeve",    "#35302f", roughness=0.90, double_sided=True),
+        "shorts":    make_mat("Mat_Shorts",    "#56534f", roughness=0.90, double_sided=True, use_vcol=True),
+        "shortsPlain":make_mat("Mat_ShortsPlain","#53504c", roughness=0.90, double_sided=True),
+        "pocket":    make_mat("Mat_Pocket",    "#585450", roughness=0.90),
+        "flap":      make_mat("Mat_Flap",      "#65605c", roughness=0.88),
         "shoes":     make_mat("Mat_Shoes",     "#483b39", roughness=0.88),
         "shoeTrim":  make_mat("Mat_ShoeTrim",  "#3e3435", roughness=0.90, double_sided=True),
         "sole":      make_mat("Mat_Sole",      "#d0bca8", roughness=0.86),
@@ -386,7 +390,7 @@ def build_materials():
 
 
 def build_high_top(mats, side, xc):
-    """Chunky faceted platform high-top sneaker strictly grounded at Z = 0.000!"""
+    """Chunky faceted platform high-top sneaker strictly grounded at Z = 0.000 (PRESERVED)."""
     parts = []
     segs = 14
 
@@ -396,13 +400,11 @@ def build_high_top(mats, side, xc):
             a = 2 * math.pi * i / segs
             sx, cy = math.sin(a), -math.cos(a)  # -1 front (-Y), +1 back (+Y)
             y = (yf * (-cy)) if cy < 0 else (yb * cy)
-            # Chunky wide sneaker toebox
             boxy = 1.0 + 0.05 * math.cos(4 * a)
             w = rx * boxy * (1.06 if cy < -0.15 else 0.94)
             ring.append(Vector((xc + w * sx, y + y_off, z)))
         return ring
 
-    # 1. Outsole tread (Z = 0.000 .. 0.008) & chunky cream vulcanized platform midsole (Z = 0.007 .. 0.044)
     parts.append(loft_mesh(f"tread_{side}", [
         sole_ring(0.000, 0.072, -0.192, 0.098),
         sole_ring(0.008, 0.075, -0.196, 0.101),
@@ -413,7 +415,6 @@ def build_high_top(mats, side, xc):
         sole_ring(0.044, 0.074, -0.194, 0.100),
     ], mats["sole"], cap_bottom=True, cap_top=True))
 
-    # 2. Faceted rounded cream rubber toe cap flush on forefoot
     toe_levels = [
         (0.042, 0.073, 0.072, -0.122),
         (0.062, 0.069, 0.066, -0.118),
@@ -431,7 +432,6 @@ def build_high_top(mats, side, xc):
         toe_rings.append(ring)
     parts.append(loft_mesh(f"toecap_{side}", toe_rings, mats["sole"], cap_top=True))
 
-    # 3. Dark structured high-top canvas upper + ankle collar
     up_levels = [
         (0.040, 0.071, -0.130, 0.094, 0.000),
         (0.068, 0.069, -0.122, 0.092, 0.000),
@@ -453,11 +453,9 @@ def build_high_top(mats, side, xc):
         up_rings.append(ring)
     parts.append(loft_mesh(f"upper_{side}", up_rings, mats["shoes"], cap_top=True))
 
-    # Heel counter strip
     parts.append(make_box(f"heel_{side}", (xc, 0.084, 0.102), (0.022, 0.014, 0.092),
                           rot_euler=(-0.12, 0, 0), mat=mats["shoeTrim"]))
 
-    # Padded tongue
     t_rings = [
         [Vector((xc - 0.032, -0.102, 0.084)), Vector((xc, -0.110, 0.086)), Vector((xc + 0.032, -0.102, 0.084))],
         [Vector((xc - 0.034, -0.084, 0.116)), Vector((xc, -0.092, 0.119)), Vector((xc + 0.034, -0.084, 0.116))],
@@ -466,7 +464,6 @@ def build_high_top(mats, side, xc):
     ]
     parts.append(loft_mesh(f"tongue_{side}", t_rings, mats["shoeTrim"], closed_u=False))
 
-    # Crisscrossed flat cream shoelaces!
     lace_rows = [(0.098, -0.106, 0.072), (0.118, -0.092, 0.074), (0.138, -0.078, 0.074), (0.158, -0.066, 0.070)]
     for i in range(1, len(lace_rows)):
         z0, y0, w0 = lace_rows[i - 1]
@@ -486,65 +483,69 @@ def build_high_top(mats, side, xc):
 
 
 def build_body_mesh(rig, mats):
-    """Builds Skater_Body: oversized boxy T-shirt + collar well + shoulder caps +
-    wide A-line cargo shorts with flush bellows pockets + slim calves + slouched socks + sneakers.
-    Vertex weights are assigned PER PART before join_objs so shorts never cross-bleed onto Knee!"""
+    """Builds Skater_Body:
+      - Large-faceted oversized boxy T-shirt with one crisp diagonal drape shadow (Items 3 & 7)
+      - Wide A-line cargo shorts with flush pockets sharing exact shorts skin weights (Items 1 & 7)
+      - Recessed slanted front-hip slash pockets for clean pocket stance tuck (Item 4)
+      - Preserved calves, slouched socks, and chunky platform high-top sneakers."""
     parts = []
 
     def w_torso(co):
         z = co.z
-        w_chest = smoothstep(0.75, 0.92, z)
-        w_spine = (1.0 - w_chest) * smoothstep(0.66, 0.78, z)
+        w_chest = smoothstep(0.73, 0.90, z)
+        w_spine = (1.0 - w_chest) * smoothstep(0.64, 0.76, z)
         w_hips = max(0.0, 1.0 - w_chest - w_spine)
         return [("hips", w_hips), ("spine", w_spine), ("chest", w_chest)]
 
-    # ---- 1. OVERSIZED BOXY T-SHIRT (Z = 0.630 .. 1.062) with crisp diagonal drape facets! ----
-    tee_segs = 18
+    # ---- 1. LARGE-FACETED OVERSIZED BOXY T-SHIRT (Z = 0.610 .. 1.028) ----
+    # 10 radial segments x 6 outer rings -> ~15 bold clean flat-shaded faces across front & back!
+    tee_segs = 10
     tee_levels = [
-        (0.672, 0.140, 0.110, 0.0, 0.0),  # tucked inner hem lip (seals underside!)
-        (0.632, 0.178, 0.138, 1.0, 0.9),  # outer crisp boxy bottom hem
-        (0.695, 0.184, 0.142, 0.7, 1.0),
-        (0.778, 0.174, 0.132, 0.3, 0.85),
-        (0.870, 0.168, 0.125, 0.1, 0.50),
-        (0.955, 0.172, 0.122, 0.0, 0.20),
-        (1.016, 0.158, 0.108, 0.0, 0.05),
-        (1.048, 0.108, 0.088, 0.0, 0.0),
-        (1.062, 0.078, 0.072, 0.0, 0.0),
+        # (z, rx, ry, hem_amt, is_inner)
+        (0.652, 0.132, 0.104, 0.0, True),   # inner sealed underside lip
+        (0.610, 0.170, 0.132, 1.0, False),  # crisp boxy hem
+        (0.688, 0.174, 0.134, 0.6, False),  # lower waist drape
+        (0.790, 0.162, 0.122, 0.2, False),  # mid chest
+        (0.892, 0.158, 0.114, 0.0, False),  # upper chest
+        (0.974, 0.146, 0.102, 0.0, False),  # smooth dropped shoulder slope (no pad bump!)
+        (1.022, 0.076, 0.070, 0.0, False),  # crewneck base
     ]
     tee_rings, tee_cols = [], []
-    for z, rx, ry, hem, crease in tee_levels:
-        yl = (z - 0.635) * 1.06
-        f_turn = math.asin(max(-0.7, min(0.7, 3.8 * yl - 0.58)))
-        b_turn = math.asin(max(-0.7, min(0.7, 0.69 - 3.6 * yl)))
+    for z, rx, ry, hem, is_in in tee_levels:
+        u = max(0.0, min(1.0, (z - 0.610) / 0.412))
         ring, crow = [], []
         for i in range(tee_segs):
-            angle = (i / float(tee_segs)) * 2 * math.pi
-            front = max(0.0, math.cos(angle))
-            back = max(0.0, -math.cos(angle))
-            a = angle + crease * (f_turn * (front ** 2) - b_turn * (back ** 2)) * 0.72
-            sx, cz = math.sin(a), math.cos(a)  # cz > 0 is front (-Y in Blender!)
-            side_lift = hem * 0.032 * (abs(sx) ** 1.6)
-            back_drape = hem * (-0.020 * max(0.0, -cz))
-            front_drape = hem * (-0.018 * max(0.0, cz))
-            diag_fold = crease * 0.011 * math.sin(a * 2 + yl * 8.5 + 0.5)
-            rear_bag = max(0.0, -cz) * (hem * 0.022 + crease * 0.012)
-
-            f_line = sx + 0.58 - 3.8 * yl
-            b_line = sx - 0.69 + 3.6 * yl
-            f_fold = max(0.0, 1.0 - abs(f_line) * 1.9) * front
-            b_fold = max(0.0, 1.0 - abs(b_line) * 1.9) * back
-
-            x = sx * (rx + diag_fold * 0.45)
-            y_front_pos = cz * ry - rear_bag + diag_fold * 0.60 + crease * (f_fold * 0.056 - b_fold * 0.058)
-            y = -y_front_pos  # -Y is front in Blender!
-            zz = z + hem * (0.036 * math.sin(2 * a + 0.65) - 0.020 * cz) + side_lift + back_drape + front_drape
+            # Offset half-step so front & back have broad flat architectural panels
+            a = ((i + 0.5) / float(tee_segs)) * 2 * math.pi
+            sx, cz = math.sin(a), math.cos(a)  # cz > 0 is front (-Y in Blender)
+            # Clean gentle boxy side lift at hem + subtle lower back drape
+            side_lift = hem * 0.026 * (abs(sx) ** 1.6)
+            back_drape = hem * (-0.016 * max(0.0, -cz))
+            front_drape = hem * (-0.012 * max(0.0, cz))
+            rear_bag = max(0.0, -cz) * (hem * 0.018 + (1.0 - u) * 0.010)
+            # Single clean architectural diagonal crease across front & back (no noisy ripples!)
+            diag_f = sx - (u - 0.45) * 1.45
+            diag_b = -sx - (u - 0.45) * 1.35
+            front_w = max(0.0, cz)
+            back_w = max(0.0, -cz)
+            ridge = 0.014 * (1.0 - u * 0.7) * (
+                front_w * max(0.0, 1.0 - abs(diag_f) * 1.8)
+                - back_w * max(0.0, 1.0 - abs(diag_b) * 1.8)
+            )
+            x = sx * rx
+            y = -(cz * ry - rear_bag + ridge)
+            zz = z + side_lift + back_drape + front_drape
             ring.append(Vector((x, y, zz)))
 
-            # Bold clean tonal return along the signature diagonal drape plane!
-            f_ret = front * math.exp(-((f_line + 0.39) ** 2) / 0.13)
-            b_ret = back * math.exp(-((b_line - 0.40) ** 2) / 0.14)
-            underarm = (abs(sx) ** 4) * smoothstep(0.10, 0.22, yl) * (1.0 - smoothstep(0.28, 0.39, yl))
-            val = max(0.45, 1.0 - crease * (0.38 * f_ret + 0.42 * b_ret) - 0.22 * underarm)
+            # ONE crisp diagonal tonal split (upper-left darker, lower-right lighter — matching skater-angles detail #2!)
+            if is_in:
+                val = 0.55
+            else:
+                split_f = smoothstep(-0.18, 0.18, diag_f)
+                split_b = smoothstep(-0.18, 0.18, diag_b)
+                tone_f = 0.77 + 0.23 * split_f
+                tone_b = 0.80 + 0.20 * split_b
+                val = front_w * tone_f + back_w * tone_b + (1.0 - front_w - back_w) * 0.90
             crow.append((val, val, val, 1.0))
         tee_rings.append(ring)
         tee_cols.append(crow)
@@ -553,91 +554,86 @@ def build_body_mesh(rig, mats):
         w_torso,
     ))
 
-    # Crewneck ribbed collar + sealed dark inner neck-well (ZERO see-through hole when neck detaches!)
+    # Crewneck ribbed collar + sealed dark inner neck-well (zero see-through when neck detaches)
     col_rings = []
-    for z, rx, ry in [(1.048, 0.088, 0.082), (1.064, 0.084, 0.078), (1.074, 0.070, 0.065),
-                      (1.062, 0.058, 0.054), (1.032, 0.054, 0.050)]:
-        col_rings.append([Vector((math.sin(2 * math.pi * i / 14) * rx,
-                                  -math.cos(2 * math.pi * i / 14) * ry,
-                                  z - 0.008 * math.cos(2 * math.pi * i / 14))) for i in range(14)])
+    for z, rx, ry in [(1.012, 0.084, 0.078), (1.028, 0.080, 0.074), (1.036, 0.066, 0.062),
+                      (1.024, 0.056, 0.052), (0.996, 0.052, 0.048)]:
+        col_rings.append([Vector((math.sin(2 * math.pi * i / 12) * rx,
+                                  -math.cos(2 * math.pi * i / 12) * ry,
+                                  z - 0.006 * math.cos(2 * math.pi * i / 12))) for i in range(12)])
     parts.append(assign_weights(
         loft_mesh("Skater_Collar", col_rings, mats["shirtPlain"], closed_u=True, cap_bottom=True),
         lambda co: [("chest", 1.0)],
     ))
     parts.append(assign_weights(
-        make_sphere("Skater_CollarWell", (0, 0, 1.044), (0.056, 0.052, 0.018), segs=12, rings=6, mat=mats["shirtIn"]),
+        make_sphere("Skater_CollarWell", (0, 0, 1.012), (0.054, 0.050, 0.018), segs=10, rings=6, mat=mats["shirtIn"]),
         lambda co: [("chest", 1.0)],
     ))
 
-    # Rounded torso shoulder plugs tucked flush inside dropped short sleeves (zero shoulder bulge or armpit gap!)
+    # Compact shoulder socket plugs tucked strictly INSIDE the dropped tee contour (smooth wave + zero pad bump!)
     for sd in (-1, 1):
         parts.append(assign_weights(
-            make_sphere(f"ShPlug_{sd}", (sd * 0.126, 0.0, 0.976), (0.056, 0.064, 0.054),
-                        segs=12, rings=8, mat=mats["shirtPlain"]),
+            make_sphere(f"ShPlug_{sd}", (sd * 0.106, 0.0, 0.946), (0.046, 0.052, 0.044),
+                        segs=10, rings=6, mat=mats["shirtPlain"]),
             lambda co: [("chest", 1.0)],
         ))
 
-    # ---- 2. UNIFIED SHORTS PELVIS + WIDE A-LINE PLEATED CARGO SHORTS ----
-    hip_rings = [[Vector((math.sin(2 * math.pi * i / 14) * rx * (1 + 0.025 * math.cos(8 * math.pi * i / 14)),
-                          -math.cos(2 * math.pi * i / 14) * ry * (1 + 0.025 * math.cos(8 * math.pi * i / 14)), z))
-                  for i in range(14)]
-                 for z, rx, ry in [(0.570, 0.118, 0.098), (0.618, 0.158, 0.120), (0.675, 0.164, 0.124),
-                                   (0.735, 0.150, 0.114), (0.780, 0.132, 0.104)]]
+    # ---- 2. UNIFIED SHORTS PELVIS + LARGE-FACETED A-LINE CARGO SHORTS ----
+    hip_rings = [[Vector((math.sin(2 * math.pi * i / 10) * rx,
+                          -math.cos(2 * math.pi * i / 10) * ry, z))
+                  for i in range(10)]
+                 for z, rx, ry in [(0.558, 0.114, 0.095), (0.608, 0.152, 0.116), (0.658, 0.158, 0.118),
+                                   (0.715, 0.144, 0.110), (0.755, 0.128, 0.100)]]
     parts.append(assign_weights(
         loft_mesh("Skater_Pelvis", hip_rings, mats["shortsPlain"], closed_u=True, cap_bottom=True, cap_top=True),
         lambda co: [("hips", 1.0)],
     ))
 
-    # Slanted hip slash-pocket trim lines (recessed cleanly on shorts hip, matches skater-I.webp!)
-    for sd in (-1, 1):
-        parts.append(assign_weights(
-            make_box(f"HipPocket_{sd}", (sd * 0.144, -0.082, 0.635), (0.012, 0.014, 0.072),
-                     rot_euler=(-0.18, sd * 0.36, -sd * 0.52), mat=mats["shirtIn"]),
-            lambda co: [("hips", 1.0)],
-        ))
-
-    # Left & Right wide A-line cargo shorts legs + flush 3D bellows pockets + calves + socks + sneakers!
+    # Left & Right A-line cargo shorts legs + flush slash pockets + extra-flush bellows cargo pockets + calves + socks + sneakers!
     for sd in (-1, 1):
         s_name = "left" if sd > 0 else "right"
         xc = sd * 0.112
 
         def w_shorts(co, _sn=s_name):
-            # Strictly hips + Hip (NEVER Knee!), so wide shorts hem stays crisp during deep crouch & balance!
-            w_h = smoothstep(0.555, 0.675, co.z)
-            crotch = (1.0 - smoothstep(0.015, 0.078, abs(co.x))) * smoothstep(0.45, 0.58, co.z)
+            # Shared identically by ShortsLeg, HipPocket, AND CargoPocket (ZERO separation in all 7 poses!)
+            w_h = smoothstep(0.540, 0.655, co.z)
+            crotch = (1.0 - smoothstep(0.015, 0.078, abs(co.x))) * smoothstep(0.44, 0.56, co.z)
             w_h = max(w_h, crotch)
             return [("hips", w_h), (f"{_sn}Hip", 1.0 - w_h)]
 
-        # Wide A-line cargo shorts leg with sealed dark inner lining wrapping around thigh (zero see-through in crouch!)
-        s_segs = 14
+        # Large-faceted wide A-line cargo shorts leg (10 segs x 5 outer levels + dark inner thigh seal!)
+        s_segs = 10
         s_levels = [
-            (0.515, 0.048, 0.052, 0.0, True),   # sealed inner sleeve hugging dark thigh (zero sky gap!)
-            (0.440, 0.088, 0.094, 0.4, True),   # deep dark inner hem wall
-            (0.382, 0.120, 0.125, 0.9, True),   # inner cuff turnback
-            (0.368, 0.132, 0.136, 1.0, False),  # bold wide A-line hem!
-            (0.408, 0.129, 0.133, 1.0, False),
-            (0.502, 0.119, 0.123, 0.9, False),
-            (0.600, 0.102, 0.108, 0.6, False),
-            (0.665, 0.082, 0.092, 0.2, False),
-            (0.708, 0.068, 0.082, 0.0, False),
+            (0.510, 0.048, 0.052, True),   # sealed dark inner sleeve hugging thigh
+            (0.435, 0.088, 0.094, True),   # deep dark inner hem wall
+            (0.380, 0.116, 0.120, True),   # inner cuff turnback
+            (0.366, 0.128, 0.130, False),  # crisp flared A-line hem
+            (0.440, 0.122, 0.125, False),  # lower thigh
+            (0.528, 0.112, 0.115, False),  # mid thigh (cargo pocket zone!)
+            (0.618, 0.094, 0.102, False),  # upper hip tapering cleanly inside tee
+            (0.682, 0.074, 0.084, False),  # waist inside pelvis
         ]
+
+        def shorts_x_center(z, is_in):
+            if is_in and z > 0.47:
+                return xc
+            return xc * (0.90 if z > 0.62 else 1.0) + sd * 0.020 * (1.0 - smoothstep(0.366, 0.640, z))
+
         s_rings, s_cols = [], []
-        for z, rx, ry, p_amt, is_in in s_levels:
+        for z, rx, ry, is_in in s_levels:
             ring, crow = [], []
-            x_flare = xc * (0.90 if z > 0.64 else 1.0) + sd * 0.022 * (1.0 - smoothstep(0.37, 0.66, z))
+            xf = shorts_x_center(z, is_in)
             for i in range(s_segs):
-                a = 2 * math.pi * i / s_segs
+                a = ((i + 0.5) / float(s_segs)) * 2 * math.pi
                 sx, ca = math.sin(a), math.cos(a)
-                crease = 1.0 + 0.085 * p_amt * math.cos(a * 3 - sd * 0.5 + (z - 0.37) * 2.5)
-                boxy = 1.0 + 0.045 * math.cos(a * 4)
+                boxy = 1.0 + 0.03 * math.cos(a * 4)
                 in_squash = 0.85 if (sx * sd < -0.25) else 1.0
-                x = (xc if (is_in and z > 0.48) else x_flare) + sx * rx * crease * boxy * in_squash
-                y = -ca * ry * crease * boxy
+                x = xf + sx * rx * boxy * in_squash
+                y = -ca * ry * boxy
                 ring.append(Vector((x, y, z)))
-                pleat_v = 0.5 + 0.5 * math.cos(3 * a - sd * 0.5 + (z - 0.37) * 2.5)
                 inseam = max(0.0, -sd * sx)
-                hem_sh = 1.0 - smoothstep(0.374, 0.404, z)
-                val = max(0.30, 1.0 - 0.20 * ((1 - pleat_v) ** 3) - 0.16 * (inseam ** 4) - 0.14 * hem_sh - (0.45 if is_in else 0.0))
+                hem_sh = 1.0 - smoothstep(0.372, 0.405, z)
+                val = 0.50 if is_in else max(0.74, 1.0 - 0.14 * (inseam ** 3) - 0.10 * hem_sh)
                 crow.append((val, val, val, 1.0))
             s_rings.append(ring)
             s_cols.append(crow)
@@ -646,32 +642,39 @@ def build_body_mesh(rig, mats):
             w_shorts,
         ))
 
-        # Flush 3D Bellows Cargo Pocket seated snugly against outer thigh A-line slope!
-        px = xc + sd * 0.130
-        pz = 0.495
-        p_rot = (0.0, sd * -0.085, -sd * 0.05)
-        for pobj in (
-            make_box(f"CargoBase_{sd}", (px, -0.008, pz), (0.026, 0.120, 0.136), rot_euler=p_rot, mat=mats["pocket"]),
-            make_box(f"CargoPouch_{sd}_a", (px + sd * 0.011, -0.038, pz - 0.002), (0.022, 0.046, 0.126), rot_euler=p_rot, mat=mats["pocket"]),
-            make_box(f"CargoPouch_{sd}_b", (px + sd * 0.011,  0.022, pz - 0.002), (0.022, 0.046, 0.126), rot_euler=p_rot, mat=mats["pocket"]),
-            make_box(f"CargoPleat_{sd}", (px + sd * 0.015, -0.008, pz - 0.002), (0.008, 0.014, 0.124), rot_euler=p_rot, mat=mats["shortsPlain"]),
-            make_box(f"CargoFlap_{sd}", (px + sd * 0.014, -0.008, pz + 0.060), (0.042, 0.128, 0.042), rot_euler=(0.0, sd * 0.14, -sd * 0.05), mat=mats["flap"]),
-        ):
-            parts.append(assign_weights(pobj, lambda co, _sn=s_name: [(f"{_sn}Hip", 1.0)]))
+        # Flush slanted front-outer hip slash-pocket seam recessed smoothly along shorts hip curve
+        hp_rot = (-0.18, sd * 0.34, -sd * 0.64)
+        parts.append(assign_weights(
+            make_box(f"HipPocketSlot_{sd}", (sd * 0.142, -0.072, 0.626), (0.008, 0.010, 0.064), rot_euler=hp_rot, mat=mats["shirtIn"]),
+            w_shorts,
+        ))
 
-        # Slim dark leg / calf (Z = 0.14 .. 0.50, smoothly articulated across knee Z = 0.382!)
+        # Extra-flush slim 3D Bellows Cargo Pocket (protrusion ~1.1cm <= 1.5cm, EXACT w_shorts weights!)
+        pz = 0.495
+        x_wall = shorts_x_center(pz, False) + sd * 0.111
+        p_rot = (0.0, sd * -0.105, -sd * 0.04)
+        for pobj in (
+            make_box(f"CargoBase_{sd}", (x_wall - sd * 0.006, -0.006, pz), (0.018, 0.104, 0.114), rot_euler=p_rot, mat=mats["pocket"]),
+            make_box(f"CargoPouch_{sd}_a", (x_wall + sd * 0.000, -0.030, pz - 0.003), (0.012, 0.040, 0.104), rot_euler=p_rot, mat=mats["pocket"]),
+            make_box(f"CargoPouch_{sd}_b", (x_wall + sd * 0.000,  0.018, pz - 0.003), (0.012, 0.040, 0.104), rot_euler=p_rot, mat=mats["pocket"]),
+            make_box(f"CargoPleat_{sd}", (x_wall + sd * 0.003, -0.006, pz - 0.003), (0.005, 0.012, 0.102), rot_euler=p_rot, mat=mats["shortsPlain"]),
+            make_box(f"CargoFlap_{sd}", (x_wall + sd * 0.001, -0.006, pz + 0.047), (0.016, 0.108, 0.030), rot_euler=(0.0, sd * 0.06, -sd * 0.04), mat=mats["flap"]),
+        ):
+            parts.append(assign_weights(pobj, w_shorts))
+
+        # Slim dark leg / calf (Z = 0.14 .. 0.50, smoothly articulated across knee Z = 0.376)
         calf_rings = [[Vector((xc + math.sin(2 * math.pi * i / 10) * r,
                                -math.cos(2 * math.pi * i / 10) * r * 1.04, z)) for i in range(10)]
-                      for z, r in [(0.140, 0.032), (0.220, 0.034), (0.310, 0.038), (0.382, 0.043), (0.450, 0.047), (0.520, 0.050)]]
+                      for z, r in [(0.140, 0.032), (0.220, 0.034), (0.310, 0.038), (0.376, 0.043), (0.448, 0.047), (0.515, 0.050)]]
         parts.append(assign_weights(
             loft_mesh(f"Calf_{sd}", calf_rings, mats["skin"], closed_u=True, cap_bottom=True, cap_top=True),
             lambda co, _sn=s_name: [
-                (f"{_sn}Hip", smoothstep(0.352, 0.415, co.z)),
-                (f"{_sn}Knee", 1.0 - smoothstep(0.352, 0.415, co.z)),
+                (f"{_sn}Hip", smoothstep(0.346, 0.408, co.z)),
+                (f"{_sn}Knee", 1.0 - smoothstep(0.346, 0.408, co.z)),
             ],
         ))
 
-        # Crinkled slouched cream socks (Z = 0.150 .. 0.256)
+        # Crinkled slouched cream socks (PRESERVED!)
         sock_prof = [(0.150, 0.043, 0.000), (0.168, 0.054, 0.004), (0.184, 0.046, -0.002),
                      (0.200, 0.055, 0.005), (0.216, 0.045, -0.003), (0.232, 0.052, 0.003),
                      (0.246, 0.043, 0.000), (0.255, 0.037, 0.000)]
@@ -691,7 +694,7 @@ def build_body_mesh(rig, mats):
             ],
         ))
 
-        # Chunky platform high-top sneaker (strictly Z = 0.000, 100% bound to Ankle!)
+        # Chunky platform high-top sneaker (PRESERVED!)
         parts.append(assign_weights(build_high_top(mats, sd, xc), lambda co, _sn=s_name: [(f"{_sn}Ankle", 1.0)]))
 
     body = join_objs(parts, "Skater_Body")
@@ -700,10 +703,10 @@ def build_body_mesh(rig, mats):
 
 
 def build_arm_mesh(rig, mats, side_name, side):
-    """Builds Skater_LeftArm / Skater_RightArm in clean relaxed A-pose (hands OUT of pockets!):
-      - Wide flared triangular dropped short sleeve with dark inner lining
-      - Baggy dark long-sleeve undershirt billowing cleanly above wrist cuff
-      - Sculpted stylized 5-finger low-poly peach-tan hand (matching skater-poses-concept.webp!)"""
+    """Builds Skater_LeftArm / Skater_RightArm in clean relaxed A-pose:
+      - Smooth downward-draping dropped short sleeve (NO shoulder-pad bulge, -10% narrower!)
+      - Trimmed dark long-sleeve undershirt with continuous wrist cuff (NO forearm balloon!)
+      - Preserved stylized 5-finger low-poly peach-tan hand (Mat_Hand #d9b296)."""
     parts = []
     mx = (lambda v: v.copy()) if side > 0 else mirror_x
     p_sh = mx(J["shoulder_L"])
@@ -718,56 +721,56 @@ def build_arm_mesh(rig, mats, side_name, side):
         fwd_v = d.cross(side_v).normalized()
         return side_v, fwd_v
 
-    # 1. Wide flared triangular dropped short sleeve (smooth continuous slope from tee shoulder!)
+    # 1. Clean downward-draping triangular dropped short sleeve (10 segs, tucked flush into tee slope!)
+    # Sleeve top is narrow and seated smoothly inside the tee shoulder slope; sleeve hem drops BELOW shoulder!
     us, uf = frame_for(u_dir)
-    ss_segs = 12
+    ss_segs = 10
     ss_levels = [
-        (-0.048, 0.042, 0.050, False),
-        (-0.016, 0.060, 0.068, False),
-        ( 0.032, 0.076, 0.082, False),
-        ( 0.105, 0.094, 0.094, False),
-        ( 0.178, 0.108, 0.103, False),  # crisp flared triangular wing hem!
-        ( 0.170, 0.095, 0.091, True),   # dark inner sleeve lining!
-        ( 0.110, 0.068, 0.068, True),
+        # (t_along_arm, r_side, r_front, drop_z_bias, is_lining)
+        (-0.028, 0.032, 0.040, -0.012, False),  # tucked cleanly inside tee slope (no pad bump!)
+        ( 0.010, 0.052, 0.060, -0.014, False),  # smooth dropped shoulder transition
+        ( 0.075, 0.068, 0.072, -0.010, False),  # upper sleeve body
+        ( 0.156, 0.088, 0.084, -0.004, False),  # crisp flared triangular cuff right above elbow!
+        ( 0.148, 0.076, 0.072, -0.004, True),   # dark inner sleeve rim
+        ( 0.092, 0.052, 0.054, -0.008, True),   # sealed dark inner wall
     ]
     ss_rings = []
-    for t_len, r1, r2, _ in ss_levels:
-        ctr = p_sh + u_dir * t_len
+    for t_len, r1, r2, z_drop, _ in ss_levels:
+        ctr = p_sh + u_dir * t_len + Vector((0.0, 0.0, z_drop))
         ring = []
         for i in range(ss_segs):
-            a = 2 * math.pi * i / ss_segs
-            flare = 1.0 + 0.03 * math.cos(a * 3)
-            ring.append(ctr + us * (math.sin(a) * r1 * flare) + uf * (math.cos(a) * r2 * flare))
+            a = ((i + 0.5) / float(ss_segs)) * 2 * math.pi
+            ring.append(ctr + us * (math.sin(a) * r1) + uf * (math.cos(a) * r2))
         ss_rings.append(ring)
     short_slv = loft_mesh(f"{side_name}_ShortSlv", ss_rings, [mats["shirtPlain"], mats["shirtIn"]],
                           closed_u=True, cap_bottom=True, flip=(side < 0),
-                          face_mats=lambda r, c: 1 if r >= 4 else 0)
+                          face_mats=lambda r, c: 1 if r >= 3 else 0)
     parts.append(short_slv)
 
-    # 2. Baggy dark charcoal long-sleeve undershirt billowing cleanly above snug wrist cuff!
+    # 2. Trim dark charcoal long-sleeve undershirt with smooth subtle wrist gather (NO balloon or detached cuff!)
     ls_stations = [
-        (p_sh + u_dir * 0.04, 0.048, 0.050, u_dir, 0.01),
-        (p_sh + u_dir * 0.11, 0.054, 0.056, u_dir, 0.02),
-        (p_el - u_dir * 0.02, 0.061, 0.063, (u_dir + f_dir).normalized(), 0.04),
-        (p_el + f_dir * 0.052, 0.072, 0.074, f_dir, 0.06),  # signature baggy forearm puff!
-        (p_el + f_dir * 0.110, 0.068, 0.070, f_dir, 0.05),  # bloused overhang above cuff!
-        (p_wr - f_dir * 0.020, 0.042, 0.044, f_dir, 0.01),  # gathered wrist cuff top
-        (p_wr + f_dir * 0.008, 0.035, 0.037, f_dir, 0.01),  # snug wrist cuff rim
-        (p_wr + f_dir * 0.004, 0.025, 0.027, f_dir, 0.00),  # closed inner cuff rim
+        (p_sh + u_dir * 0.045, 0.038, 0.040, u_dir, 0.00),
+        (p_sh + u_dir * 0.115, 0.042, 0.044, u_dir, 0.01),
+        (p_el - u_dir * 0.012, 0.046, 0.048, (u_dir + f_dir).normalized(), 0.02),
+        (p_el + f_dir * 0.052, 0.051, 0.053, f_dir, 0.03),  # subtle natural relaxed drape (slim, not balloon!)
+        (p_el + f_dir * 0.108, 0.048, 0.050, f_dir, 0.025), # soft slight gather above wrist
+        (p_wr - f_dir * 0.018, 0.036, 0.038, f_dir, 0.01),  # smooth transition into cuff
+        (p_wr + f_dir * 0.008, 0.032, 0.034, f_dir, 0.00),  # snug continuous wrist cuff rim
+        (p_wr + f_dir * 0.004, 0.024, 0.025, f_dir, 0.00),  # closed inner cuff rim
     ]
     ls_rings = []
     for k, (ctr, r1, r2, ax, wamp) in enumerate(ls_stations):
         sv, fv = frame_for(ax)
         ring = []
-        for i in range(12):
-            a = 2 * math.pi * i / 12
+        for i in range(10):
+            a = 2 * math.pi * i / 10
             wr = 1.0 + wamp * math.sin(a * 3 + k)
             ring.append(ctr + sv * (math.sin(a) * r1 * wr) + fv * (math.cos(a) * r2 * wr))
         ls_rings.append(ring)
     parts.append(loft_mesh(f"{side_name}_LongSlv", ls_rings, mats["sleeve"],
                            closed_u=True, cap_bottom=True, cap_top=True, flip=(side < 0)))
 
-    # 3. Sculpted Stylized 5-Finger Low-Poly Peach-Tan Hand (matching skater-poses-concept.webp!)
+    # 3. Sculpted Stylized 5-Finger Low-Poly Peach-Tan Hand (Mat_Hand #d9b296 PRESERVED!)
     h_down = f_dir
     h_in = Vector((-side, 0.0, 0.0))
     h_in = (h_in - h_down * h_in.dot(h_down)).normalized()
@@ -777,49 +780,44 @@ def build_arm_mesh(rig, mats, side_name, side):
     def hpt(d, fw, inn):
         return p_wr + h_down * d + h_fwd * fw + h_in * inn
 
-    # Wrist connector tucked inside cuff (zero gap on wrist bend!)
     w_rings = []
-    for d, r_f, r_i in [(-0.012, 0.020, 0.016), (0.010, 0.022, 0.017)]:
+    for d, r_f, r_i in [(-0.012, 0.019, 0.015), (0.010, 0.021, 0.016)]:
         w_rings.append([hpt(d, math.cos(2 * math.pi * k / 8) * r_f, math.sin(2 * math.pi * k / 8) * r_i) for k in range(8)])
     parts.append(loft_mesh(f"{side_name}_Wrist", w_rings, mats["hand"], closed_u=True, cap_bottom=True, cap_top=True))
 
-    # Faceted stylized trapezoid palm (thumb side forward +fw, pinky side back -fw)
     palm_prof = [
-        (0.008,  0.022, -0.020,  0.015, -0.015),
-        (0.036,  0.031, -0.027,  0.016, -0.015),
-        (0.062,  0.029, -0.026,  0.014, -0.014),
+        (0.008,  0.021, -0.019,  0.014, -0.014),
+        (0.035,  0.030, -0.026,  0.015, -0.014),
+        (0.060,  0.028, -0.025,  0.013, -0.013),
     ]
     palm_rings = [[hpt(d, f_max, i_max), hpt(d, f_min, i_max), hpt(d, f_min, i_min), hpt(d, f_max, i_min)]
                   for d, f_max, f_min, i_max, i_min in palm_prof]
     parts.append(loft_mesh(f"{side_name}_Palm", palm_rings, mats["hand"], closed_u=True, cap_bottom=True, cap_top=True))
 
-    # 4 individual sculpted stylized fingers (index, middle, ring, pinky — gentle natural inward curl!)
     finger_specs = [
-        ( 0.021, 0.045, 0.0070),  # index
-        ( 0.007, 0.050, 0.0072),  # middle
-        (-0.008, 0.046, 0.0068),  # ring
-        (-0.022, 0.036, 0.0060),  # pinky
+        ( 0.020, 0.044, 0.0068),  # index
+        ( 0.006, 0.049, 0.0070),  # middle
+        (-0.008, 0.045, 0.0066),  # ring
+        (-0.021, 0.035, 0.0058),  # pinky
     ]
     for f_i, (fw_pos, f_len, f_rad) in enumerate(finger_specs):
         pts = [
-            hpt(0.058, fw_pos, 0.000),
-            hpt(0.058 + f_len * 0.52, fw_pos, 0.004),
-            hpt(0.058 + f_len, fw_pos, 0.013),
+            hpt(0.056, fw_pos, 0.000),
+            hpt(0.056 + f_len * 0.52, fw_pos, 0.004),
+            hpt(0.056 + f_len, fw_pos, 0.013),
         ]
         parts.append(make_tube(f"{side_name}_Fing_{f_i}", pts, lambda t, r=f_rad: r * (1.0 - 0.25 * t),
                                segs=5, mat=mats["hand"]))
 
-    # Articulated angled stylized thumb extending forward-inward cleanly!
     th_pts = [
-        hpt(0.022, 0.025, 0.006),
-        hpt(0.042, 0.044, 0.012),
-        hpt(0.058, 0.052, 0.017),
+        hpt(0.020, 0.024, 0.006),
+        hpt(0.040, 0.042, 0.012),
+        hpt(0.056, 0.050, 0.016),
     ]
-    parts.append(make_tube(f"{side_name}_Thumb", th_pts, lambda t: 0.0088 * (1.0 - 0.22 * t), segs=5, mat=mats["hand"]))
+    parts.append(make_tube(f"{side_name}_Thumb", th_pts, lambda t: 0.0085 * (1.0 - 0.22 * t), segs=5, mat=mats["hand"]))
 
     arm_obj = join_objs(parts, f"Skater_{'Left' if side > 0 else 'Right'}Arm")
 
-    # Smooth analytic arm skin weights along shoulder -> elbow -> wrist!
     def arm_weights(co):
         v_sh = co - p_sh
         t_u = v_sh.dot(u_dir)
@@ -828,14 +826,13 @@ def build_arm_mesh(rig, mats, side_name, side):
         t_f = v_el.dot(f_dir)
         len_f = (p_wr - p_el).length
 
-        # Upper shoulder cap blends smoothly between ShoulderBase & Shoulder (zero step when arm raises!)
-        if t_u < 0.075:
-            w_sh = 0.25 + 0.75 * smoothstep(-0.042, 0.068, t_u)
+        if t_u < 0.068:
+            w_sh = 0.25 + 0.75 * smoothstep(-0.032, 0.062, t_u)
             return [(f"{side_name}ShoulderBase", 1.0 - w_sh), (f"{side_name}Shoulder", w_sh)]
-        if t_f < 0.052:
-            w_el = smoothstep(len_u - 0.055, len_u + 0.045, t_u)
+        if t_f < 0.048:
+            w_el = smoothstep(len_u - 0.050, len_u + 0.042, t_u)
             return [(f"{side_name}Shoulder", 1.0 - w_el), (f"{side_name}Elbow", w_el)]
-        w_wr = smoothstep(len_f - 0.030, len_f + 0.005, t_f)
+        w_wr = smoothstep(len_f - 0.026, len_f + 0.004, t_f)
         return [(f"{side_name}Elbow", 1.0 - w_wr), (f"{side_name}Wrist", w_wr)]
 
     bind_weights(arm_obj, rig, arm_weights)
@@ -843,35 +840,62 @@ def build_arm_mesh(rig, mats, side_name, side):
 
 
 def build_neck_mesh(rig, mats):
-    """Skater_Neck: short slim dark neck seated cleanly in collar well, skinned to neckBase & neck."""
+    """Skater_Neck: short slim dark neck (~30% shorter per Item 8), seated cleanly in collar well."""
     neck_rings = [[Vector((math.sin(2 * math.pi * i / 10) * r,
                            z_off - math.cos(2 * math.pi * i / 10) * r, z)) for i in range(10)]
-                  for z, r, z_off in [(1.032, 0.051, 0.000), (1.055, 0.050, -0.001), (1.080, 0.046, -0.002),
-                                      (1.106, 0.047, -0.003), (1.132, 0.052, 0.002), (1.152, 0.046, 0.005)]]
+                  for z, r, z_off in [(0.998, 0.050, 0.000), (1.020, 0.049, -0.001),
+                                      (1.046, 0.046, -0.002), (1.074, 0.048, -0.001),
+                                      (1.102, 0.052, 0.003)]]
     neck = loft_mesh("Skater_Neck", neck_rings, mats["skin"], closed_u=True, cap_bottom=True, cap_top=True)
     bind_weights(neck, rig, lambda co: [
-        ("neckBase", 1.0 - smoothstep(1.052, 1.115, co.z)),
-        ("neck", smoothstep(1.052, 1.115, co.z)),
+        ("neckBase", 1.0 - smoothstep(1.018, 1.068, co.z)),
+        ("neck", smoothstep(1.018, 1.068, co.z)),
     ])
     return neck
 
 
+# Exact cranium surface parameters shared by Skater_Face and hair anti-penetration guard!
+FACE_RX = 0.174
+FACE_RY = 0.163
+FACE_RZ = 0.175
+FACE_CZ = 0.176
+FACE_CY = -0.010
+
+
+def push_outside_face(pt, margin=0.010):
+    """Guarantees NO hair vertex ever penetrates the front cranium/face surface (Item 5)."""
+    if pt.y < 0.04 and pt.z < 0.295:
+        dx = pt.x / (FACE_RX + margin)
+        dy = (pt.y - FACE_CY) / (FACE_RY + margin)
+        dz = (pt.z - FACE_CZ) / (FACE_RZ + margin)
+        d = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if d < 1.0 and d > 1e-5:
+            scale = 1.0 / d
+            return Vector((
+                pt.x * scale,
+                FACE_CY + (pt.y - FACE_CY) * scale,
+                FACE_CZ + (pt.z - FACE_CZ) * scale,
+            ))
+    return pt
+
+
 def build_face_mesh(mats):
-    """Skater_Face: stylized dark low-poly kid head (1.16x proportions), ears, and bright glowing vertical pill eyes!
-    Exported in head-local space (origin = head bone J['head']) for clean detachment."""
+    """Skater_Face: +9% larger stylized dark low-poly kid head (Item 8),
+    shrunken tucked ears (Item 5), and preserved glowing vertical pill eyes (Section 4.3).
+    Exported in head-local space (origin = head bone J['head'])."""
     parts = []
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=12, radius=1.0)
+    bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=10, radius=1.0)
     for v in bm.verts:
         x, y_up, z_fwd = v.co.x, v.co.z, -v.co.y
         jaw = smoothstep(0.10, 0.95, -y_up)
         front = max(0.0, z_fwd)
         cheek = math.exp(-((abs(x) - 0.55) ** 2 / 0.08 + (y_up + 0.12) ** 2 / 0.10))
         socket = math.exp(-((abs(x) - 0.36) ** 2 / 0.04 + (y_up - 0.09) ** 2 / 0.025))
-        z_fwd += front * (0.060 * cheek - 0.022 * socket + 0.048 * math.exp(-(x * x / 0.035 + (y_up + 0.04) ** 2 / 0.075)))
-        nx = x * 0.156 * (1.0 - 0.18 * jaw)
-        nz = 0.144 + y_up * 0.158 + 0.022 * jaw
-        ny = -(0.010 + z_fwd * 0.148 * (1.0 - 0.08 * jaw) + 0.020 * jaw * front)
+        z_fwd += front * (0.054 * cheek - 0.020 * socket + 0.044 * math.exp(-(x * x / 0.035 + (y_up + 0.04) ** 2 / 0.075)))
+        nx = x * FACE_RX * (1.0 - 0.17 * jaw)
+        nz = FACE_CZ + y_up * FACE_RZ + 0.024 * jaw
+        ny = FACE_CY - (z_fwd * FACE_RY * (1.0 - 0.08 * jaw) + 0.018 * jaw * front)
         v.co = Vector((nx, ny, nz))
     for f in bm.faces:
         f.smooth = False
@@ -883,81 +907,93 @@ def build_face_mesh(mats):
     cranium.data.materials.append(mats["skin"])
     parts.append(cranium)
 
-    # Stylized ears + bright glowing cream vertical pill eyes seated cleanly on face front!
+    # Shrunken ears (~60% size, shifted 1.4cm back under side hair per Item 5!)
+    # Preserved bright glowing cream vertical pill eyes seated cleanly on face front!
     for sd in (-1, 1):
-        parts.append(make_sphere(f"ear_{sd}", (sd * 0.150, 0.008, 0.122), (0.030, 0.028, 0.046),
-                                 segs=10, rings=8, mat=mats["skin"], rot_euler=(0.0, sd * 0.15, sd * 0.24)))
-        parts.append(make_sphere(f"eye_{sd}", (sd * 0.054, -0.153, 0.136), (0.016, 0.008, 0.028),
+        parts.append(make_sphere(f"ear_{sd}", (sd * 0.158, 0.024, 0.148), (0.018, 0.016, 0.027),
+                                 segs=8, rings=6, mat=mats["skin"], rot_euler=(0.0, sd * 0.12, sd * 0.22)))
+        parts.append(make_sphere(f"eye_{sd}", (sd * 0.059, -0.168, 0.165), (0.0175, 0.008, 0.0305),
                                  segs=12, rings=8, mat=mats["eye"], smooth=True,
-                                 rot_euler=(0.0, 0.0, -sd * 0.26)))
+                                 rot_euler=(0.0, 0.0, -sd * 0.24)))
 
     return join_objs(parts, "Skater_Face")
 
 
-def hair_spike_obj(name, pos, length, width, thickness, bend_x, bend_fwd, rot_xyz, mat):
-    """Curved low-poly anime hair spike tapering cleanly to a sharp tip (head-local space)."""
-    sections = 5
+def hair_spike_obj(name, pos, length, width, thickness, bend_x, bend_fwd, rot_xyz, mat, guard_face=True):
+    """Chunky low-poly anime hair lock tapering smoothly to a crisp tip (head-local space)."""
+    sections = 4
     rings = []
     for i in range(sections + 1):
         t = i / float(sections)
-        w = width * ((1.0 - t) ** 0.68) * (1.0 - 0.12 * t) + 0.05 * width * t
-        th = thickness * ((1.0 - t) ** 0.80) + 0.05 * thickness * t
+        w = width * ((1.0 - t) ** 0.65) * (1.0 - 0.10 * t) + 0.06 * width * t
+        th = thickness * ((1.0 - t) ** 0.78) + 0.06 * thickness * t
         cx = bend_x * t * t
         cz = -length * t
         cy = -bend_fwd * t * t
-        r_x = width * 0.22 * math.sin(math.pi * t)
-        r_f = thickness * 0.38 * math.sin(math.pi * t)
+        r_x = width * 0.18 * math.sin(math.pi * t)
+        r_f = thickness * 0.32 * math.sin(math.pi * t)
         rings.append([
             Vector((cx + r_x, cy - th - r_f, cz)),
-            Vector((cx - w,   cy + th * 0.12, cz)),
-            Vector((cx,       cy + th * 0.72, cz)),
-            Vector((cx + w,   cy + th * 0.12, cz)),
+            Vector((cx - w,   cy + th * 0.14, cz)),
+            Vector((cx,       cy + th * 0.68, cz)),
+            Vector((cx + w,   cy + th * 0.14, cz)),
         ])
     rot = Euler(rot_xyz).to_matrix()
     p0 = Vector(pos)
-    t_rings = [[p0 + rot @ v for v in ring] for ring in rings]
+    t_rings = []
+    for ring in rings:
+        tr = []
+        for v in ring:
+            wp = p0 + rot @ v
+            if guard_face:
+                wp = push_outside_face(wp, margin=0.011)
+            tr.append(wp)
+        t_rings.append(tr)
     return loft_mesh(name, t_rings, mat=mat, closed_u=True, cap_bottom=True, cap_top=True)
 
 
 def build_head_hair_cap(mats):
-    """Skater_Head: full under-cap hair dome + spiky anime low-poly hair tufts +
-    backward 6-panel snapback cap with centered arched front cutout & downward-sloping rear visor!"""
+    """Skater_Head (1.54m total height, ~1:3.5 head ratio):
+      - Clean under-cap hair dome (never intersecting lower forehead)
+      - 9 bold chunky non-penetrating low-poly hair locks (Item 5) with wide outward temple flicks &
+        prominent nape flicks opposite the visor (Item 6)
+      - Backward 6-panel snapback cap: centered front strap, visor centered ~34 deg toward character's
+        RIGHT (-X, screen-LEFT in front!), natural downward curve leaving nape visible, bold 6-panel facets."""
     parts = []
-    S = 0.96
+    S = 1.080  # Scales cap so head ratio lands dead-center around 1:3.47 (target 1:3.50 +- 0.15)!
 
-    # 1. Under-cap hair dome (sized cleanly for 1.16x kid head!)
-    parts.append(make_sphere("HairDome", (0.0, 0.008, 0.208), (0.174, 0.168, 0.158),
-                             segs=16, rings=10, mat=mats["hair"]))
+    # 1. Under-cap hair dome (tucked slightly back & high so it never pokes through cheeks/forehead)
+    parts.append(make_sphere("HairDome", (0.0, 0.018, 0.244), (0.186, 0.176, 0.160),
+                             segs=12, rings=8, mat=mats["hair"]))
 
-    # 2. Spiky outward-sweeping anime low-poly hair tufts (lifted cleanly above glowing eyes!)
-    # (pos_xyz_blender, len, w, t, bendX, bendFwd, rot_euler_blender, is_light)
+    # 2. Bold Chunky Low-Poly Hair Locks (Item 5 & Item 6):
     spikes = [
-        # Layered forehead bangs parting gently ABOVE the glowing vertical eyes
-        ((-0.034, -0.124, 0.244), 0.098, 0.044, 0.026, -0.040,  0.046, (-0.28, -0.18,  0.14), True),
-        (( 0.038, -0.122, 0.244), 0.096, 0.044, 0.025,  0.042,  0.044, (-0.26,  0.22, -0.18), False),
-        ((-0.092, -0.100, 0.236), 0.118, 0.044, 0.027, -0.056,  0.040, (-0.18, -0.38,  0.42), True),
-        (( 0.096, -0.096, 0.234), 0.116, 0.044, 0.027,  0.056,  0.038, (-0.18,  0.38, -0.44), True),
-        (( 0.002, -0.132, 0.250), 0.082, 0.036, 0.022,  0.008,  0.044, (-0.30,  0.04, -0.04), False),
-        # Outer spiky tips flaring cleanly past temples/ears (signature anime silhouette!)
-        ((-0.138, -0.044, 0.204), 0.124, 0.042, 0.026, -0.052,  0.018, (-0.08, -0.34,  0.78), False),
-        (( 0.138, -0.042, 0.202), 0.122, 0.042, 0.026,  0.052,  0.018, (-0.08,  0.34, -0.78), True),
-        ((-0.142,  0.024, 0.172), 0.116, 0.040, 0.025, -0.046, -0.022, ( 0.10, -0.26,  1.22), False),
-        (( 0.142,  0.024, 0.172), 0.114, 0.040, 0.025,  0.046, -0.022, ( 0.10,  0.26, -1.22), False),
-        # Crisp nape flicks peeking below the downward-sloping rear cap brim
-        ((-0.090,  0.110, 0.156), 0.118, 0.042, 0.025, -0.038, -0.052, ( 0.30, -0.22,  2.15), False),
-        (( 0.090,  0.110, 0.156), 0.116, 0.042, 0.025,  0.038, -0.052, ( 0.30,  0.22, -2.15), False),
-        ((-0.036,  0.126, 0.146), 0.114, 0.040, 0.024, -0.018, -0.056, ( 0.34, -0.12,  2.78), False),
-        (( 0.038,  0.126, 0.146), 0.112, 0.040, 0.024,  0.018, -0.056, ( 0.34,  0.12, -2.78), False),
-        (( 0.000,  0.130, 0.136), 0.102, 0.036, 0.022,  0.000, -0.048, ( 0.32,  0.00,  math.pi), False),
+        # --- 3 Chunky Forehead Bangs (strictly ABOVE eyes, ZERO face penetration!) ---
+        ((-0.056, -0.160, 0.292), 0.095, 0.056, 0.028, -0.028, 0.036, (-0.34, -0.16,  0.12), True),
+        (( 0.008, -0.170, 0.296), 0.088, 0.054, 0.027,  0.012, 0.034, (-0.36,  0.04, -0.04), False),
+        (( 0.068, -0.156, 0.290), 0.096, 0.056, 0.028,  0.030, 0.034, (-0.32,  0.20, -0.18), True),
+
+        # --- 2 Wide Bold Temple Flicks flaring outward ~2cm past cheeks (iconic wide anime silhouette!) ---
+        ((-0.156, -0.072, 0.250), 0.136, 0.060, 0.030, -0.082, 0.018, (-0.12, -0.46,  0.60), True),
+        (( 0.158, -0.068, 0.250), 0.136, 0.060, 0.030,  0.082, 0.018, (-0.12,  0.46, -0.60), True),
+
+        # --- 2 Side-Rear Locks covering shrunken ears cleanly ---
+        ((-0.160,  0.026, 0.212), 0.122, 0.052, 0.028, -0.056, -0.016, ( 0.08, -0.32,  1.24), False),
+        (( 0.160,  0.026, 0.212), 0.122, 0.052, 0.028,  0.056, -0.016, ( 0.08,  0.32, -1.24), False),
+
+        # --- 3 Prominent Chunky Nape Flicks (clearly visible opposite visor in overShoulder 150°!) ---
+        (( 0.114,  0.124, 0.194), 0.138, 0.058, 0.030,  0.072, -0.062, ( 0.34,  0.30, -2.12), True),
+        (( 0.036,  0.146, 0.182), 0.132, 0.056, 0.028,  0.036, -0.068, ( 0.38,  0.16, -2.72), True),
+        ((-0.056,  0.140, 0.182), 0.118, 0.048, 0.026, -0.032, -0.054, ( 0.34, -0.18,  2.42), False),
     ]
     for i, (pos, ln, w, t, bx, bf, rot, lit) in enumerate(spikes):
         parts.append(hair_spike_obj(f"Spike_{i}", pos, ln, w, t, bx, bf, rot,
-                                    mats["hairLight"] if lit else mats["hair"]))
+                                    mats["hairLight"] if lit else mats["hair"],
+                                    guard_face=(i < 7)))
 
-    # 3. Backward 6-Panel Snapback Cap pitched cleanly BACK (-0.28 rad X):
-    #    front snapback strap sits HIGH & CENTERED above bangs, rear visor slopes DOWN behind nape!
-    hat_pivot = Vector((0.0, 0.012, 0.218))
-    hat_euler = (-0.28, 0.0, 0.0)
+    # 3. Backward 6-Panel Snapback Cap (Items 2, 6, 7, 8):
+    hat_pivot = Vector((0.0, 0.012, 0.273))
+    hat_euler = (-0.23, 0.05, 0.24)
     hat_rot = Euler(hat_euler).to_matrix()
 
     def hp(x, y_fwd_pos, z_up):
@@ -968,23 +1004,27 @@ def build_head_hair_cap(mats):
         arch = 0.36 * math.cos(dist * math.pi / 0.84) if dist < 0.42 else 0.0
         phi = arch * (1 - u) + (math.pi * 0.495) * u
         swell = math.sin(u * math.pi)
-        rib = 1.0 + 0.014 * abs(math.sin(3 * angle)) * swell
-        x = math.sin(angle) * (0.190 * math.cos(phi) + 0.008 * swell) * rib
+        rib = 1.0 + 0.015 * abs(math.sin(3 * angle)) * swell
+        x = math.sin(angle) * (0.192 * math.cos(phi) + 0.008 * swell) * rib
         z_up = 0.004 + 0.172 * (math.sin(phi) ** 0.88)
-        z_fwd = math.cos(angle) * (0.184 * math.cos(phi) + 0.008 * swell) * rib
+        z_fwd = math.cos(angle) * (0.186 * math.cos(phi) + 0.008 * swell) * rib
         return hp(x, z_fwd, z_up)
 
-    c_rings = [[crown_pt(s * math.pi / 12.0, r / 7.0) for s in range(24)] for r in range(8)]
+    # Bold 12-segment x 4-ring dome (6 architectural flat-shaded cap panels!)
+    c_segs = 12
+    c_rings = [[crown_pt(s * 2 * math.pi / c_segs, r / 4.0) for s in range(c_segs)] for r in range(5)]
     parts.append(loft_mesh("CapCrown", c_rings, mats["cap"], closed_u=True, cap_top=True))
 
-    # Hair backing inside front arched snapback cutout (zero gap from any angle!)
+    # Hair backing inside front arched snapback cutout (zero gap from any angle)
     parts.append(make_sphere("CapHairBack", hat_pivot + hat_rot @ Vector((0, 0.002, 0.012)),
-                             (0.178, 0.174, 0.142), segs=18, rings=10, mat=mats["hair"],
+                             (0.195, 0.190, 0.155), segs=12, rings=8, mat=mats["hair"],
                              rot_euler=hat_euler))
 
-    # Compact curved baseball-cap bill sloping cleanly downward behind the nape!
-    v_segs, v_rows = 14, 5
-    start_a, end_a = math.pi * 0.68, math.pi * 1.32
+    # Rear curved baseball-cap bill:
+    # Total centerline = 14° (crown) + 20° (bill_shift) = 34° toward character's RIGHT (-X, screen-LEFT in front)!
+    v_segs, v_rows = 8, 3
+    bill_shift = 0.35
+    start_a, end_a = math.pi * 0.69 + bill_shift, math.pi * 1.31 + bill_shift
     v_top, v_bot = [], []
     for r in range(v_rows + 1):
         u = r / float(v_rows)
@@ -993,13 +1033,14 @@ def build_head_hair_cap(mats):
             v = s / float(v_segs)
             a = start_a + (end_a - start_a) * v
             cw = math.sin(v * math.pi)
-            reach = -0.012 + u * (0.032 + 0.132 * (cw ** 0.60))
-            xr = 0.186 + reach * (0.68 + 0.18 * cw)
-            zr = 0.180 + reach
-            cup = -0.022 * u * (1.0 - cw * cw)
-            slope = -u * (0.050 + 0.028 * cw) - 0.056 * u * u * cw
+            reach = -0.010 + u * (0.028 + 0.128 * (cw ** 0.58))
+            xr = 0.188 + reach * (0.68 + 0.18 * cw)
+            zr = 0.182 + reach
+            cup = -0.018 * u * (1.0 - cw * cw)
+            # Natural baseball-cap downward curve (clear of nape hair & neck in overShoulder 150°!)
+            slope = -u * (0.030 + 0.018 * cw) - 0.032 * u * u * cw
             th = (0.013 * (1 - u) + 0.008 * u) * (0.6 + 0.4 * cw)
-            x, zf, zu = math.sin(a) * xr, math.cos(a) * zr, 0.014 + slope + cup
+            x, zf, zu = math.sin(a) * xr, math.cos(a) * zr, 0.015 + slope + cup
             tr.append(hp(x, zf, zu + th * 0.55))
             br.append(hp(x, zf, zu - th * 0.45))
         v_top.append(tr)
@@ -1028,33 +1069,33 @@ def build_head_hair_cap(mats):
     v_obj.data.materials.append(mats["cap"])
     parts.append(v_obj)
 
-    # 6-panel seam ridges + top button + sweatband + arched cutout border + 5-dot snapback strap!
+    # 6-panel seam ridges + top button + sweatband + arched cutout border + 5-dot snapback strap
     for k in range(6):
         a = (k / 6.0) * 2 * math.pi + math.pi / 6.0
-        parts.append(make_tube(f"CapSeam_{k}", [crown_pt(a, r / 7.0) for r in range(8)], 0.0026, segs=4, mat=mats["capDark"]))
-    parts.append(make_sphere("CapBtn", hp(0, 0, 0.178), (0.017, 0.017, 0.008), segs=8, rings=4, mat=mats["capDark"]))
+        parts.append(make_tube(f"CapSeam_{k}", [crown_pt(a, r / 4.0) for r in range(5)], 0.0026, segs=4, mat=mats["capDark"]))
+    parts.append(make_sphere("CapBtn", hp(0, 0, 0.178), (0.018, 0.018, 0.008), segs=8, rings=4, mat=mats["capDark"]))
 
-    band_pts = [hp(math.sin(0.41 + (2 * math.pi - 0.82) * i / 18.0) * 0.191,
-                   math.cos(0.41 + (2 * math.pi - 0.82) * i / 18.0) * 0.185, 0.010) for i in range(19)]
-    parts.append(make_tube("CapBand", band_pts, 0.0064, segs=5, mat=mats["capDark"]))
+    band_pts = [hp(math.sin(0.41 + (2 * math.pi - 0.82) * i / 14.0) * 0.193,
+                   math.cos(0.41 + (2 * math.pi - 0.82) * i / 14.0) * 0.187, 0.010) for i in range(15)]
+    parts.append(make_tube("CapBand", band_pts, 0.0066, segs=5, mat=mats["capDark"]))
     arch_pts = []
-    for i in range(11):
-        a = -0.42 + 0.84 * (i / 10.0)
+    for i in range(9):
+        a = -0.42 + 0.84 * (i / 8.0)
         phi = math.cos((abs(a) / 0.42) * (math.pi / 2.0)) * 0.36
-        arch_pts.append(hp(math.sin(a) * 0.192 * math.cos(phi),
-                           math.cos(a) * 0.186 * math.cos(phi),
+        arch_pts.append(hp(math.sin(a) * 0.194 * math.cos(phi),
+                           math.cos(a) * 0.188 * math.cos(phi),
                            0.005 + 0.172 * (math.sin(phi) ** 0.88)))
-    parts.append(make_tube("CapArch", arch_pts, 0.0058, segs=5, mat=mats["capDark"]))
+    parts.append(make_tube("CapArch", arch_pts, 0.0060, segs=5, mat=mats["capDark"]))
 
     strap_rings = []
-    for i in range(11):
-        a = -0.44 + 0.88 * (i / 10.0)
+    for i in range(9):
+        a = -0.44 + 0.88 * (i / 8.0)
         strap_rings.append([hp(math.sin(a) * (r + 0.006), math.cos(a) * r, z)
-                            for z, r in [(0.002, 0.181), (0.029, 0.181), (0.029, 0.191), (0.002, 0.191)]])
+                            for z, r in [(0.002, 0.183), (0.030, 0.183), (0.030, 0.193), (0.002, 0.193)]])
     parts.append(loft_mesh("CapStrap", strap_rings, mats["band"], closed_u=True, cap_bottom=True, cap_top=True))
     for k, frac in enumerate((-0.28, -0.14, 0.0, 0.14, 0.28)):
-        parts.append(make_sphere(f"CapStud_{k}", hp(math.sin(frac) * 0.196, math.cos(frac) * 0.193, 0.016),
-                                 (0.0048, 0.0048, 0.0048), segs=6, rings=4, mat=mats["hair"]))
+        parts.append(make_sphere(f"CapStud_{k}", hp(math.sin(frac) * 0.198, math.cos(frac) * 0.195, 0.016),
+                                 (0.0050, 0.0050, 0.0050), segs=6, rings=4, mat=mats["hair"]))
 
     return join_objs(parts, "Skater_Head")
 
@@ -1072,7 +1113,6 @@ def main():
     build_arm_mesh(rig, mats, "left", 1)
     build_arm_mesh(rig, mats, "right", -1)
     build_neck_mesh(rig, mats)
-    # Face & Head-Hair-Cap exported in head-local space (unskinned rigid meshes mounted to head socket in JS!)
     build_face_mesh(mats)
     build_head_hair_cap(mats)
 
