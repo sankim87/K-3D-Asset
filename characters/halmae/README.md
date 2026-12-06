@@ -35,7 +35,7 @@ A와 C는 처음에 AI로 뽑은 "힙한 할머니" 컨셉 시트에서 시작�
 
 ### D와 I의 시안 비교
 
-[이슈 #23 보강 전후](renders/character-style-comparison.webp)에서 D의 블렌더 쪽머리와 카디건, I의 Blender 4.0 전신 A-포즈 리깅(`../skater/build_skater_blender.py` → `skater.glb`, 8,812 △)·뒤집어 쓴 스냅백 캡·박시 티셔츠·밀폐 카고 반바지·5손가락 로우폴리 손을 확인할 수 있어요. [D의 눈 감기·기상(하단 밀폐)과 I의 일상 자세·5부위 분리](renders/character-style-motion.webp) · [I 손을 뺀 일상 자세 6종 원화](../skater/references/skater-poses-concept.webp) · [I 일상 자세 6종 원화 vs 블렌더 3D 비교](../skater/renders/skater-poses-review.webp)
+[이슈 #23 보강 전후](renders/character-style-comparison.webp)에서 D의 블렌더 쪽머리와 카디건, I의 Blender 4.0 전신 A-포즈 리깅(`../skater/build_skater_blender.py` → `skater.glb`, 6,606 △)·우측 후방 챙 스냅백 캡·큰 면 박시 티셔츠·밀착 카고 반바지·5손가락 로우폴리 손을 확인할 수 있어요. [D의 눈 감기·기상(하단 밀폐)과 I의 일상 자세·5부위 분리](renders/character-style-motion.webp) · [I 4방향 턴어라운드 비교](../skater/renders/skater-turnaround-review.webp) · [I 얼굴 확대·등 뒤 컷신 시점](../skater/renders/skater-face-overshoulder-review.webp) · [I 자세 7종 비교](../skater/renders/skater-poses-review.webp)
 
 [선택한 시안 · 수정 전 · 수정 후 비교판](renders/reference-fit.webp)의 네 줄은 D 앞·뒤 사선, I 앞·뒤 사선 순서예요. 같은 조명과 카메라에서 수정 전후를 렌더하고, 각 인물을 높이 320px로 등비 조정해 수평 중앙과 발밑을 맞췄어요. 시안 인물의 윤곽은 손으로 따고 바닥 그림자는 제외했어요.
 
