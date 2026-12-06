@@ -103,8 +103,10 @@ K-3D-Asset/
 
 | 3D 모델 | 이름 (`variant`) | 특징 및 동작 | 삼각형 | 문서 · 미리보기 |
 | :---: | :--- | :--- | :---: | :--- |
-| <img src="characters/halmae/renders/sculpted-perms.webp" width="168"> | **할매 A 시장 패셔니스타**<br>`A`<br>**할매 C 로큰롤 농사 할매**<br>`C`<br>**D 동네 양장점 할머니** | KayKit Rogue(CC0) 기본 모델에 뽀글 파마·얼굴·옷·호미·밀짚모자를 코드로 덧붙였습니다. 표정 9종, 평상 낮잠, "오잉?" 반응, 벌떡 일어나 호통치는 개그가 있습니다. | A 13,628 △<br>C 모자 착용 14,226 △<br>D 18,792 △ | [개별 문서](characters/halmae/README.md) · [모듈](characters/halmae/halmae.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/halmae/halmae.preview.html) |
-| <img src="characters/halmae/renders/tailor-skater.webp" width="168"> | **I 골목의 아이** | 뒤로 쓴 캡, 겹쳐 입은 티셔츠와 카고 반바지, 두 눈으로 시선을 표현하는 10대 실루엣 | 9,456 △ | [모듈](characters/skater/skater.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/skater/) · [시안 I](characters/skater/skater-I.webp) |
+| [A·C 원화와 블렌더 보강 렌더](characters/halmae/renders/halmae-cartoon-review.webp) | **할매 A 시장 패셔니스타**<br>`A`<br>**할매 C 로큰롤 농사 할매**<br>`C`<br>**D 동네 양장점 할머니** | KayKit Rogue(CC0) 41개 뼈대에 Blender 4.0으로 모델링·스키닝한 의상·머리·신발·소품(`.glb`)과 표정 9종·눈 감김·낮잠·기상 개그를 결합했어요. | A 25,401 △<br>C 모자 착용 21,209 △<br>D 16,890 △ | [개별 문서](characters/halmae/README.md) · [모듈](characters/halmae/halmae.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/halmae/halmae.preview.html) |
+| [D·I 원화와 보강 렌더](characters/halmae/renders/character-style-comparison.webp) · [일상 자세 6종 비교](characters/skater/renders/skater-poses-review.webp) | **I 골목의 아이** | Blender 4.0 전신 A-포즈 리깅(`build_skater_blender.py` → `skater.glb`), 상·하체 31채널 관절 제어 + 자동 발바닥 접지(`y = 0`), 원화 주머니 자세 + 손을 뺀 일상 자세 6종(`relaxed`, `walk`, `wave`, `crouch`, `behindHead`, `balance`) 및 5부위 분리·결합 | 8,812 △ | [모듈](characters/skater/skater.js) · [3D 열기](https://sankim87.github.io/K-3D-Asset/characters/skater/) · [시안 I](characters/skater/skater-I.webp) · [일상 자세 원화](characters/skater/references/skater-poses-concept.webp) |
+
+골목의 아이는 `const actor = await createSkater()`로 불러온 뒤 `actor.rig.applyPreset('relaxed')` / `'walk'` / `'wave'` / `'crouch'` / `'behindHead'` / `'balance'` / `'pocket'` 프리셋을 적용하거나, `actor.rig.setPose({ torsoYaw: 18, neckPitch: 12, headPitch: 24, leftShoulderRaise: 134, leftHipPitch: 28, rightKneeBend: 24 })`로 상·하체 31채널 관절 각도를 도 단위로 제어할 수 있어요 (발바닥 자동 접지 포함). `actor.rig.setPartDetached('head', true)`로 분리하고 두 번째 인수를 `false`로 바꾸면 다시 결합해요. 분리 가능한 부위 이름은 `face`, `head`, `neck`, `leftArm`, `rightArm`이에요.
 
 ---
 
