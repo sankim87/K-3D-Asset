@@ -153,6 +153,54 @@
       background: #f6f4ec;
       border-top: 1px solid var(--line);
     }
+    [hidden], .filtering :is(.hero, .metrics-bar, .toolbar .spec, .set02-hero, .set02-metrics, .usage-box) {
+      display: none !important;
+    }
+    .catalog-search {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      margin-bottom: 22px;
+    }
+    .search-field {
+      flex: 1 1 340px;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 6px 2px 14px;
+      color: var(--accent);
+      background: var(--card);
+      border: 1px solid #9da799;
+      border-radius: 6px;
+    }
+    .search-field:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .search-field input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      outline: none;
+      border: none;
+      color: var(--ink);
+      background: transparent;
+      font: inherit;
+      font-size: 16px;
+    }
+    .search-field input::placeholder { color: var(--muted); font-size: 14px; }
+    .search-field input::-webkit-search-cancel-button { display: none; }
+    .search-field button {
+      background: var(--accent-soft);
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 0 12px;
+    }
+    #search-count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .filtering .section-head { margin-top: 0; }
+    .filtering .set02-band { margin-top: 22px; padding-top: 20px; }
     .section-head {
       margin: 34px 0 14px;
       display: flex;
@@ -206,7 +254,7 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
       gap: 18px;
     }
     .card {
@@ -379,6 +427,16 @@
   </header>
 
   <main>
+    <div class="catalog-search" role="search" aria-label="소품과 장소 통합 검색">
+      <div class="search-field">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+        </svg>
+        <input id="search" type="search" aria-label="에셋 이름, ID, 함수명 검색" placeholder="에셋 이름, ID, 함수명 검색" aria-controls="asset-grid village-grid">
+        <button id="clear-search" type="button" hidden>지우기</button>
+      </div>
+      <span id="search-count" role="status"></span>
+    </div>
     <section class="hero">
       <div>
         <span class="eyebrow">SET 01 · COUNTRY YARD (시골 마당)</span>
@@ -401,7 +459,7 @@
 
     <div class="section-head">
       <div>
-        <h2>시골 마당 세트 (26종)</h2>
+        <h2>시골 마당 세트 (<span id="prop-count">26</span>종)</h2>
       </div>
       <div class="metrics-bar">
         <span>총 165,328 △</span>
@@ -412,14 +470,14 @@
     </div>
 
     <div class="toolbar">
-      <p class="spec">카드의 이미지를 전환해 레퍼런스 원화와 3D 모델을 바로 비교하고, 필요한 소품만 개별 페이지나 Import 코드로 가져다 쓰세요.</p>
+      <p class="spec">3D 모델을 원화와 비교해 보세요. 원화가 없는 잠자리와 나비는 연출 장면을 보여 줍니다.</p>
       <div class="mode-switch" role="group" aria-label="전체 이미지 보기 전환">
         <button id="show-3d" aria-pressed="true">3D 모델 보기</button>
-        <button id="show-ref" aria-pressed="false">레퍼런스 원화 보기</button>
+        <button id="show-ref" aria-pressed="false">비교 이미지 보기</button>
       </div>
     </div>
 
-    <section id="asset-grid" class="grid" aria-label="시골 마당 3D 에셋 26종 목록"></section>
+    <section id="asset-grid" class="grid" aria-label="시골 마당 3D 에셋 목록"></section>
 
     <style>
       .set02-band {
@@ -676,14 +734,14 @@
       </div>
 
       <div class="set02-bar">
-        <h3>장소별 개별 에셋 10종</h3>
+        <h3>시골 동네·읍내 시장 (<span id="place-count">10</span>종)</h3>
         <div class="set02-toggle" role="group" aria-label="Set 02 썸네일 보기 전환">
           <button id="v-show-model" type="button" aria-pressed="true">3D 모델 보기</button>
           <button id="v-show-action" type="button" aria-pressed="false">연출 동작 보기</button>
         </div>
       </div>
 
-      <div id="village-grid" class="grid" aria-label="시골 동네·읍내 시장 3D 에셋 10종 목록"></div>
+      <div id="village-grid" class="grid" aria-label="시골 동네·읍내 시장 3D 에셋 목록"></div>
     </section>
 
     <section class="usage-box">
@@ -735,7 +793,7 @@ await fan.playGag();</code></pre>
         fn: 'createMompe',
         name: '꽃무늬 몸빼',
         size: '기둥 1.6 m · 바지 약 1.3 m',
-        tris: '9,632 / 14,000 △',
+        tris: '12,428 / 14,000 △',
         desc: '512px 꽃무늬 날염·직조 노멀맵, 28각 곡면 다리통, 밧줄 감은 원목 기둥과 입체 빨래집게.',
         gag: '개그: 큰바람이 불면 바지 다리가 치솟고 왼쪽 집게가 튀어 오릅니다.'
       },
@@ -781,7 +839,7 @@ await fan.playGag();</code></pre>
         fn: 'createJangdok',
         name: '장독대',
         size: '참조형 큰 독 약 0.84 m',
-        tris: '11,340 / 20,000 △',
+        tris: '7,644 / 20,000 △',
         desc: '자연석 2단 돌단 위 3종 유약 옹기, 광목천·삼베 리본 매듭, 내부 간장(숯·고추)·고추장·된장.',
         gag: '개그: 작은 독부터 뚜껑이 회전하며 솟아올라 내부 장류가 드러납니다.'
       },
@@ -808,7 +866,7 @@ await fan.playGag();</code></pre>
         fn: 'createRiceCooker',
         name: '꽃무늬 보온밥솥',
         size: '지름 약 0.32 m · 손잡이 포함 0.37 m',
-        tris: '6,304 / 16,000 △',
+        tris: '5,496 / 16,000 △',
         desc: '복고풍 주황 꽃무늬 띠, 볼록 돔 뚜껑, 나무 그립 손잡이, 내부 수위 눈금 내솥과 윤기 나는 흰쌀밥.',
         gag: '개그: 압력이 차며 뚜껑과 손잡이가 젖혀지고 하얀 김이 치솟습니다.'
       },
@@ -817,7 +875,7 @@ await fan.playGag();</code></pre>
         fn: 'createStandFan',
         name: '스탠드 선풍기',
         size: '높이 약 1.2 m · 망 지름 0.62 m',
-        tris: '14,020 / 20,000 △',
+        tris: '11,136 / 20,000 △',
         desc: '민트 에나멜 돔 받침과 4건반 버튼, 넥 소켓–U자 요크 동축 기둥, 반투명 3엽 날개와 20살 철망.',
         gag: '개그: 터보 버튼이 눌리며 고개를 흔들고 받침이 두 번 점프합니다.'
       },
@@ -933,7 +991,7 @@ await fan.playGag();</code></pre>
       {
         id: 'dragonfly',
         fn: 'createDragonfly',
-        refFile: '../renders/dragonfly-model.webp',
+        actionOnly: true,
         name: '갈대 끝 고추잠자리',
         size: '몸길이 약 0.044 m · 줄기 0.17 m',
         tris: '3,402 / 4,000 △',
@@ -943,7 +1001,7 @@ await fan.playGag();</code></pre>
       {
         id: 'butterfly',
         fn: 'createButterfly',
-        refFile: '../renders/butterfly-model.webp',
+        actionOnly: true,
         name: '코스모스 위 나비',
         size: '호랑나비 날개 편 너비 약 0.08 m · 꽃 0.18 m',
         tris: '2,684 / 4,000 △',
@@ -964,15 +1022,21 @@ await fan.playGag();</code></pre>
       toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
+    function comparisonImage(item) {
+      return item.actionOnly
+        ? { src: `./sets/country-yard/renders/${item.id}-action.webp`, label: '연출 장면' }
+        : { src: `./sets/country-yard/references/${item.refFile || item.id + '.png'}`, label: '레퍼런스 원화' };
+    }
+
     function applyCardImage(item, mode) {
       const st = cardState.get(item.id);
       st.mode = mode;
-      st.img.src = mode === 'ref'
-        ? `./sets/country-yard/references/${item.refFile || item.id + '.png'}`
-        : `./sets/country-yard/renders/${item.id}-model.webp`;
-      st.img.alt = `${item.name} (${mode === 'ref' ? '레퍼런스 원화' : '3D 모델'})`;
-      st.badge.textContent = mode === 'ref' ? '레퍼런스 원화' : '3D 모델';
-      st.flip.textContent = mode === 'ref' ? '3D 모델 보기' : '레퍼런스 보기';
+      const comparison = comparisonImage(item);
+      const label = mode === 'ref' ? comparison.label : '3D 모델';
+      st.img.src = mode === 'ref' ? comparison.src : `./sets/country-yard/renders/${item.id}-model.webp`;
+      st.img.alt = `${item.name} (${label})`;
+      st.badge.textContent = label;
+      st.flip.textContent = mode === 'ref' ? '3D 모델 보기' : `${comparison.label} 보기`;
     }
 
     for (const item of ASSETS) {
@@ -1024,10 +1088,11 @@ await fan.playGag();</code></pre>
 
       const refLink = document.createElement('a');
       refLink.className = 'mini-btn';
-      refLink.href = `./sets/country-yard/references/${item.refFile || item.id + '.png'}`;
+      const comparison = comparisonImage(item);
+      refLink.href = comparison.src;
       refLink.target = '_blank';
       refLink.rel = 'noopener';
-      refLink.textContent = '레퍼런스 원화';
+      refLink.textContent = comparison.label;
 
       const docLink = document.createElement('a');
       docLink.className = 'mini-btn';
@@ -1108,7 +1173,7 @@ await fan.playGag();</code></pre>
         zone: '시골 마당',
         accent: '#3E7C59',
         fn: 'createStoneGate',
-        tris: '3,678 / 5,000 △',
+        tris: '4,398 / 5,000 △',
         size: '5.6 × 2.35 × 0.85 m',
         desc: '기와를 얹은 돌담, 낡은 우체통과 대문 등, 담장 너머로 뻗은 감나무 가지를 배치했습니다.'
       },
@@ -1118,7 +1183,7 @@ await fan.playGag();</code></pre>
         zone: '시골 마당',
         accent: '#3A5998',
         fn: 'createVillagePump',
-        tris: '2,682 / 6,000 △',
+        tris: '2,994 / 6,000 △',
         size: '4.4 × 3.25 × 3.4 m',
         desc: '남색 무쇠 작두펌프, 물구유, 소반과 양은주전자가 놓인 나무 평상, 그늘 감나무를 한 세트로 묶었습니다.'
       },
@@ -1128,7 +1193,7 @@ await fan.playGag();</code></pre>
         zone: '읍내 시장',
         accent: '#D45D2A',
         fn: 'createGeneralStore',
-        tris: '2,530 / 8,000 △',
+        tris: '2,974 / 8,000 △',
         size: '5.2 × 3.65 × 4.2 m',
         desc: '주황 줄무늬 차양, 쌍 갓등, 만물상회 현판, 나무 평벤치와 좌판의 사탕 병 세 개를 표현했습니다.'
       },
@@ -1138,7 +1203,7 @@ await fan.playGag();</code></pre>
         zone: '읍내 시장',
         accent: '#CC3333',
         fn: 'createBarbershop',
-        tris: '2,532 / 7,000 △',
+        tris: '3,684 / 7,000 △',
         size: '4.4 × 3.85 × 3.8 m',
         desc: '타일 허리벽과 바랜 미장벽, 가로·세로 이발관 간판, 영업중 팻말과 회전등을 구현했습니다.'
       },
@@ -1148,7 +1213,7 @@ await fan.playGag();</code></pre>
         zone: '읍내 시장',
         accent: '#D99B26',
         fn: 'createRiceMill',
-        tris: '2,772 / 7,500 △',
+        tris: '3,160 / 7,500 △',
         size: '5.4 × 4.15 × 4.4 m',
         desc: '노란 떡방앗간 현판, 외벽 회전 풀리, 헛간형 미닫이문, 마대자루 네 포대와 지붕 환기구를 담았습니다.'
       },
@@ -1158,7 +1223,7 @@ await fan.playGag();</code></pre>
         zone: '읍내 시장',
         accent: '#2B857D',
         fn: 'createMarketStall',
-        tris: '3,120 / 5,500 △',
+        tris: '3,622 / 5,500 △',
         size: '3.6 × 2.85 × 2.4 m',
         desc: '기울어진 나무 진열대, 무·배추·감이 담긴 대바구니, 매달린 손저울과 시골채소 팻말을 배치했습니다.'
       },
@@ -1218,7 +1283,7 @@ await fan.playGag();</code></pre>
 
       const meta = document.createElement('div');
       meta.className = 'v-meta';
-      meta.textContent = item.size;
+      meta.textContent = `${item.id} · ${item.size}`;
 
       const desc = document.createElement('p');
       desc.className = 'v-desc';
@@ -1272,6 +1337,48 @@ await fan.playGag();</code></pre>
     }
     vBtnModel.onclick = () => setVillageMode('model');
     vBtnAction.onclick = () => setVillageMode('action');
+
+    // 기존 카드만 숨겨 이미지 모드와 복사 버튼의 상태를 그대로 보존합니다.
+    const search = document.getElementById('search');
+    const clearSearch = document.getElementById('clear-search');
+    const normalize = text => text.normalize('NFC').toLowerCase().replace(/[\s_-]+/g, '');
+    function indexCards(items, container) {
+      return items.map(({ name, id, fn }, i) => ({
+        card: container.children[i], keys: [name, id, fn].map(normalize)
+      }));
+    }
+    const props = indexCards(ASSETS, grid);
+    const places = indexCards(VILLAGE_ASSETS, villageGrid);
+    function filterCards(cards, query) {
+      let count = 0;
+      for (const { card, keys } of cards) {
+        card.hidden = !keys.some(key => key.includes(query));
+        if (!card.hidden) count++;
+      }
+      return count;
+    }
+    function filterCatalog() {
+      const query = normalize(search.value);
+      const propCount = filterCards(props, query);
+      const placeCount = filterCards(places, query);
+      document.querySelector('main').classList.toggle('filtering', !!query);
+      clearSearch.hidden = !search.value;
+      grid.hidden = document.querySelector('.section-head').hidden =
+        document.querySelector('.toolbar').hidden = !propCount;
+      document.getElementById('set-02').hidden = !placeCount;
+      document.getElementById('prop-count').textContent = propCount;
+      document.getElementById('place-count').textContent = placeCount;
+      document.getElementById('search-count').textContent = propCount + placeCount
+        ? `${query ? '검색 결과' : '전체'} ${propCount + placeCount}종 · 소품 ${propCount} · 장소 ${placeCount}`
+        : '검색 결과가 없습니다. 다른 이름이나 ID를 입력해 보세요.';
+    }
+    search.addEventListener('input', filterCatalog);
+    clearSearch.onclick = () => {
+      search.value = '';
+      filterCatalog();
+      search.focus();
+    };
+    filterCatalog();
   </script>
 </body>
 </html>
