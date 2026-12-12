@@ -188,6 +188,18 @@ python -m http.server 8000
 
 ---
 
+### 포털 카드 검증
+
+에셋이나 카드 구성을 바꾼 뒤에는 루트에서 다음을 실행합니다. Python용 Playwright와 Chromium이 필요하며, 이미 설치된 Chromium을 쓰려면 환경 변수 `CHROMIUM_PATH`에 실행 파일 경로를 지정하세요.
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python tools/check_catalog.py
+```
+
+임시 로컬 서버에서 두 세트의 모델을 하나씩 생성해 카드의 이름, 삼각형 수와 예산, 세트 합계를 대조합니다. Import 함수의 내보내기, 미리보기·설명서 경로, 기본·비교 이미지 디코딩도 확인합니다. 카드 내용과 모델이 다르면 해당 ID와 함께 실패하며 배포하지 않습니다.
+
 ## GitHub Pages 설정 안내
 
 이 저장소에는 [.github/workflows/pages.yml](.github/workflows/pages.yml)과 `.nojekyll`이 포함되어 있어 `main` 브랜치에 push하면 GitHub Pages로 자동 배포됩니다.  
